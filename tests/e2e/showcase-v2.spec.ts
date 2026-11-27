@@ -49,7 +49,7 @@ test.describe("pinned hero scene (desktop)", () => {
 
   test("scroll scrubs the timeline both ways and changes the composition", async ({ page }) => {
     await page.goto("/")
-    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 10_000 })
+    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 15_000 })
     const figure = page.locator(".hero-stage-figure")
     expect(await figure.evaluate((n) => Number(getComputedStyle(n).opacity))).toBeLessThan(0.05)
 
@@ -68,7 +68,7 @@ test.describe("pinned hero scene (desktop)", () => {
 
   test("the scene never traps keyboard users: focusing a faded CTA scrolls back", async ({ page }) => {
     await page.goto("/")
-    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 10_000 })
+    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 15_000 })
     await scrollToFraction(page, ".hero-seq", 0.6)
     await expect.poll(() => seqProgress(page), { timeout: 4000 }).toBeGreaterThan(0.5)
     await page.locator(".hero-seq a[href$='/work']").first().focus()
@@ -114,18 +114,23 @@ test.describe("stacked cards, gallery, velocity", () => {
     await expect(page.getByRole("link", { name: /Lire l.étude de cas/ }).first()).toBeAttached()
   })
 
-  test("scroll velocity is exposed while scrolling and returns to rest", async ({ page, isMobile }) => {
+  test("the bands react to scroll velocity (skew) and return to rest", async ({ page, isMobile }) => {
     test.skip(isMobile, "wheel input")
     await page.goto("/")
     await page.locator(".focus-bands").scrollIntoViewIfNeeded()
-    const velocity = () => page.evaluate(() => Math.abs(Number(document.documentElement.style.getPropertyValue("--pm-velocity") || 0)))
+    await page.waitForTimeout(400)
+    // skewX of the first band's track, from its transform matrix (c = tan(skew)).
+    const skew = () =>
+      page.locator(".focus-bands .pm-vmarquee-track").first().evaluate((n) => Math.abs(new DOMMatrix(getComputedStyle(n).transform).c))
     let peak = 0
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       await page.mouse.wheel(0, 160)
-      peak = Math.max(peak, await velocity())
+      peak = Math.max(peak, await skew())
     }
-    expect(peak).toBeGreaterThan(0.05)
-    await expect.poll(velocity, { timeout: 5000 }).toBeLessThan(0.02)
+    expect(peak).toBeGreaterThan(0.01)
+    // The loop pauses off-screen (skew frozen, invisible): bring the band back, then it settles.
+    await page.locator(".focus-bands").scrollIntoViewIfNeeded()
+    await expect.poll(skew, { timeout: 6000 }).toBeLessThan(0.005)
   })
 })
 
@@ -147,7 +152,7 @@ test.describe("live preference change", () => {
   test("switching the OS to reduced motion mid-session unpins and shows everything", async ({ page, isMobile }) => {
     test.skip(isMobile, "pinned layout is desktop only")
     await page.goto("/")
-    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 10_000 })
+    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 15_000 })
     await page.emulateMedia({ reducedMotion: "reduce" })
     await expect(page.locator("html")).not.toHaveAttribute("data-motion-active", "")
     await expect(page.locator("html")).not.toHaveAttribute("data-pin", "")

@@ -4,9 +4,11 @@
  *   scroll stops (effects return to rest progressively);
  * - direction: 1 (down) or -1 (up), last non-zero direction;
  * - intensity: |velocity| normalised to 0…1 (clamped).
- * Exposed to CSS on <html> as --pm-velocity (-1…1) and --pm-velocity-abs (0…1),
- * and to JS through subscribeVelocity(). The loop only runs while the value
- * is not at rest, so an idle page costs nothing.
+ * Exposed to CSS as --pm-velocity (-1…1) and --pm-velocity-abs (0…1) on the
+ * elements marked [data-velocity] only (writing a custom property on <html>
+ * every frame would restyle the whole document), and to JS through
+ * subscribeVelocity() / getVelocity(). The loop only runs while the value is
+ * not at rest, so an idle page costs nothing.
  */
 export interface VelocityState {
   velocity: number
@@ -27,6 +29,7 @@ let lastY = 0
 let raw = 0
 let frame = 0
 let attached = 0
+let targets: HTMLElement[] = []
 
 /** Pure step used by the loop (exported for tests). */
 export function stepVelocity(current: number, delta: number, smoothing = SMOOTHING) {
@@ -48,15 +51,21 @@ function tick() {
   if (raw !== 0) state.direction = raw > 0 ? 1 : -1
   const normalised = normaliseVelocity(state.velocity)
   state.intensity = Math.abs(normalised)
-  const root = document.documentElement.style
-  root.setProperty("--pm-velocity", normalised.toFixed(3))
-  root.setProperty("--pm-velocity-abs", state.intensity.toFixed(3))
+  const v = normalised.toFixed(3)
+  const abs = state.intensity.toFixed(3)
+  for (const target of targets) {
+    target.style.setProperty("--pm-velocity", v)
+    target.style.setProperty("--pm-velocity-abs", abs)
+  }
   for (const listener of listeners) listener(state)
   if (state.velocity !== 0 || raw !== 0) frame = requestAnimationFrame(tick)
 }
 
 function onScroll() {
-  if (!frame) frame = requestAnimationFrame(tick)
+  if (frame) return
+  // New burst from rest: refresh the (rarely changing) list of CSS consumers.
+  if (state.velocity === 0) targets = Array.from(document.querySelectorAll<HTMLElement>("[data-velocity]"))
+  frame = requestAnimationFrame(tick)
 }
 
 /** Starts tracking (ref-counted). Returns a stop function. */
@@ -72,8 +81,11 @@ export function trackVelocity() {
     frame = 0
     state.velocity = 0
     state.intensity = 0
-    document.documentElement.style.removeProperty("--pm-velocity")
-    document.documentElement.style.removeProperty("--pm-velocity-abs")
+    for (const target of targets) {
+      target.style.removeProperty("--pm-velocity")
+      target.style.removeProperty("--pm-velocity-abs")
+    }
+    targets = []
   }
 }
 

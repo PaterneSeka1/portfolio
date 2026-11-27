@@ -2,15 +2,27 @@
  * One shared scroll/resize listener and one requestAnimationFrame for every
  * scroll-linked component (ScrollScene, Parallax, ScrollProgress…).
  * Listeners run at most once per frame and never trigger React renders.
+ *
+ * Read / write phases (V2): a listener should only READ layout (scrollY,
+ * getBoundingClientRect…) and return a function that WRITES (styles,
+ * attributes). All reads of the frame run first, then all writes, so the
+ * browser computes layout once per frame instead of once per listener
+ * (no layout thrashing). Listeners returning nothing still work.
  */
-type Listener = () => void
+type Write = () => void
+type Listener = () => void | Write
 
 const listeners = new Set<Listener>()
 let frame = 0
 
 function run() {
   frame = 0
-  for (const listener of listeners) listener()
+  const writes: Write[] = []
+  for (const listener of listeners) {
+    const write = listener()
+    if (typeof write === "function") writes.push(write)
+  }
+  for (const write of writes) write()
 }
 
 function schedule() {

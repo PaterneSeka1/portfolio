@@ -17,6 +17,25 @@ const mobile = flag === "--mobile"
   const browser = await chromium.launch({ args: ["--enable-precise-memory-info"] })
   const context = await browser.newContext(mobile ? { ...devices["Pixel 7"] } : { viewport: { width: 1440, height: 900 } })
   const page = await context.newPage()
+  // Diagnostics: PERF_NO_WEBGL=1 refuses WebGL contexts (CSS fallback),
+  // PERF_CSS="selector{...}" injects a stylesheet (e.g. to disable an effect).
+  if (process.env.PERF_NO_WEBGL) {
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...rest)
+      }
+    })
+  }
+  if (process.env.PERF_CSS) {
+    await page.addInitScript((css) => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style")
+        style.textContent = css
+        document.head.append(style)
+      })
+    }, process.env.PERF_CSS)
+  }
   const errors = []
   page.on("pageerror", (e) => errors.push(String(e)))
   await page.goto(base + path, { waitUntil: "load" })

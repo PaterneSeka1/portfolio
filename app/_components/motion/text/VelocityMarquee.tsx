@@ -63,6 +63,10 @@ export default function VelocityMarquee({
     let paused = false
     let skewNow = 0
     const stopVelocity = trackVelocity()
+    // Loop width cached (reading scrollWidth every frame would force layout).
+    let half = track.scrollWidth / 2
+    const resize = new ResizeObserver(() => (half = track.scrollWidth / 2))
+    resize.observe(track)
 
     const step = (time: number) => {
       const dt = last ? Math.min(0.05, (time - last) / 1000) : 0
@@ -71,7 +75,6 @@ export default function VelocityMarquee({
       const sign = followDirection ? scrollDir * direction : direction
       const target = paused ? 0 : (speed + boost * intensity) * sign
       current += (target - current) * 0.08
-      const half = track.scrollWidth / 2
       offset = half > 0 ? (offset + current * dt) % half : 0
       if (offset < 0) offset += half
       skewNow += ((paused ? 0 : getVelocity().velocity / 60) * skew - skewNow) * 0.12
@@ -100,6 +103,7 @@ export default function VelocityMarquee({
     root.setAttribute("data-running", "")
     return () => {
       observer.disconnect()
+      resize.disconnect()
       cancelAnimationFrame(frame)
       stopVelocity()
       root.removeEventListener("pointerenter", pause)

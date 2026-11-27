@@ -79,16 +79,28 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
     const header = headerRef.current
     if (!header) return
     let lastY = window.scrollY
-    return onScrollFrame(() => {
+    // Cached: reading innerHeight in the scroll loop would force a layout per frame.
+    let viewport = window.innerHeight
+    const onResize = () => (viewport = window.innerHeight)
+    window.addEventListener("resize", onResize, { passive: true })
+    const stop = onScrollFrame(() => {
       const y = window.scrollY
-      // V2: past the first screen the bar morphs into a floating pill (desktop CSS).
-      header.toggleAttribute("data-floating", y > window.innerHeight * 0.9)
       const delta = y - lastY
-      if (Math.abs(delta) < 6) return
+      const floating = y > viewport * 0.9
+      const move = Math.abs(delta) >= 6
       const hide = delta > 0 && y > HIDE_AFTER && !header.contains(document.activeElement)
-      header.toggleAttribute("data-hidden", hide)
-      lastY = y
+      if (move) lastY = y
+      // Write phase (after every listener has read layout).
+      return () => {
+        // V2: past the first screen the bar morphs into a floating pill (desktop CSS).
+        header.toggleAttribute("data-floating", floating)
+        if (move) header.toggleAttribute("data-hidden", hide)
+      }
     })
+    return () => {
+      stop()
+      window.removeEventListener("resize", onResize)
+    }
   }, [])
 
   // Two indicators, measured against the list (each link sits in a positioned
