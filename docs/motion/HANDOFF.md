@@ -27,12 +27,12 @@ PLAYWRIGHT_BASE_URL=http://localhost:3200 npx playwright test   # contre `next d
 NODE_PATH=$PWD/node_modules node scripts/motion-capture.cjs http://localhost:3100 docs/motion/captures/after
 ```
 
-## Derniers résultats
-- lint ✓, typecheck ✓, unit 27/27 ✓. E2E à relancer sur build de prod (dernier passage dev : 51 ✓ avant les lots 5–9).
-- Outils de revue visuelle : `scripts/motion-film.cjs` (planches image par image).
+## Derniers résultats (build de production local)
+- lint ✓, typecheck ✓, unit 29/29 ✓, build ✓, E2E **100 ✓ / 4 ignorés / 0 ✘** (inclut axe-core).
+- Mesures avant/après : `PERFORMANCE_REPORT.md`. Rapport final : `IMPLEMENTATION_REPORT.md`.
 
 ## Tâches
 Voir `TASKS.md` (statuts) et `PROGRESS.md`.
 
 ## Prochaine tâche précise
-T11.1 — Motion Lab (`app/[locale]/motion-lab/`), puis docs (COMPONENT_CATALOG, ANIMATION_MAP, INTEGRATION_GUIDE, CHANGELOG), puis build de prod + E2E + captures « après » + rapports a11y/perf.
+Mission livrée. Suites possibles (voir `IMPLEMENTATION_REPORT.md` § 7) : test Safari/Firefox/mobile réel, Lighthouse hors WSL, adaptateur MotionObserver sans Next, tests de rendu des composants, extraction du kit. Rien n'est poussé : attendre l'accord pour push / PR.

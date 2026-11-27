@@ -12,7 +12,7 @@ Chemins relatifs à la racine ; `M/` = `app/_components/motion/`.
 | T0.5 | 0 | P0 | Analyse réelle des 2 références (Playwright) | — | Catalogue confirmé/hypothèse | DONE | `REFERENCE_ANIMATIONS.md` | — |
 | T0.6 | 0 | P1 | Corriger `npm test` (Node ≥ 22) | — | Tests réellement exécutés | DONE | `package.json` | 11 ✓ |
 | T1.1 | 1 | P0 | Direction artistique, signature, chorégraphies, tokens | T0.5 | `MOTION_SYSTEM.md` complet | DONE | `MOTION_SYSTEM.md` | — |
-| T1.2 | 1 | P1 | Animation Map initiale | T1.1 | Pages/sections/effets cartographiés | TODO | `ANIMATION_MAP.md` | — |
+| T1.2 | 1 | P1 | Animation Map initiale | T1.1 | Pages/sections/effets cartographiés | DONE | `ANIMATION_MAP.md` | — |
 | T2.1 | 2 | P0 | Tokens, profils (6), presets, types, utils | T1.1 | Testés, miroir CSS vérifié | DONE | `M/core/motion.*.ts` | `tests/motion/motion-core.test.mjs` |
 | T2.2 | 2 | P0 | MotionProvider + préférences Auto/Complet/Réduit + script de démarrage | T2.1 | Bascule live sans rechargement, pas d'erreur d'hydratation | DONE | `M/core/MotionProvider.tsx`, `MotionPreferences.tsx`, `layout.jsx` | unit + E2E |
 | T2.3 | 2 | P0 | MotionObserver v2 (variantes, ajout dynamique, répétition, seuils, bfcache, failsafe) | T2.1 | Aucun élément invisible durablement | DONE | `M/core/MotionObserver.jsx`, `styles/motion.css` | E2E « fast jump », reduced |
@@ -40,9 +40,9 @@ Chemins relatifs à la racine ; `M/` = `app/_components/motion/`.
 | T9.1 | 9 | P0 | Transitions de pages (View Transitions, sans délai) | T2.2 | Back/forward, ancres, langue OK | DONE | `M/transitions/PageTransition.jsx` | E2E nav |
 | T9.2 | 9 | P1 | Footer conclusif (grande typo, CTA magnétique, monogramme, retour en haut, préférences) | T3.* | Pas de répétition inutile | DONE | `Footer.jsx` | E2E |
 | T9.3 | 9 | P1 | Contact : titre animé, champs, feedback réel (succès/erreur) | T3.5 | Confirmation = réponse serveur | DONE | `ContactForm.jsx` | E2E |
-| T10.1 | 10 | P1 | Comparaison références + matrice de fidélité | T4–T9 | Écarts expliqués | TODO | `REFERENCE_ANIMATIONS.md` | — |
-| T11.1 | 11 | P1 | Motion Lab (catalogue, recherche, paramètres, comparateur, copie) | T3.* | Inaccessible en prod sans activation + admin | TODO | `app/[locale]/motion-lab/*` | E2E |
-| T12.1 | 12 | P1 | Guide d'intégration, exemples par profil, CHANGELOG, frontières de packages | T11.1 | Kit sans import d'app | TODO | `INTEGRATION_GUIDE.md`, `CHANGELOG.md` | test d'indépendance |
-| T13.1 | 13 | P0 | Responsive 320→1920, clavier, lecteurs d'écran, reduced motion | T4–T9 | Rapport factuel | TODO | `ACCESSIBILITY_REPORT.md` | E2E |
-| T14.1 | 14 | P1 | Mesures après + budget | T4–T9 | Comparaison avant/après | TODO | `PERFORMANCE_REPORT.md` | script |
-| T15.1 | 15 | P0 | Recette, revue critique, rapport final | tout | Critères d'ANIMATIONS.md vérifiés | TODO | `IMPLEMENTATION_REPORT.md` | tout |
+| T10.1 | 10 | P1 | Comparaison références + matrice de fidélité | T4–T9 | Écarts expliqués | DONE | `REFERENCE_ANIMATIONS.md` | — |
+| T11.1 | 11 | P1 | Motion Lab (catalogue, recherche, paramètres, comparateur, copie) | T3.* | Inaccessible en prod sans activation + admin | DONE | `app/[locale]/motion-lab/*` | E2E |
+| T12.1 | 12 | P1 | Guide d'intégration, exemples par profil, CHANGELOG, frontières de packages | T11.1 | Kit sans import d'app | DONE | `INTEGRATION_GUIDE.md`, `CHANGELOG.md` | test d'indépendance |
+| T13.1 | 13 | P0 | Responsive 320→1920, clavier, lecteurs d'écran, reduced motion | T4–T9 | Rapport factuel | DONE | `ACCESSIBILITY_REPORT.md` | E2E |
+| T14.1 | 14 | P1 | Mesures après + budget | T4–T9 | Comparaison avant/après | DONE | `PERFORMANCE_REPORT.md` | script |
+| T15.1 | 15 | P0 | Recette, revue critique, rapport final | tout | Critères d'ANIMATIONS.md vérifiés | DONE | `IMPLEMENTATION_REPORT.md` | tout |
