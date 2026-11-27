@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Paterne Motion Kit V2 — primitives added with the Motion Lab V2 (Lot 11):
+   TextWave, CharacterDisplacement, ImageTrail, LiquidImage, ImageSliceReveal,
+   ParticleField, AuroraBackground, FlowField.
+   Hidden / moving states only exist under :root[data-motion-active]; without
+   it (reduced motion, no JS for the CSS ones) everything is static and visible.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- TextWave */
+.pm-wave-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pm-wave-char {
+  display: inline-block;
+}
+:root[data-motion-active] .pm-wave[data-wave-trigger="loop"] .pm-wave-char,
+:root[data-motion-active] :is(a, button, .pm-wave-host):is(:hover, :focus-visible) .pm-wave[data-wave-trigger="hover"] .pm-wave-char,
+:root[data-motion-active] .pm-wave[data-wave-trigger="hover"]:hover .pm-wave-char {
+  animation: pm-wave var(--wave-duration, 1600ms) var(--pm-ease-standard, ease-in-out) infinite;
+  animation-delay: calc(var(--ci, 0) * var(--wave-stagger, 60ms));
+}
+@keyframes pm-wave {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 calc(var(--wave-amp, 0.25em) * -1);
+  }
+}
+
+/* --------------------------------------------------- CharacterDisplacement */
+.pm-disp {
+  position: relative;
+}
+.pm-disp-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pm-disp-char {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* -------------------------------------------------------------- ImageTrail */
+.pm-trail {
+  position: relative;
+  overflow: hidden;
+}
+.pm-trail-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--trail-size, 160px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+}
+
+/* ------------------------------------------------------------- LiquidImage */
+.pm-liquid {
+  position: relative;
+  overflow: hidden;
+}
+.pm-liquid-img,
+.pm-liquid-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pm-liquid-next {
+  opacity: 0;
+}
+.pm-liquid[data-next] .pm-liquid-next {
+  opacity: 1;
+}
+:root[data-motion-active] .pm-liquid-next {
+  transition: opacity 700ms var(--pm-ease-standard, ease);
+}
+.pm-liquid-canvas {
+  opacity: 0;
+  transition: opacity 400ms var(--pm-ease-standard, ease);
+}
+.pm-liquid-canvas[data-ready] {
+  opacity: 1;
+}
+
+/* -------------------------------------------------------- ImageSliceReveal */
+.pm-slices {
+  display: grid;
+  overflow: hidden;
+}
+.pm-slice {
+  position: relative;
+  overflow: hidden;
+}
+.pm-slice-inner {
+  position: absolute;
+  inset: 0;
+}
+.pm-slice-inner > img {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+}
+/* The generic reveal must not fade the whole image: the slices carry it. */
+:root[data-motion-active] .pm-slices[data-reveal="slices"]:not([data-revealed]) {
+  opacity: 1;
+}
+:root[data-motion-active] .pm-slices .pm-slice-inner {
+  transition: translate var(--slices-duration, 900ms) var(--pm-ease-mask, ease)
+    calc(var(--k, 0) * var(--slices-stagger, 80ms));
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="view"]:not([data-revealed]) .pm-slice-inner {
+  transition-duration: 0s;
+  transition-delay: 0s;
+}
+:root[data-motion-active] .pm-slices[data-slices-dir="up"]:not([data-revealed]) .pm-slice-inner {
+  translate: 0 101%;
+}
+:root[data-motion-active] .pm-slices[data-slices-dir="down"]:not([data-revealed]) .pm-slice-inner {
+  translate: 0 -101%;
+}
+:root[data-motion-active] .pm-slices[data-slices-dir="left"]:not([data-revealed]) .pm-slice-inner {
+  translate: 101% 0;
+}
+:root[data-motion-active] .pm-slices[data-slices-dir="right"]:not([data-revealed]) .pm-slice-inner {
+  translate: -101% 0;
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="load"] .pm-slice-inner {
+  animation: pm-slice-in var(--slices-duration, 900ms) var(--pm-ease-mask, ease) both;
+  animation-delay: calc(var(--k, 0) * var(--slices-stagger, 80ms));
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="load"][data-slices-dir="up"] .pm-slice-inner {
+  --slice-from: 0 101%;
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="load"][data-slices-dir="down"] .pm-slice-inner {
+  --slice-from: 0 -101%;
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="load"][data-slices-dir="left"] .pm-slice-inner {
+  --slice-from: 101% 0;
+}
+:root[data-motion-active] .pm-slices[data-slices-trigger="load"][data-slices-dir="right"] .pm-slice-inner {
+  --slice-from: -101% 0;
+}
+@keyframes pm-slice-in {
+  from {
+    translate: var(--slice-from, 0 101%);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* ---------------------------------------------- ParticleField / FlowField */
+.pm-particles,
+.pm-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------- AuroraBackground */
+.pm-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--aurora-opacity, 0.6);
+}
+.pm-aurora > span {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(var(--aurora-blur, 60px));
+  mix-blend-mode: screen;
+}
+.pm-aurora > span:nth-child(1) {
+  top: -20%;
+  left: -10%;
+  background: var(--aurora-a);
+}
+.pm-aurora > span:nth-child(2) {
+  top: 10%;
+  right: -15%;
+  background: var(--aurora-b);
+}
+.pm-aurora > span:nth-child(3) {
+  bottom: -35%;
+  left: 20%;
+  background: var(--aurora-c);
+}
+:root[data-motion-active] .pm-aurora > span {
+  animation: pm-aurora-drift var(--aurora-speed, 18s) ease-in-out infinite alternate;
+}
+:root[data-motion-active] .pm-aurora > span:nth-child(2) {
+  animation-duration: calc(var(--aurora-speed, 18s) * 1.3);
+  animation-direction: alternate-reverse;
+}
+:root[data-motion-active] .pm-aurora > span:nth-child(3) {
+  animation-duration: calc(var(--aurora-speed, 18s) * 0.8);
+}
+@keyframes pm-aurora-drift {
+  0% {
+    translate: 0 0;
+    scale: 1;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 18% 12%;
+    scale: 1.15;
+  }
+  100% {
+    translate: -12% 20%;
+    scale: 0.9;
+    rotate: 40deg;
+  }
+}

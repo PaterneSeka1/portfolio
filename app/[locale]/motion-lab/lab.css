@@ -1,0 +1,21 @@
+/* Motion Lab V2 — lab-only styles (not part of the kit). */
+
+/* The first-visit intro is a fixed, full-screen overlay: in the lab it is
+   replayed inside its preview box only. */
+.mlab-intro-scope {
+  isolation: isolate;
+  overflow: clip;
+}
+.mlab-intro-scope :is(.pm-intro, .pm-intro-layer) {
+  position: absolute !important;
+}
+
+/* Preview: `overflow: clip` (not hidden) keeps position: sticky working for
+   pinned demos (ScrollSequence, StackedCards, StickyStory). */
+.mlab-preview {
+  overflow: clip;
+}
+
+.mlab-code {
+  tab-size: 2;
+}

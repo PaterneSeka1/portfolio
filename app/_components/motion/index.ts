@@ -57,3 +57,18 @@ export { default as SuccessCheck } from "./feedback/SuccessCheck.tsx"
 // transitions/PageTransition.jsx (relies on the React canary bundled by Next.js
 // for <ViewTransition>; SharedElement itself is plain React). Import them from
 // their files directly.
+
+// V2 — Motion Lab primitives (Lot 11). Client islands except TextWave,
+// ImageSliceReveal and AuroraBackground (Server Components, CSS only).
+export { default as TextWave } from "./text/TextWave.tsx"
+export { default as CharacterDisplacement } from "./text/CharacterDisplacement.tsx"
+export { default as ImageTrail } from "./images/ImageTrail.tsx"
+export { default as LiquidImage } from "./images/LiquidImage.tsx"
+export { default as ImageSliceReveal } from "./images/ImageSliceReveal.tsx"
+export { default as ParticleField } from "./backgrounds/ParticleField.tsx"
+export { default as AuroraBackground } from "./backgrounds/AuroraBackground.tsx"
+export { default as FlowField } from "./creative/FlowField.tsx"
+
+// Registry (pure data, no React): ids, files, dependencies, props, licences.
+export { motionRegistry, REGISTRY_CATEGORIES, getRegistryEntry } from "./registry/motion.registry.ts"
+export type { MotionRegistryEntry, MotionCategory } from "./registry/motion.registry.ts"
