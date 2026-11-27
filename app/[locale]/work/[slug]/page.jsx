@@ -211,10 +211,11 @@ export default async function CaseStudyPage({ params, searchParams }) {
                   as="h1"
                   trigger="load"
                   delay={120}
+                  from="45%"
                   text={cs.headline || project.title}
                   className="mt-2 font-heading text-[2.25rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance text-white sm:text-5xl lg:text-[3.5rem]"
                 />
-                <p className="enter mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg" style={{ "--i": 4 }}>
+                <p className="load-in mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg" style={{ "--d": "380ms" }}>
                   {project.summary}
                 </p>
 

@@ -106,7 +106,17 @@ export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, c
           <Eyebrow className={`mb-5 ${paper ? "text-institutional" : ""}`}>{eyebrow}</Eyebrow>
         ))}
       {reveal ? (
-        <SplitText as={Heading} id={id} text={title} trigger={trigger} className={titleClass} delay={trigger === "load" ? 80 : 60} />
+        <SplitText
+          as={Heading}
+          id={id}
+          text={title}
+          trigger={trigger}
+          className={titleClass}
+          delay={trigger === "load" ? 80 : 60}
+          // On load the title is the LCP candidate: starting partly visible
+          // (R2: 40 %) lets it count at first paint instead of after the rise.
+          from={trigger === "load" ? "45%" : undefined}
+        />
       ) : (
         <Heading id={id} className={titleClass}>
           {title}
@@ -114,9 +124,15 @@ export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, c
       )}
       {intro &&
         (reveal ? (
-          <Reveal as="p" delay={trigger === "load" ? 420 : 260} className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>
-            {intro}
-          </Reveal>
+          trigger === "load" ? (
+            <p className={`load-in mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`} style={{ "--d": "300ms" }}>
+              {intro}
+            </p>
+          ) : (
+            <Reveal as="p" delay={260} className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>
+              {intro}
+            </Reveal>
+          )
         ) : (
           <p className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>{intro}</p>
         ))}

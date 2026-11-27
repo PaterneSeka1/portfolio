@@ -102,11 +102,12 @@ export default function Hero({ locale, profile, dict, showcase }) {
                   trigger="load"
                   duration={1200}
                   stagger={34}
+                  from="45%"
                   className="hero-name block font-extrabold tracking-[-0.045em] uppercase"
                   lineClassName="hero-name-line"
                   style={{ "--name-chars": longest, "--split-delay": "calc(var(--intro-offset) + 40ms)" }}
                 />
-                <span className="hero-in mt-5 block max-w-xl text-xl font-semibold tracking-tight text-accent-light sm:text-2xl lg:mt-6 lg:text-[1.75rem]" style={{ "--d": "520ms" }}>
+                <span className="hero-text mt-5 block max-w-xl text-xl font-semibold tracking-tight text-accent-light sm:text-2xl lg:mt-6 lg:text-[1.75rem]" style={{ "--d": "520ms" }}>
                   {profile.title}
                   {profile.tagline ? <span className="block text-white/85">{profile.tagline}</span> : null}
                 </span>
@@ -115,11 +116,11 @@ export default function Hero({ locale, profile, dict, showcase }) {
 
             <div className="mt-6 grid gap-8 lg:mt-auto lg:grid-cols-12 lg:items-end lg:gap-10 lg:pt-10">
               <div className="lg:col-span-6">
-                <p className="hero-in font-heading text-lg font-semibold text-white sm:text-xl" style={{ "--d": "640ms" }}>
+                <p className="hero-text font-heading text-lg font-semibold text-white sm:text-xl" style={{ "--d": "640ms" }}>
                   {hero.buildPrefix}{" "}
                   <RotatingText items={hero.focus} srLabel="" className="text-accent-light" />
                 </p>
-                <p className="hero-in mt-4 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg" style={{ "--d": "720ms" }}>
+                <p className="hero-text mt-4 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg" style={{ "--d": "720ms" }}>
                   {profile.promise}
                 </p>
               </div>

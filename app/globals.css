@@ -351,6 +351,19 @@ body.site select:focus-visible {
   }
 }
 
+/* Text blocks shown on load (hero lines, page intros): they start partly
+   visible so they are painted — and counted for LCP — at first paint, then
+   rise into place. Small UI pieces keep .hero-in (opacity from 0). */
+:root[data-motion-active] :is(.hero-text, .load-in) {
+  animation: text-in 900ms var(--pm-ease-enter) calc(var(--intro-offset, 0ms) + var(--d, 0ms)) both;
+}
+@keyframes text-in {
+  from {
+    opacity: 0.35;
+    translate: 0 var(--pm-distance-md);
+  }
+}
+
 /* Name sized from its longest line so any admin value fits the width. */
 .hero-name {
   /* 0.665 em ≈ average advance of an uppercase Sora 800 letter: the longest

@@ -39,8 +39,8 @@ export default async function AboutPage({ params }) {
             as="p"
             text={about.lead}
             trigger="load"
-            effect="blur"
-            mask={false}
+            effect="rise"
+            from="45%"
             delay={380}
             stagger={28}
             duration={700}
@@ -48,9 +48,9 @@ export default async function AboutPage({ params }) {
           />
           <div className="mt-10 max-w-2xl space-y-5 text-base leading-relaxed text-white/75 sm:text-[17px]">
             {about.story.map((paragraph, index) => (
-              <Reveal as="p" key={paragraph.slice(0, 32)} index={index}>
+              <p key={paragraph.slice(0, 32)} className="load-in" style={{ "--d": `${450 + index * 90}ms` }}>
                 {paragraph}
-              </Reveal>
+              </p>
             ))}
           </div>
           {profile.cvUrl && (
