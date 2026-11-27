@@ -119,6 +119,28 @@
 ::view-transition-new(.pm-page) {
   animation: pm-page-in 760ms var(--pm-ease-mask) both;
 }
+/* V2 variant "circle": the new page opens from the click point. */
+:root[data-page-transition="circle"]::view-transition-old(.pm-page) {
+  animation: pm-page-recede 820ms var(--pm-ease-mask) both;
+}
+:root[data-page-transition="circle"]::view-transition-new(.pm-page) {
+  animation: pm-page-circle 820ms var(--pm-ease-mask) both;
+}
+@keyframes pm-page-recede {
+  to {
+    scale: 0.92;
+    opacity: 0.35;
+    filter: brightness(0.5);
+  }
+}
+@keyframes pm-page-circle {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
 ::view-transition-group(.pm-morph) {
   animation-duration: 720ms;
   animation-timing-function: var(--pm-ease-mask);
@@ -300,4 +322,35 @@
   letter-spacing: 0.3em;
   text-transform: uppercase;
   opacity: 0.6;
+}
+
+/* ---- V2 intro variant "layers": the mark zooms through, the curtain lifts in coloured layers. */
+.pm-intro-layer {
+  display: none;
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: calc(90 - var(--l, 1));
+  display: block;
+  pointer-events: none;
+  background: var(--intro-layer-1, #2563eb);
+  animation:
+    pm-curtain-up 900ms var(--pm-ease-mask) calc(1000ms + var(--l, 1) * 110ms) both,
+    pm-hide 1ms linear calc(1950ms + var(--l, 1) * 110ms) forwards;
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-layer[data-layer="2"] {
+  background: var(--intro-layer-2, #133a7c);
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-layer[data-layer="3"] {
+  background: var(--intro-layer-3, #0f1f30);
+}
+:root[data-motion-active][data-intro="full"] .pm-intro[data-variant="layers"] .pm-intro-mark {
+  animation: pm-mark-through 950ms var(--pm-ease-mask) 900ms both;
+}
+@keyframes pm-mark-through {
+  to {
+    scale: 16;
+    opacity: 0;
+  }
 }

@@ -11,7 +11,7 @@ import { resolveReveal, revealPresets } from "../../app/_components/motion/core/
 
 test("profiles: every profile is complete and ordered by intensity", () => {
   const names = ["cinematic", "immersive", "playful", "professional", "minimal", "reduced"]
-  assert.deepEqual(Object.keys(motionProfiles).sort(), [...names].sort())
+  assert.deepEqual(Object.keys(motionProfiles).sort(), [...names, "showcase"].sort())
   for (const name of names) {
     const p = motionProfiles[name]
     assert.equal(p.name, name)
@@ -155,4 +155,29 @@ test("boot script sets attributes and survives blocked storage", () => {
   assert.deepEqual(run({ stored: "reduced", reduced: false, session: null }), { "data-motion": "reduced" })
   assert.deepEqual(run({ stored: "weird", reduced: false, session: null })["data-motion"], "auto")
   assert.equal(run({ stored: null, reduced: false, session: null, throwing: true })["data-intro"], "short", "no storage: never a full intro")
+})
+
+test("boot script (V2): quality tier and pin from coarse, non-stored signals", () => {
+  const run = ({ cores = 8, memory = 8, width = 1440, saveData = false, reduced = false, pin = true }) => {
+    const attrs = {}
+    const context = {
+      document: { documentElement: { setAttribute: (k, v) => (attrs[k] = v) } },
+      window: { matchMedia: () => ({ matches: reduced }) },
+      matchMedia: () => ({ matches: reduced }),
+      localStorage: { getItem: () => null },
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      navigator: { hardwareConcurrency: cores, deviceMemory: memory, connection: { saveData } },
+      innerWidth: width,
+    }
+    new Function(...Object.keys(context), motionBootScript({ pin }))(...Object.values(context))
+    return attrs
+  }
+  assert.equal(run({})["data-motion-quality"], "high")
+  assert.equal(run({})["data-pin"], "")
+  assert.equal(run({ width: 390 })["data-motion-quality"], "balanced")
+  assert.equal(run({ width: 390 })["data-pin"], undefined, "no pinned scenes on phones")
+  assert.equal(run({ saveData: true })["data-motion-quality"], "lightweight")
+  assert.equal(run({ saveData: true })["data-pin"], undefined)
+  assert.equal(run({ pin: false })["data-pin"], undefined)
+  assert.equal(run({ reduced: true })["data-motion-quality"], undefined, "reduced motion: no tier, nothing moves")
 })

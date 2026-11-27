@@ -12,8 +12,35 @@ const ViewTransition = React.ViewTransition ?? React.unstable_ViewTransition ?? 
  * kept), the browser animates old → new snapshots with the `pm-page` class
  * (styles/transitions.css). Unsupported browsers, reduced motion: instant swap.
  * Back / forward, anchors and scroll restoration stay native.
+ *
+ * V2 — `variant`: "fade" (V1: mask + depth) or "circle": the new page opens
+ * as a circle from the point clicked (keyboard: from the focused link) while
+ * the old one recedes. Sets <html data-page-transition> and --vt-x / --vt-y.
  */
-export default function PageTransition({ children }) {
+export default function PageTransition({ children, variant = "fade" }) {
+  React.useEffect(() => {
+    const root = document.documentElement
+    root.dataset.pageTransition = variant
+    if (variant !== "circle") return
+    const origin = (x, y) => {
+      root.style.setProperty("--vt-x", `${Math.round(x)}px`)
+      root.style.setProperty("--vt-y", `${Math.round(y)}px`)
+    }
+    const onPointer = (event) => origin(event.clientX, event.clientY)
+    const onKey = (event) => {
+      if (event.key !== "Enter") return
+      const rect = event.target instanceof Element ? event.target.getBoundingClientRect() : null
+      if (rect) origin(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    }
+    window.addEventListener("pointerdown", onPointer, { passive: true, capture: true })
+    window.addEventListener("keydown", onKey, { capture: true })
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, { capture: true })
+      window.removeEventListener("keydown", onKey, { capture: true })
+      delete root.dataset.pageTransition
+    }
+  }, [variant])
+
   if (!ViewTransition) return children
   // Not keyed by route: a navigation is an "update" of this boundary, which
   // lets named shared elements inside the old and new pages pair up.

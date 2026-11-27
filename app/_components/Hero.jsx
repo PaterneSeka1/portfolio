@@ -50,7 +50,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
 
   return (
     <section aria-labelledby="hero-title" data-tone="deep" className="hero relative isolate border-b border-line">
-      <IntroSequence mark={<Monogram className="pm-intro-mark" />} />
+      <IntroSequence variant="layers" layers={2} mark={<Monogram className="pm-intro-mark" />} />
 
       <ScrollSequence length={150} className="hero-seq" stickyClassName="hero-sticky">
       <ShaderBackground className="hero-shader" fallbackClassName="hero-shader-fallback" colors={["#060d16", "#0e2754", "#5b8fe0"]} intensity={0.8} />

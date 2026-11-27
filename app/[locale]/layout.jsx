@@ -71,7 +71,7 @@ export default async function LocaleLayout({ children, params }) {
         </a>
         <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
-          <PageTransition>{children}</PageTransition>
+          <PageTransition variant="circle">{children}</PageTransition>
         </main>
         <Footer locale={locale} dict={dict} profile={profile} />
         <BackToTop label={dict.footer.backToTop} />
