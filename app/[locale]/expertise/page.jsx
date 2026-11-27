@@ -51,7 +51,7 @@ export default async function ExpertisePage({ params }) {
                     }`}
                   >
                     <div className={`border-b border-line bg-ink/40 px-6 pt-6 pb-4 ${large ? "lg:order-2 lg:h-full lg:border-b-0 lg:border-l lg:p-8" : ""}`}>
-                      <ExpertiseIllustration icon={item.icon} className="mx-auto max-w-[17rem]" />
+                      <ExpertiseIllustration icon={item.icon} className="mx-auto max-w-68" />
                     </div>
                     <div className={`flex flex-1 flex-col p-6 ${large ? "lg:p-8" : ""}`}>
                       <div className="flex items-center gap-3">
@@ -65,7 +65,7 @@ export default async function ExpertisePage({ params }) {
                       <h3 className={`mt-5 font-heading font-semibold tracking-tight text-white ${large ? "text-2xl" : "text-lg"}`}>{item.title}</h3>
                       <p className="mt-2 flex-1 text-[15px] leading-relaxed text-white/65">{item.description}</p>
                       {item.technologies?.length > 0 && (
-                        <p className="mt-5 border-t border-white/[0.08] pt-4 text-sm text-white/55">{item.technologies.join(" · ")}</p>
+                        <p className="mt-5 border-t border-white/8 pt-4 text-sm text-white/55">{item.technologies.join(" · ")}</p>
                       )}
                     </div>
                   </SpotlightCard>
@@ -96,7 +96,7 @@ export default async function ExpertisePage({ params }) {
             </InfiniteMarquee>
           )}
           <Container>
-            <Reveal stagger className="mt-10 grid gap-px overflow-hidden rounded-card border border-line bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
+            <Reveal stagger className="mt-10 grid gap-px overflow-hidden rounded-card border border-line bg-white/8 sm:grid-cols-2 lg:grid-cols-3">
               {skillGroups.map((group, index) => (
                 <div key={group.category} style={{ "--i": index }} className="bg-ink p-6 transition-surface hover:bg-surface/70">
                   <h3 className="flex flex-wrap items-center gap-2 font-heading font-semibold text-white">

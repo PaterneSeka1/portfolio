@@ -125,7 +125,7 @@ export default async function Home({ params }) {
                 <Reveal as="li" key={item.title} index={index % 3} className={BENTO_CLASS[span]}>
                   <SpotlightCard className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-ink/80 transition-surface hover:border-white/20 hover:bg-ink">
                     <div className="border-b border-line bg-surface/30 px-6 pt-6 pb-4">
-                      <ExpertiseIllustration icon={item.icon} className={`mx-auto ${span >= 3 ? "max-w-[18rem]" : "max-w-[14rem]"}`} />
+                      <ExpertiseIllustration icon={item.icon} className={`mx-auto ${span >= 3 ? "max-w-[18rem]" : "max-w-56"}`} />
                     </div>
                     <div className="flex flex-1 flex-col p-6 sm:p-7">
                       <div className="flex h-10 w-10 items-center justify-center rounded-control bg-accent/15 text-accent-light transition-surface group-hover:bg-accent group-hover:text-white">
@@ -143,7 +143,7 @@ export default async function Home({ params }) {
                               data-track="case_study_open"
                               data-track-project={project.slug}
                               data-track-from="capabilities"
-                              className="relative z-[2] inline-flex min-h-8 items-center rounded-full border border-white/10 px-2.5 font-medium text-white/75 transition-surface hover:border-accent-light/50 hover:text-white"
+                              className="relative z-2 inline-flex min-h-8 items-center rounded-full border border-white/10 px-2.5 font-medium text-white/75 transition-surface hover:border-accent-light/50 hover:text-white"
                             >
                               {project.title}
                             </Link>
@@ -204,7 +204,7 @@ export default async function Home({ params }) {
               <li
                 key={partner}
                 style={{ "--i": index }}
-                className="rounded-full border border-white/10 bg-white/[0.02] px-4 py-2 text-sm text-white/80"
+                className="rounded-full border border-white/10 bg-white/2 px-4 py-2 text-sm text-white/80"
               >
                 {partner}
               </li>

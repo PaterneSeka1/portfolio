@@ -11,7 +11,7 @@ function Detail({ label, children }) {
   return (
     <div>
       <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-navy">{children}</dd>
+      <dd className="mt-1 wrap-break-word text-sm text-navy">{children}</dd>
     </div>
   )
 }

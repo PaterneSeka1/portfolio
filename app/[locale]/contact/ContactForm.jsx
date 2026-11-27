@@ -9,7 +9,7 @@ import { createContactSchema, projectTypeKeys } from "../../../lib/validation/co
 import { trackEvent } from "../../../lib/analytics"
 
 const inputClass =
-  "w-full rounded-control border border-white/15 bg-white/[0.04] px-4 py-3 text-base text-white placeholder:text-white/35 transition-surface hover:border-white/25 focus:border-accent-light focus:outline-none focus:ring-2 focus:ring-accent-light/40 aria-[invalid=true]:border-red-400"
+  "w-full rounded-control border border-white/15 bg-white/4 px-4 py-3 text-base text-white placeholder:text-white/35 transition-surface hover:border-white/25 focus:border-accent-light focus:outline-none focus:ring-2 focus:ring-accent-light/40 aria-invalid:border-red-400"
 const labelClass = "mb-2 block text-sm font-medium text-white/85"
 
 function FieldError({ id, message }) {
@@ -131,7 +131,7 @@ export default function ContactForm({ locale, labels, projectTypes, validation, 
           <select
             id="projectType"
             required
-            className={`${inputClass} appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`}
+            className={`${inputClass} appearance-none bg-size-[16px] bg-position-[right_1rem_center] bg-no-repeat pr-10`}
             style={{
               backgroundImage:
                 "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff99' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",

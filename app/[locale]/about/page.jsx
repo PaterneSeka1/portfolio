@@ -65,7 +65,7 @@ export default async function AboutPage({ params }) {
 
         {profile.heroPhoto && (
           <Parallax range={60} className="relative mx-auto w-full max-w-xs self-start lg:mx-0 lg:mt-24">
-            <div className="about-portrait relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 bg-white shadow-window">
+            <div className="about-portrait relative aspect-4/5 overflow-hidden rounded-[1.75rem] border border-white/10 bg-white shadow-window">
               <Image src={profile.heroPhoto} alt={dict.hero.photoAlt} fill priority sizes="(max-width: 1024px) 320px, 340px" className="about-portrait-img object-cover object-top" />
             </div>
             <span aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 h-full w-full rounded-[1.75rem] border border-accent-light/25" />
@@ -74,7 +74,7 @@ export default async function AboutPage({ params }) {
       </Container>
 
       {/* Evolution: steps placed along a line that draws itself. */}
-      <section aria-labelledby="path" className="border-y border-white/[0.06] bg-surface/40 py-16 sm:py-24">
+      <section aria-labelledby="path" className="border-y border-white/6 bg-surface/40 py-16 sm:py-24">
         <Container>
           <SectionHeader id="path" title={about.pathTitle} />
           <Reveal as="ol" stagger className="about-path relative mt-12 grid gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
@@ -139,7 +139,7 @@ export default async function AboutPage({ params }) {
         </section>
       )}
 
-      <section aria-labelledby="collaboration" className="border-t border-white/[0.06] py-16 sm:py-20">
+      <section aria-labelledby="collaboration" className="border-t border-white/6 py-16 sm:py-20">
         <Container className="grid gap-8 lg:grid-cols-2">
           <SectionHeader id="collaboration" title={about.collaborationTitle} intro={home.collaboration.text} />
           <Reveal as="ul" stagger className="flex flex-wrap content-start gap-3 lg:justify-end lg:pt-2">

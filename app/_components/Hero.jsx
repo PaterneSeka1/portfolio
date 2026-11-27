@@ -13,7 +13,7 @@ import ScrollScene from "./motion/scroll/ScrollScene"
 import { localePath } from "../../lib/i18n/config"
 
 const secondaryLink =
-  "group inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-medium text-white/70 transition-surface hover:bg-white/[0.06] hover:text-white"
+  "group inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-medium text-white/70 transition-surface hover:bg-white/6 hover:text-white"
 
 /** "Paterne SEKA" → ["Paterne", "SEKA"]; longer names keep the first word on line 1. */
 function nameLines(name = "") {
@@ -46,16 +46,16 @@ export default function Hero({ locale, profile, dict, showcase }) {
         >
           {/* Background: blueprint grid fading out, PS watermark drifting with the scroll. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="hero-grid absolute inset-0 bg-grid [mask-image:radial-gradient(75%_65%_at_60%_35%,black,transparent)]" />
-            <Monogram className="hero-watermark absolute top-[8%] -right-[6%] hidden h-[115%] text-white/[0.025] lg:block" />
-            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <div className="hero-grid absolute inset-0 bg-grid mask-[radial-gradient(75%_65%_at_60%_35%,black,transparent)]" />
+            <Monogram className="hero-watermark absolute top-[8%] -right-[6%] hidden h-[115%] text-white/2.5 lg:block" />
+            <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
           </div>
 
           <Container className="relative flex min-h-[calc(100svh-4rem)] flex-col pt-6 pb-10 sm:pt-8 lg:pb-12">
             {/* Meta row: availability + location. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               {profile.available && profile.availabilityLabel ? (
-                <p className="hero-in inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] py-1 pr-3.5 pl-1 text-xs font-medium text-white/80 sm:text-sm" style={{ "--d": "700ms" }}>
+                <p className="hero-in inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/4 py-1 pr-3.5 pl-1 text-xs font-medium text-white/80 sm:text-sm" style={{ "--d": "700ms" }}>
                   {profile.heroPhoto ? (
                     <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-white/15">
                       <Image src={profile.heroPhoto} alt="" fill sizes="28px" className="object-cover object-top" />
@@ -82,7 +82,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
             <div className="relative mt-8 sm:mt-10 lg:mt-12">
               {profile.heroPhoto && (
                 <div className="hero-portrait absolute top-[47%] right-[2%] z-20 hidden w-[clamp(9rem,17vw,15.5rem)] md:block" aria-hidden="true">
-                  <div className="hero-portrait-frame relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-white shadow-window">
+                  <div className="hero-portrait-frame relative aspect-4/5 overflow-hidden rounded-[1.25rem] bg-white shadow-window">
                     <Image
                       src={profile.heroPhoto}
                       alt=""

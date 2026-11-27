@@ -186,7 +186,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
         <header className="relative overflow-hidden border-b border-line">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(60%_70%_at_80%_30%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 bg-grid mask-[radial-gradient(60%_70%_at_80%_30%,black,transparent)]"
           />
           <Container className="relative pt-10 pb-12 sm:pt-14 sm:pb-16">
             <Link
@@ -331,7 +331,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                     <li key={key}>
                       <a
                         href={`#cs-${key}`}
-                        className="cs-toc-link -ml-px flex items-baseline gap-3 border-l border-transparent py-1.5 pl-4 text-white/55 transition-surface hover:border-accent-light hover:text-white data-[active]:border-accent-light data-[active]:text-white"
+                        className="cs-toc-link -ml-px flex items-baseline gap-3 border-l border-transparent py-1.5 pl-4 text-white/55 transition-surface hover:border-accent-light hover:text-white data-active:border-accent-light data-active:text-white"
                       >
                         <span aria-hidden="true" className="w-5 font-heading text-[11px] text-white/60">
                           {String(chapter(key)).padStart(2, "0")}
@@ -397,7 +397,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                       key={image.id}
                       data-reveal="image"
                       style={{ "--i": index % 2, "--reveal-radius": "1rem", "--reveal-ease": "var(--pm-ease-mask)" }}
-                      className="group relative aspect-[16/10] overflow-hidden rounded-card border border-white/10 bg-surface"
+                      className="group relative aspect-16/10 overflow-hidden rounded-card border border-white/10 bg-surface"
                     >
                       {/* Reveal zoom on this wrapper (scale), hover zoom on the image: distinct elements (D-04). */}
                       <div className="absolute inset-0">
@@ -462,7 +462,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                         data-track="case_study_open"
                         data-track-project={item.slug}
                         data-track-from="related"
-                        className="group flex h-full flex-col rounded-card border border-line p-5 transition-surface hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.02]"
+                        className="group flex h-full flex-col rounded-card border border-line p-5 transition-surface hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/2"
                       >
                         <span className="text-xs font-medium text-white/50">{item.title}</span>
                         <span className="mt-1 font-heading font-semibold text-white">

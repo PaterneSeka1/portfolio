@@ -47,7 +47,7 @@ export default function TagInput({ name, label, description, error, required, de
         onClick={() => inputRef.current?.focus()}
       >
         {tags.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-navy/[0.06] py-1 pl-2 pr-1 text-sm text-navy">
+          <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-navy/6 py-1 pl-2 pr-1 text-sm text-navy">
             {tag}
             <button
               type="button"

@@ -37,9 +37,9 @@ export default function PathCards({ locale, labels, cvUrl }) {
 
           <Reveal
             index={1}
-            className="relative flex flex-col overflow-hidden rounded-panel border border-accent/30 bg-gradient-to-br from-institutional/70 via-surface to-surface p-6 shadow-raised sm:p-10"
+            className="relative flex flex-col overflow-hidden rounded-panel border border-accent/30 bg-linear-to-br from-institutional/70 via-surface to-surface p-6 shadow-raised sm:p-10"
           >
-            <Monogram className="pointer-events-none absolute -right-10 -bottom-16 h-72 text-white/[0.04]" />
+            <Monogram className="pointer-events-none absolute -right-10 -bottom-16 h-72 text-white/4" />
             <p className="relative text-xs font-semibold tracking-[0.18em] text-accent-light uppercase">
               {project.eyebrow}
             </p>

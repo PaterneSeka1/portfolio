@@ -6,7 +6,7 @@ import { translateFrToEn } from "../../../lib/admin/translate"
 import { cx } from "./primitives"
 
 // Highlight for English fields filled by the machine, removed as soon as the admin edits them.
-const AUTO_CLASSES = ["!bg-amber-50", "!border-amber-300"]
+const AUTO_CLASSES = ["bg-amber-50!", "border-amber-300!"]
 
 // Translations already fetched in this browser tab, keyed by French segment.
 const cache = new Map()
@@ -141,7 +141,7 @@ export default function AutoTranslate({ pairs, className }) {
       aria-live="polite"
       className={cx(
         "flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm",
-        state === "error" ? "bg-red-50 text-red-700" : state === "done" ? "bg-amber-50 text-amber-800" : "bg-navy/[0.04] text-navy/65",
+        state === "error" ? "bg-red-50 text-red-700" : state === "done" ? "bg-amber-50 text-amber-800" : "bg-navy/4 text-navy/65",
         className
       )}
     >

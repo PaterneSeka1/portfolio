@@ -67,7 +67,7 @@ export default async function ContactPage({ params, searchParams }) {
                 href={href}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 {...(track ? { "data-track": track, "data-track-from": "contact" } : {})}
-                className="-mx-2 flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 break-all text-white/75 transition-surface hover:bg-white/[0.04] hover:text-white"
+                className="-mx-2 flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 break-all text-white/75 transition-surface hover:bg-white/4 hover:text-white"
               >
                 <Icon size={18} className="shrink-0 text-accent-light" aria-hidden="true" />
                 {label}

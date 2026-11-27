@@ -195,7 +195,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
               href={switchHref}
               hrefLang={otherLocale}
               lang={otherLocale}
-              className="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-semibold tracking-wider text-white/65 transition-surface hover:bg-white/[0.05] hover:text-white"
+              className="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-semibold tracking-wider text-white/65 transition-surface hover:bg-white/5 hover:text-white"
               title={nav.switchLanguage}
             >
               <span aria-hidden="true">{nav.switchLanguageShort}</span>
@@ -207,7 +207,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
                 download
                 data-track="cv_download"
                 data-track-from="header"
-                className="group inline-flex min-h-10 items-center gap-2 rounded-control border border-white/15 px-3.5 text-sm font-medium text-white transition-surface hover:border-white/30 hover:bg-white/[0.06]"
+                className="group inline-flex min-h-10 items-center gap-2 rounded-control border border-white/15 px-3.5 text-sm font-medium text-white transition-surface hover:border-white/30 hover:bg-white/6"
               >
                 <Download size={15} aria-hidden="true" className="transition-surface group-hover:translate-y-px" />
                 <RollingText>{nav.resume}</RollingText>
@@ -219,7 +219,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
             ref={toggleRef}
             type="button"
             onClick={toggle}
-            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition-surface hover:bg-white/[0.06] md:hidden"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition-surface hover:bg-white/6 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? a11y.closeMenu : a11y.openMenu}

@@ -126,7 +126,7 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
             aria-pressed={scenario === key}
             onClick={() => choose(key)}
             className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-surface sm:text-[13px] ${
-              scenario === key ? "bg-white/[0.1] text-white" : "text-white/60 hover:text-white"
+              scenario === key ? "bg-white/10 text-white" : "text-white/60 hover:text-white"
             }`}
           >
             {simulation[key].label}
@@ -138,7 +138,7 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
         <li>{renderNode(client, 0)}</li>
         <li>
           {connector(1)}
-          <div className="relative rounded-panel border border-dashed border-white/15 bg-white/[0.015] p-3 pt-8 sm:p-4 sm:pt-9">
+          <div className="relative rounded-panel border border-dashed border-white/15 bg-white/1.5 p-3 pt-8 sm:p-4 sm:pt-9">
             <p className="absolute top-3 left-4 text-[11px] font-semibold tracking-[0.14em] text-white/65 uppercase">
               {scenario === "request" ? serverLabel : "CI / CD"}
             </p>
@@ -175,7 +175,7 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
           </div>
         </div>
         {/* Announced only after a user action: auto-play stays silent. */}
-        <p className="mt-2 min-h-[2.75rem] text-sm leading-snug text-white/80" {...(announce ? { "aria-live": "polite" } : {})}>
+        <p className="mt-2 min-h-11 text-sm leading-snug text-white/80" {...(announce ? { "aria-live": "polite" } : {})}>
           {status}
         </p>
       </div>

@@ -21,7 +21,7 @@ export default async function CaseStudyLoading() {
               <Skeleton className="mt-6 h-4 w-full max-w-xl" />
               <Skeleton className="mt-2.5 h-4 w-5/6 max-w-lg" />
             </div>
-            <Skeleton className="aspect-[16/10] w-full rounded-card" />
+            <Skeleton className="aspect-16/10 w-full rounded-card" />
           </div>
         </Container>
       </div>

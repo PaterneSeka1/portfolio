@@ -42,7 +42,7 @@ export default function HeroShowcase({ projects, labels }) {
           className="pointer-events-none absolute -inset-x-10 -inset-y-16 bg-[radial-gradient(55%_50%_at_50%_45%,rgb(37_99_235/0.24),transparent_70%)]"
         />
         <PointerTilt intensity={0.9} maxRotateX={4} maxRotateY={6}>
-          <div className="showcase-plane relative aspect-[16/10] sm:aspect-[16/9]">
+          <div className="showcase-plane relative aspect-16/10 sm:aspect-video">
             <div className="showcase-layer absolute top-0 left-0 w-[66%]" style={{ "--layer": 0 }}>
               <div className="tilt-layer opacity-95" style={{ "--depth": 6 }}>
                 <ProductWindow

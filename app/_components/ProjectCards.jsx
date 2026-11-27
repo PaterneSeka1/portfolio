@@ -110,7 +110,7 @@ export function FeaturedProject({ project, locale, dict }) {
       body: (
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {highlights.map((item) => (
-            <li key={item} className="flex gap-2.5 rounded-control border border-line bg-white/[0.03] p-3 text-sm leading-snug text-white/85">
+            <li key={item} className="flex gap-2.5 rounded-control border border-line bg-white/3 p-3 text-sm leading-snug text-white/85">
               <Check size={16} className="mt-0.5 shrink-0 text-accent-light" aria-hidden="true" />
               {item}
             </li>
@@ -245,7 +245,7 @@ export function ProjectCard({ project, locale, work, sketchLabel, headingLevel =
               data-track="case_study_open"
               data-track-project={project.slug}
               data-track-from="card"
-              className="after:absolute after:inset-0 after:z-[2] after:content-[''] focus-visible:outline-none"
+              className="after:absolute after:inset-0 after:z-2 after:content-[''] focus-visible:outline-none"
             >
               {project.title}
             </Link>
@@ -268,7 +268,7 @@ export function ProjectCard({ project, locale, work, sketchLabel, headingLevel =
       {/* Keyboard focus ring for the stretched link, drawn on the whole card. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[3] rounded-card opacity-0 ring-2 ring-accent-light transition-opacity group-has-[a:focus-visible]:opacity-100"
+        className="pointer-events-none absolute inset-0 z-3 rounded-card opacity-0 ring-2 ring-accent-light transition-opacity group-has-[a:focus-visible]:opacity-100"
       />
     </SpotlightCard>
   )

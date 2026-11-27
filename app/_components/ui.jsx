@@ -142,7 +142,7 @@ export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, c
 
 export function Tag({ children, tone = "default" }) {
   const tones = {
-    default: "border-white/10 bg-white/[0.04] text-white/75",
+    default: "border-white/10 bg-white/4 text-white/75",
     accent: "border-accent/40 bg-accent/10 text-accent-light",
     muted: "border-white/10 bg-transparent text-white/60",
   }
@@ -182,8 +182,8 @@ export function TechLine({ items, label, className = "" }) {
 const BUTTON_VARIANTS = {
   primary:
     "bg-accent text-white shadow-[0_10px_30px_-12px_rgb(37_99_235/0.7)] hover:bg-[#1d4fd8] hover:shadow-[0_14px_34px_-12px_rgb(37_99_235/0.85)]",
-  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/[0.06]",
-  ghost: "text-white/75 hover:bg-white/[0.06] hover:text-white",
+  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/6",
+  ghost: "text-white/75 hover:bg-white/6 hover:text-white",
 }
 
 const BUTTON_BASE =
@@ -235,7 +235,7 @@ export function TextLink({ href, children, className = "" }) {
 
 /** Placeholder block for loading states; the pulse is dropped under reduced motion. */
 export function Skeleton({ className = "" }) {
-  return <div aria-hidden="true" className={`rounded-control bg-white/[0.06] motion-safe:animate-pulse ${className}`} />
+  return <div aria-hidden="true" className={`rounded-control bg-white/6 motion-safe:animate-pulse ${className}`} />
 }
 
 /** Accessible wrapper of a loading state: announced once, hidden blocks below. */

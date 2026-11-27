@@ -175,7 +175,7 @@ const CATALOG = [
     render: (p) => (
       <ul className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <ScrollReveal key={i} as="li" index={i} variant={p.variant} intensity={p.intensity} duration={p.duration} delay={p.delay} easing={p.easing} className="h-32 rounded-card border border-line bg-gradient-to-br from-institutional/60 to-surface" style={{ "--reveal-radius": "1rem" }}>
+          <ScrollReveal key={i} as="li" index={i} variant={p.variant} intensity={p.intensity} duration={p.duration} delay={p.delay} easing={p.easing} className="h-32 rounded-card border border-line bg-linear-to-br from-institutional/60 to-surface" style={{ "--reveal-radius": "1rem" }}>
             <span className="block p-4 font-heading text-white">{String(i + 1).padStart(2, "0")}</span>
           </ScrollReveal>
         ))}
@@ -243,7 +243,7 @@ const CATALOG = [
     defaults: { tilt: 6, inertia: 0.12 },
     render: (p) => (
       <PointerTilt minWidth={0} maxRotateX={p.tilt} maxRotateY={p.tilt} inertia={p.inertia}>
-        <div className="relative mx-auto aspect-[16/9] max-w-xl">
+        <div className="relative mx-auto aspect-video max-w-xl">
           <div className="tilt-layer absolute inset-0 rounded-card border border-line bg-surface" style={{ "--depth": 6 }} />
           <div className="tilt-layer absolute inset-[18%] rounded-card border border-accent/40 bg-institutional/50" style={{ "--depth": 18 }} />
           <div className="tilt-layer absolute inset-[38%] rounded-full bg-accent" style={{ "--depth": 32 }} />
@@ -434,7 +434,7 @@ export default function MotionLab() {
   }
 
   return (
-    <div id="lab" className="mx-auto max-w-[90rem] px-4 pt-8 pb-20 sm:px-6">
+    <div id="lab" className="mx-auto max-w-360 px-4 pt-8 pb-20 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-accent-light uppercase">Paterne Motion Kit</p>
@@ -474,7 +474,7 @@ export default function MotionLab() {
                         type="button"
                         aria-current={item.id === entry.id ? "true" : undefined}
                         onClick={() => { setActiveId(item.id); setReplay((n) => n + 1); setPaused(false) }}
-                        className={`w-full rounded-control px-3 py-2 text-left text-sm transition-surface ${item.id === entry.id ? "bg-white/[0.08] text-white" : "text-white/65 hover:bg-white/[0.04] hover:text-white"}`}
+                        className={`w-full rounded-control px-3 py-2 text-left text-sm transition-surface ${item.id === entry.id ? "bg-white/8 text-white" : "text-white/65 hover:bg-white/4 hover:text-white"}`}
                       >
                         {item.name}
                       </button>
@@ -495,7 +495,7 @@ export default function MotionLab() {
             </div>
             <div role="tablist" aria-label="Mode" className="inline-flex rounded-full border border-line p-1">
               {[["preview", "Aperçu"], ["compare", "Comparateur"]].map(([id, label]) => (
-                <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => { setTab(id); setReplay((n) => n + 1) }} className={`min-h-9 rounded-full px-4 text-sm ${tab === id ? "bg-white/[0.1] text-white" : "text-white/60"}`}>
+                <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => { setTab(id); setReplay((n) => n + 1) }} className={`min-h-9 rounded-full px-4 text-sm ${tab === id ? "bg-white/10 text-white" : "text-white/60"}`}>
                   {label}
                 </button>
               ))}
@@ -587,7 +587,7 @@ export default function MotionLab() {
             ].map(([label, value]) => (
               <div key={label} className={box}>
                 <dt className="text-xs font-semibold tracking-[0.14em] text-white/45 uppercase">{label}</dt>
-                <dd className="mt-1.5 break-words">{value}</dd>
+                <dd className="mt-1.5 wrap-break-word">{value}</dd>
               </div>
             ))}
           </dl>
