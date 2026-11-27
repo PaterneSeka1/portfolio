@@ -139,6 +139,12 @@ test("parcours 1 — projet détecté, fiche préremplie, captures privées, pub
   const sitemap = await (await anonymous.request.get("/sitemap.xml")).text()
   expect(sitemap).toContain(`/work/${slug}`)
 
+  // The media library lists private screenshots without exposing their storage reference.
+  await page.goto("/admin/medias")
+  await page.getByRole("tab", { name: /Captures des réalisations/ }).click().catch(() => {})
+  await expect(page.locator(`img[src*="${imageId}"]`).first()).toBeAttached()
+  expect(await page.content()).not.toContain("private:")
+
   // Unpublishing makes the screenshot private again.
   await sql(`UPDATE "Project" SET "status" = 'draft' WHERE "slug" = $1`, [slug])
   expect((await anonymous.request.get(`/api/media/project/${imageId}/p`)).status()).toBe(404)
@@ -290,9 +296,40 @@ test("sauvegarde JSON — associations et exclusions restaurées, aucun secret e
   expect((await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n).toBe(total)
 })
 
+test("nettoyage — un fichier inutilisé est supprimé, un fichier utilisé est conservé", async ({ page }) => {
+  const fs = await import("node:fs/promises")
+  const path = await import("node:path")
+  const dir = path.join(process.cwd(), "public", "uploads")
+  await fs.mkdir(dir, { recursive: true })
+  const orphan = path.join(dir, `${PREFIX}-orphan.png`)
+  const used = path.join(dir, `${PREFIX}-used.png`)
+  const old = new Date(Date.now() - 3 * 24 * 3600_000)
+  for (const file of [orphan, used]) {
+    await fs.writeFile(file, png())
+    await fs.utimes(file, old, old)
+  }
+  await sql(`INSERT INTO "Media" ("id","url","alt","type","size","createdAt") VALUES ('${PREFIX}-media','/uploads/${PREFIX}-used.png','Image utilisée','image/png',70,now())`)
+  try {
+    await login(page)
+    await page.goto("/admin/medias")
+    await page.getByRole("button", { name: "Rechercher" }).click()
+    await expect(page.getByText(`${PREFIX}-orphan.png`)).toBeVisible()
+    await expect(page.getByText(`${PREFIX}-used.png`)).toHaveCount(0)
+    await page.getByRole("button", { name: "Supprimer ces fichiers" }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer", exact: true }).click()
+    await expect(page.getByText(/fichiers? supprimés?/).first()).toBeVisible()
+    await expect(fs.access(orphan)).rejects.toThrow()
+    await fs.access(used)
+  } finally {
+    await sql(`DELETE FROM "Media" WHERE "id" = '${PREFIX}-media'`)
+    await fs.rm(used, { force: true })
+    await fs.rm(orphan, { force: true })
+  }
+})
+
 test("accessibilité (axe) — centre de découverte et intégration GitHub", async ({ page }) => {
   await login(page)
-  for (const path of ["/admin/projets?vue=detectes", "/admin/parametres", "/admin/projets"]) {
+  for (const path of ["/admin/projets?vue=detectes", "/admin/parametres", "/admin/projets", "/admin/medias"]) {
     await page.goto(path)
     await page.waitForLoadState("networkidle")
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()

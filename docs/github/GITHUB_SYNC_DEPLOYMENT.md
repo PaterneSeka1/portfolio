@@ -63,6 +63,7 @@ valeurs par défaut) : migrer avant de déployer le code est sans risque.
 ## 4. Serveur de stockage (VPS)
 
 Mettre à jour `storage-server/` (zone privée `GET /private/:file` avec jeton, `?visibility=private`,
+inventaire `GET /files` avec jeton pour le nettoyage des fichiers inutilisés,
 comparaison du jeton en temps constant, CSP sandbox sur `/uploads`) **et** son `docker-compose.yml`
 (nouveau volume `storage_private`), puis :
 

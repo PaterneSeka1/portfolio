@@ -69,7 +69,7 @@ Non fusionnée, non poussée, non déployée.
 | Libellés via dictionnaires i18n | Contourné | Dictionnaires modifiés par la branche animations : libellés FR/EN placés dans `lib/projects.js` (`participationFacts`) |
 | Capture automatique de sites / images de README (P3) | Non fait | Fonction secondaire ; risques SSRF/confidentialité |
 | Génération IA des descriptions (P3) | Non fait | Volontaire (pas d'API payante, pas d'envoi de contenus privés) |
-| Nettoyage des fichiers orphelins | Partiel | Suppression sûre (jamais un fichier encore référencé) ; pas d'outil de balayage du stockage (nécessite une route de listage sur le VPS) |
+| Nettoyage des fichiers orphelins | Fait | Médiathèque › « Fichiers inutilisés » : fichiers de plus de 24 h référencés nulle part (captures, médiathèque, profil, réglages, textes et révisions), suppression après confirmation et nouvelle vérification ; nécessite la route `/files` du storage-server mis à jour |
 | Progression octet par octet des envois | Partiel | Progression par fichier (les Server Actions n'exposent pas la progression réseau) |
 | Prévisualisation tablette/mobile dans l'admin | Partiel | L'aperçu ouvre la vraie page (`?preview=1`), à redimensionner dans le navigateur ; FR et EN via `/en/...?preview=1` |
 | Aperçu du hero avant enregistrement | Partiel | Enregistrement immédiat + lien « Voir l'accueil » |
@@ -105,9 +105,9 @@ Environnement : base PostgreSQL locale dédiée (copie de la base de dev), build
 | Commande | Résultat |
 |---|---|
 | `npm test` (avant travaux) | 29/29 |
-| `npm test` (après) | 78/78 (dont 33 GitHub, 12 règles éditoriales/projection/médias) |
+| `npm test` (après) | 79/79 (dont 33 GitHub, 13 règles éditoriales/projection/médias) |
 | `npm run test:integration` (faux GitHub, base locale) | 7/7 : synchronisation initiale, idempotence + exclusions, dépôt devenu privé, quota et reprise, dépôt supprimé, verrou concurrent, webhooks |
-| `npm run test:e2e` (Playwright desktop + mobile) | voir GITHUB_SYNC_PROGRESS.md (dernière exécution complète) |
+| `npm run test:e2e` (Playwright desktop + mobile) | 113 réussis, 15 ignorés (10 parcours admin limités au desktop + 5 préexistants), 0 échec |
 | `npm run lint`, `npm run typecheck`, `npm run build` | OK |
 
 Parcours E2E couverts : 1 (nouveau projet → captures privées → publication → sitemap → dépublication),
@@ -117,7 +117,8 @@ organisation masquée), 4 (frontend + backend regroupés en une seule fiche, rô
 consolidées), 5 (fiche publiée modifiée en brouillon sans impact public, puis publiée),
 6 (ignorer/restaurer), 7 (hero et repli), 8 partiel (routes FR/EN ; conservation des traductions
 à la synchronisation couverte par conception : la synchronisation n'écrit jamais dans `Project.en`),
-sauvegarde JSON aller-retour, axe WCAG A/AA sur trois pages admin.
+sauvegarde JSON aller-retour, nettoyage des fichiers inutilisés, captures privées dans la médiathèque,
+axe WCAG A/AA sur quatre pages admin.
 
 ## 8. Captures de l'administration
 

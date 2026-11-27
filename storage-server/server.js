@@ -90,6 +90,23 @@ app.delete("/upload/:filename", requireToken, (req, res) => {
   });
 });
 
+// Inventory for the admin's orphan cleanup (names, sizes, dates only).
+function listDir(dir) {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && SAFE_NAME.test(entry.name))
+    .slice(0, 5000)
+    .map((entry) => {
+      const stat = fs.statSync(path.join(dir, entry.name));
+      return { name: entry.name, size: stat.size, mtime: stat.mtime.toISOString() };
+    });
+}
+
+app.get("/files", requireToken, (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  res.json({ public: listDir(UPLOAD_DIR), private: listDir(PRIVATE_DIR) });
+});
+
 // Private files: token required, never cached by intermediaries.
 app.get("/private/:filename", requireToken, (req, res) => {
   const filename = path.basename(req.params.filename);

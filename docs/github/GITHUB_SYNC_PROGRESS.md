@@ -56,11 +56,10 @@ PLAYWRIGHT_BASE_URL=http://localhost:3210 npm run test:e2e
 | Commande | Résultat |
 |---|---|
 | `npm test` (référence avant travaux) | 29/29 |
-| `npm test` | 78/78 ✅ |
+| `npm test` | 79/79 ✅ |
 | `npm run test:integration` (base 5448, faux GitHub) | 7/7 ✅ |
 | `npm run lint` / `npm run typecheck` / `npm run build` | ✅ / ✅ / ✅ |
-| `npm run test:e2e` (desktop + mobile, `next start` local) | 110 réussis, 12 ignorés, 0 échec (exécution complète précédente) |
-| `tests/e2e/admin-github.spec.ts` (desktop) après ajout des parcours 2 et 4 | 9/9 ✅ |
+| `npm run test:e2e` (desktop + mobile, `next start` local) | 113 réussis, 15 ignorés (10 parcours admin limités au desktop + 5 préexistants), 0 échec ✅ |
 
 Non exécuté : connexion OAuth réelle, synchronisation contre l'API GitHub réelle, webhooks réels,
 serveur de stockage distant, déploiement.
@@ -75,4 +74,3 @@ production, redéploiement du stockage, TLS PostgreSQL.
 1. Recette avec un vrai compte GitHub (GITHUB_SETUP.md § 6).
 2. Après fusion de la branche animations : filtres publics simples sur `/work` (catégories + « Contributions »)
    à partir de `contexts`/`participation`, et libellés de participation dans les dictionnaires.
-3. Outil de nettoyage des fichiers orphelins (nécessite une route de listage sur le storage-server).

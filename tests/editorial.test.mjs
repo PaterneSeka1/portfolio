@@ -133,3 +133,17 @@ test("uploads are checked against their real content", () => {
   assert.match(checkSignature(Buffer.from("<html><script>alert(1)</script>"), "image/png"), /non reconnu/)
   assert.match(checkSignature(png, "image/jpeg"), /ne correspond pas/)
 })
+
+test("orphan files: only old files referenced nowhere", async () => {
+  const { findOrphans } = await import("../lib/storage.js")
+  const now = Date.parse("2026-11-27T12:00:00Z")
+  const old = "2026-11-20T00:00:00Z"
+  const files = [
+    { name: "a.webp", mtime: old, ref: "private:a.webp" },
+    { name: "b.png", mtime: old, ref: "/uploads/b.png" },
+    { name: "c.png", mtime: old, ref: "/uploads/c.png" },
+    { name: "d.png", mtime: "2026-11-27T11:00:00Z", ref: "/uploads/d.png" },
+  ]
+  const refs = ["private:a.webp", null, JSON.stringify({ caseStudy: { solution: "voir /uploads/c.png" } })]
+  assert.deepEqual(findOrphans(files, refs, { now }).map((f) => f.name), ["b.png"], "recent uploads and text references are kept")
+})
