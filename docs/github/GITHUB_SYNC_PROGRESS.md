@@ -34,6 +34,20 @@ PLAYWRIGHT_BASE_URL=http://localhost:3210 npm run test:e2e
 - `main` local : +2 (`0e1eea3`, `afb1628`) / −1 (`d777e8b`, storage-server sur 127.0.0.1) par rapport à `origin/main`.
 - `refactor/portfolio-v2` déjà fusionnée dans `main` ; `second` ancienne et inutilisée.
 
+## Fusion dans `main` (27/11/2026, locale, non poussée)
+
+`main` = `origin/main` (`d777e8b`) + `feature/creative-showcase-v2` (animations V2) +
+`feature/github-project-sync`. Seul conflit : `.gitignore` (lignes ajoutées des deux côtés, toutes
+conservées). Non fusionnée : `origin/second` (ancienne architecture `app/(screen)/…` de février 2026,
+supprimée par la refonte v2).
+
+Vérifié sur l'état fusionné : lint, typecheck, `npm test` 94/94, `npm run test:integration` 7/7,
+build, E2E 126 réussis / 21 ignorés / 1 échec instable (`showcase-v2.spec.ts` « velocity »,
+dépendant du timing sous 2 workers, 3/3 réussis isolément).
+
+⚠️ La base de dev du `.env` principal (port 5447) n'a pas encore la migration
+`20261127120000_github_sync` : exécuter `npx prisma migrate deploy` avant `npm run dev`.
+
 ## Lots
 
 | Lot | Objet | État |
