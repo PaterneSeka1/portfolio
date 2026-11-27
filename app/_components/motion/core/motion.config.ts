@@ -1,8 +1,12 @@
-import type { MotionProfile, MotionProfileName } from "./motion.types.ts"
+import type { MotionCapabilities, MotionProfile, MotionProfileName } from "./motion.types.ts"
+
+const NONE: MotionCapabilities = { pin: false, scrub: false, velocity: false, webgl: false, smoothScroll: false, depth: false }
 
 /**
  * Motion profiles: one set of components, several intensities.
- * - cinematic: creative portfolio (this site's public pages)
+ * - showcase: creative showcase (this site's public pages, V2) — unlocks
+ *   pinned scenes, scrubbed timelines, scroll velocity, WebGL, smooth scroll
+ * - cinematic: creative portfolio (V1 public pages)
  * - immersive: marketing / showcase site
  * - playful: educational app (springier, quicker)
  * - professional: business app (short, no parallax)
@@ -10,6 +14,18 @@ import type { MotionProfile, MotionProfileName } from "./motion.types.ts"
  * - reduced: accessibility, everything static
  */
 export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
+  showcase: {
+    name: "showcase",
+    duration: 1.1,
+    distance: 1.4,
+    stagger: 1,
+    parallax: 1,
+    pointer: 1,
+    ambient: true,
+    intro: "full",
+    ease: "enter",
+    capabilities: { pin: true, scrub: true, velocity: true, webgl: true, smoothScroll: true, depth: true },
+  },
   cinematic: {
     name: "cinematic",
     duration: 1,
@@ -20,6 +36,7 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: true,
     intro: "full",
     ease: "enter",
+    capabilities: { ...NONE, scrub: true, velocity: true },
   },
   immersive: {
     name: "immersive",
@@ -31,6 +48,7 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: true,
     intro: "short",
     ease: "enter",
+    capabilities: { ...NONE, scrub: true, velocity: true, depth: true },
   },
   playful: {
     name: "playful",
@@ -42,6 +60,7 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: true,
     intro: "short",
     ease: "emphasized",
+    capabilities: { ...NONE, velocity: true },
   },
   professional: {
     name: "professional",
@@ -53,6 +72,7 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: false,
     intro: "none",
     ease: "expo",
+    capabilities: NONE,
   },
   minimal: {
     name: "minimal",
@@ -64,6 +84,7 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: false,
     intro: "none",
     ease: "standard",
+    capabilities: NONE,
   },
   reduced: {
     name: "reduced",
@@ -75,10 +96,14 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ambient: false,
     intro: "none",
     ease: "standard",
+    capabilities: NONE,
   },
 }
 
 export const DEFAULT_PROFILE: MotionProfileName = "cinematic"
+
+/** Profile used by this portfolio's public pages. */
+export const SHOWCASE_PROFILE: MotionProfileName = "showcase"
 
 /** localStorage key of the user's motion choice (auto | full | reduced). */
 export const MOTION_STORAGE_KEY = "pm-motion"

@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Paterne Motion Kit V2 — scenes, velocity, kinetic text, backgrounds.
+   Pinned layouts only exist under :root[data-pin] (set before first paint by
+   the boot script); everything else is the static, readable layout.
+   ========================================================================== */
+
+/* ---------------------------------------------------------- ScrollSequence */
+:root[data-pin][data-motion-active] .pm-seq {
+  height: calc(100svh + var(--seq-length, 120vh));
+}
+:root[data-pin][data-motion-active] .pm-seq-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+/* Elements revealed by the timeline: hidden in the pinned layout only. */
+:root[data-pin][data-motion-active] .pm-seq [data-seq-initial="hidden"] {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------ StackedCards */
+.pm-stacked {
+  --stack-top: 6rem;
+  --stack-gap: 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+}
+:root[data-motion-active] .pm-stacked > [data-stack-item] {
+  position: sticky;
+  top: calc(var(--stack-top) + var(--i, 0) * var(--stack-gap));
+}
+:root[data-motion-active] .pm-stacked [data-stack-card] {
+  max-height: calc(100svh - var(--stack-top) - 2rem);
+  will-change: transform, filter;
+  transform-style: preserve-3d;
+}
+/* Leave room after the last card so it can settle before the next section. */
+:root[data-motion-active] .pm-stacked {
+  padding-bottom: 12vh;
+}
+
+/* ------------------------------------------------------- HorizontalGallery */
+.pm-gallery-track {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding-bottom: 1rem;
+}
+.pm-gallery-track > [data-gallery-item] {
+  scroll-snap-align: center;
+  flex: 0 0 auto;
+}
+.pm-gallery-track:focus-visible {
+  outline: 2px solid var(--color-accent-light, #7cb2ff);
+  outline-offset: 4px;
+}
+.pm-gallery[data-gallery-pinned] {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: clip;
+}
+.pm-gallery[data-gallery-pinned] .pm-gallery-track {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------- VelocityMarquee */
+.pm-vmarquee {
+  overflow: clip;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.pm-vmarquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.pm-vmarquee-list {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+/* Static fallback: only the readable copy. */
+:root:not([data-motion-active]) .pm-vmarquee-list[aria-hidden] {
+  display: none;
+}
+
+/* ----------------------------------------------------------- ScrollTextFill */
+.pm-fill-word {
+  /* Word window inside [start, end]: each word fills over ~3 word slots. */
+  --_slot: calc((var(--fill-end) - var(--fill-start)) / (var(--fill-words) + 2));
+  --_a: calc(var(--fill-start) + var(--w) * var(--_slot));
+  --_t: clamp(0, calc((var(--progress, 1) - var(--_a)) / (var(--_slot) * 3)), 1);
+}
+:root[data-motion-active] .pm-fill-words .pm-fill-word {
+  opacity: calc(0.16 + 0.84 * var(--_t));
+  transition: opacity 120ms linear;
+}
+:root[data-motion-active] .pm-fill-stroke .pm-fill-word {
+  color: color-mix(in srgb, currentColor calc(var(--_t) * 100%), transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, currentColor 55%, transparent);
+}
+:root[data-motion-active] .pm-fill-mask .pm-fill-word {
+  background: linear-gradient(90deg, var(--fill-highlight, rgb(37 99 235 / 0.45)) 50%, transparent 50%) no-repeat;
+  background-size: 200% 100%;
+  background-position: calc(100% - var(--_t) * 100%) 0;
+  border-radius: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------------------------------------------------------- ShaderBackground */
+.pm-shader-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pm-shader-fallback,
+.pm-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pm-shader-canvas {
+  opacity: 0;
+  transition: opacity 1200ms var(--pm-ease-enter, ease);
+}
+.pm-shader-canvas[data-ready] {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------- Velocity effects */
+/* Opt-in: skew / stretch elements with the scroll velocity (returns to rest). */
+:root[data-motion-active] [data-velocity="skew"] {
+  transform: skewY(calc(var(--pm-velocity, 0) * -3deg));
+  transition: transform 300ms var(--pm-ease-enter, ease);
+}
+:root[data-motion-active] [data-velocity="stretch"] {
+  transform: scaleY(calc(1 + var(--pm-velocity-abs, 0) * 0.25));
+  transform-origin: 50% 100%;
+  transition: transform 300ms var(--pm-ease-enter, ease);
+}
+
+/* ------------------------------------------------------------ Lenis (MIT) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: clip;
+}

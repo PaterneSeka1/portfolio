@@ -174,12 +174,18 @@ export function splitGraphemes(value: string): string[] {
  * - data-motion = auto | full | reduced (stored user choice)
  * - data-motion-active when animations may run (choice + OS setting)
  * - data-intro when the intro sequence should play (first visit of the tab)
+ * - data-motion-quality = high | balanced | lightweight (coarse first guess,
+ *   refined by MotionProvider; see motion.quality.ts)
+ * - data-pin when pinned scenes may use their pinned layout from first paint
+ *   (`pin` option, wide viewport, tier above lightweight): no layout shift.
  * Without JavaScript none of these exist and every element stays visible.
  */
-export function motionBootScript({ intro = true }: { intro?: boolean } = {}) {
+export function motionBootScript({ intro = true, pin = false }: { intro?: boolean; pin?: boolean } = {}) {
   return `(function(){try{var d=document.documentElement,m="auto";try{m=localStorage.getItem(${JSON.stringify(
     MOTION_STORAGE_KEY,
-  )})||"auto"}catch(e){}if(m!=="full"&&m!=="reduced")m="auto";d.setAttribute("data-motion",m);var r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var on=m==="full"||(m==="auto"&&!r);if(on){d.setAttribute("data-motion-active","");${
+  )})||"auto"}catch(e){}if(m!=="full"&&m!=="reduced")m="auto";d.setAttribute("data-motion",m);var r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var on=m==="full"||(m==="auto"&&!r);if(on){d.setAttribute("data-motion-active","");var n=navigator,c=n.hardwareConcurrency||4,g=n.deviceMemory||4,w=innerWidth,q=(n.connection&&n.connection.saveData)||c<=2||g<=1?"lightweight":w<768||c<6||g<4?"balanced":"high";d.setAttribute("data-motion-quality",q);${
+    pin ? `if(q!=="lightweight"&&w>=1024)d.setAttribute("data-pin","");` : ""
+  }${
     intro
       ? `var s=null;try{s=sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)});sessionStorage.setItem(${JSON.stringify(
           INTRO_STORAGE_KEY,
