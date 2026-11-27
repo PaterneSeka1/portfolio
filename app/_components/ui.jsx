@@ -6,12 +6,15 @@ import {
   Boxes,
   Building2,
   Database,
+  GitBranch,
+  Hammer,
   Handshake,
   Layers,
   LayoutDashboard,
   LayoutTemplate,
   MonitorSmartphone,
   Network,
+  Package,
   Plug,
   Radio,
   Rocket,
@@ -24,12 +27,15 @@ const ICONS = {
   Boxes,
   Building2,
   Database,
+  GitBranch,
+  Hammer,
   Handshake,
   Layers,
   LayoutDashboard,
   LayoutTemplate,
   MonitorSmartphone,
   Network,
+  Package,
   Plug,
   Radio,
   Rocket,
@@ -68,9 +74,9 @@ export function Reveal({ as: Tag = "div", index, stagger = false, variant, delay
 export function Eyebrow({ children, className = "" }) {
   return (
     <p
-      className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent-light ${className}`}
+      className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] ${className.includes("text-") ? "" : "text-accent-light"} ${className}`}
     >
-      <span aria-hidden="true" className="eyebrow-line h-px w-5 bg-accent-light/60" />
+      <span aria-hidden="true" className="eyebrow-line h-px w-5 bg-current opacity-60" />
       {children}
     </p>
   )
@@ -81,20 +87,23 @@ export function Eyebrow({ children, className = "" }) {
  * a baseline mask, then the intro follows. `size` "display" is the large
  * editorial scale used for page titles and key sections.
  */
-export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true, size = "section", trigger = "view" }) {
+export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true, size = "section", trigger = "view", tone = "ink" }) {
+  const paper = tone === "paper"
+  const titleColor = paper ? "text-navy" : "text-white"
+  const introColor = paper ? "text-navy/70" : "text-white/70"
   const titleClass =
     size === "display"
-      ? "font-heading text-[2.5rem] font-bold leading-[0.98] tracking-[-0.03em] text-balance text-white xs:text-5xl sm:text-6xl lg:text-[4.75rem]"
-      : "font-heading text-[2rem] font-bold leading-[1.04] tracking-[-0.025em] text-balance text-white sm:text-[2.6rem] lg:text-[3.25rem]"
+      ? `font-heading text-[2.5rem] font-bold leading-[0.98] tracking-[-0.03em] text-balance ${titleColor} xs:text-5xl sm:text-6xl lg:text-[4.75rem]`
+      : `font-heading text-[2rem] font-bold leading-[1.04] tracking-[-0.025em] text-balance ${titleColor} sm:text-[2.6rem] lg:text-[3.25rem]`
   return (
     <div className={`max-w-3xl ${className}`}>
       {eyebrow &&
         (reveal ? (
           <Reveal variant="fade" className="mb-5">
-            <Eyebrow>{eyebrow}</Eyebrow>
+            <Eyebrow className={paper ? "text-institutional" : ""}>{eyebrow}</Eyebrow>
           </Reveal>
         ) : (
-          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
+          <Eyebrow className={`mb-5 ${paper ? "text-institutional" : ""}`}>{eyebrow}</Eyebrow>
         ))}
       {reveal ? (
         <SplitText as={Heading} id={id} text={title} trigger={trigger} className={titleClass} delay={trigger === "load" ? 80 : 60} />
@@ -105,11 +114,11 @@ export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, c
       )}
       {intro &&
         (reveal ? (
-          <Reveal as="p" delay={trigger === "load" ? 420 : 260} className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg">
+          <Reveal as="p" delay={trigger === "load" ? 420 : 260} className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>
             {intro}
           </Reveal>
         ) : (
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg">{intro}</p>
+          <p className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>{intro}</p>
         ))}
     </div>
   )

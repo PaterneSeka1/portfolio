@@ -3,6 +3,10 @@ import Hero from "../_components/Hero"
 import InfraFlow from "../_components/InfraFlow"
 import MethodTimeline from "../_components/MethodTimeline"
 import PathCards from "../_components/PathCards"
+import ExpertiseIllustration from "../_components/ExpertiseIllustration"
+import SpotlightCard from "../_components/motion/interactions/SpotlightCard"
+import InfiniteMarquee from "../_components/motion/visuals/InfiniteMarquee"
+import { BENTO_CLASS, bentoSpans } from "../../lib/layout"
 import { FeaturedProject, ProjectCard } from "../_components/ProjectCards"
 import { Container, Icon, Reveal, SectionHeader, TextLink } from "../_components/ui"
 import { getDictionary } from "../../lib/i18n"
@@ -25,6 +29,7 @@ export default async function Home({ params }) {
   const [spotlight, ...selected] = featuredProjects
   const cards = selected.slice(0, 3)
   const projectBySlug = new Map(projects.map((project) => [project.slug, project]))
+  const buildSpans = bentoSpans(home.build.items.length, [3, 3, 2, 2, 2])
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -95,66 +100,77 @@ export default async function Home({ params }) {
         </section>
       )}
 
+      {/* Editorial transition (S7): the areas of work as a large typographic band. */}
+      <InfiniteMarquee decorative speed={38} className="border-t border-line py-8 sm:py-10" gap="3rem" pauseOnHover={false}>
+        {dict.hero.focus.map((item) => (
+          <li key={item} className="focus-band-item font-heading text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap uppercase sm:text-7xl lg:text-8xl">
+            {item}
+          </li>
+        ))}
+      </InfiniteMarquee>
+
       <section aria-labelledby="what-i-build" className="border-y border-line bg-surface/40 py-20 sm:py-28">
         <Container>
-          <SectionHeader
-            id="what-i-build"
-            eyebrow={home.build.eyebrow}
-            title={home.build.title}
-            intro={home.build.intro}
-          />
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeader id="what-i-build" eyebrow={home.build.eyebrow} title={home.build.title} intro={home.build.intro} />
+            <TextLink href={localePath(locale, "/expertise")} className="shrink-0">
+              {dict.expertise.title}
+            </TextLink>
+          </div>
+          <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
             {home.build.items.map((item, index) => {
               const proofs = (item.projects ?? []).map((slug) => projectBySlug.get(slug)).filter(Boolean)
+              const span = buildSpans[index]
               return (
-                <Reveal as="li" key={item.title} index={index}>
-                  <div className="group flex h-full flex-col rounded-card border border-line bg-ink/80 p-6 transition-surface hover:border-white/20 hover:bg-ink sm:p-7">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-control bg-accent/15 text-accent-light transition-surface group-hover:bg-accent group-hover:text-white">
-                      <Icon name={item.icon} />
+                <Reveal as="li" key={item.title} index={index % 3} className={BENTO_CLASS[span]}>
+                  <SpotlightCard className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-ink/80 transition-surface hover:border-white/20 hover:bg-ink">
+                    <div className="border-b border-line bg-surface/30 px-6 pt-6 pb-4">
+                      <ExpertiseIllustration icon={item.icon} className={`mx-auto ${span >= 3 ? "max-w-[18rem]" : "max-w-[14rem]"}`} />
                     </div>
-                    <h3 className="mt-5 font-heading text-lg font-semibold text-white">{item.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-white/65">{item.text}</p>
-                    {proofs.length > 0 && (
-                      <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-5 text-[13px] text-white/50">
-                        <span>{home.build.proofLabel}</span>
-                        {proofs.map((project) => (
-                          <Link
-                            key={project.slug}
-                            href={localePath(locale, `/work/${project.slug}`)}
-                            data-track="case_study_open"
-                            data-track-project={project.slug}
-                            data-track-from="capabilities"
-                            className="inline-flex min-h-8 items-center rounded-full border border-white/10 px-2.5 font-medium text-white/75 transition-surface hover:border-accent-light/50 hover:text-white"
-                          >
-                            {project.title}
-                          </Link>
-                        ))}
-                      </p>
-                    )}
-                  </div>
+                    <div className="flex flex-1 flex-col p-6 sm:p-7">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-control bg-accent/15 text-accent-light transition-surface group-hover:bg-accent group-hover:text-white">
+                        <Icon name={item.icon} />
+                      </div>
+                      <h3 className="mt-5 font-heading text-lg font-semibold text-white">{item.title}</h3>
+                      <p className="mt-2 text-[15px] leading-relaxed text-white/65">{item.text}</p>
+                      {proofs.length > 0 && (
+                        <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-5 text-[13px] text-white/50">
+                          <span>{home.build.proofLabel}</span>
+                          {proofs.map((project) => (
+                            <Link
+                              key={project.slug}
+                              href={localePath(locale, `/work/${project.slug}`)}
+                              data-track="case_study_open"
+                              data-track-project={project.slug}
+                              data-track-from="capabilities"
+                              className="relative z-[2] inline-flex min-h-8 items-center rounded-full border border-white/10 px-2.5 font-medium text-white/75 transition-surface hover:border-accent-light/50 hover:text-white"
+                            >
+                              {project.title}
+                            </Link>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                  </SpotlightCard>
                 </Reveal>
               )
             })}
-            <Reveal
-              as="li"
-              index={home.build.items.length}
-              className="flex flex-col justify-end rounded-card border border-dashed border-white/10 p-6 sm:p-7"
-            >
-              <TextLink href={localePath(locale, "/expertise")}>{dict.expertise.title}</TextLink>
-            </Reveal>
           </ul>
         </Container>
       </section>
 
-      <section aria-labelledby="how-i-work" className="py-20 sm:py-28">
+      {/* Paper tone (R2 tonal shift): the sheet widens as it enters. */}
+      <section aria-labelledby="how-i-work" className="tone-paper relative isolate py-20 text-navy sm:py-28">
+        <div aria-hidden="true" className="tone-paper-bg absolute inset-0 -z-10" />
         <Container>
           <SectionHeader
             id="how-i-work"
+            tone="paper"
             eyebrow={home.method.eyebrow}
             title={home.method.title}
             intro={home.method.intro}
           />
-          <MethodTimeline steps={home.method.steps} />
+          <MethodTimeline steps={home.method.steps} indexLabel={home.method.indexLabel} />
         </Container>
       </section>
 
@@ -170,6 +186,7 @@ export default async function Home({ params }) {
             title={home.production.diagramTitle}
             serverLabel={home.production.serverLabel}
             layers={home.production.layers}
+            simulation={home.production.simulation}
           />
         </Container>
       </section>

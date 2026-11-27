@@ -7,7 +7,9 @@ import type { CSSProperties, ReactNode } from "react"
  * when motion is not allowed.
  *
  * Props: speed (seconds per loop, default 40), reverse, pauseOnHover,
- * gap (CSS length), fade (edge fade, %), label (accessible name of the list), as.
+ * gap (CSS length), fade (edge fade, %), label (accessible name of the list),
+ * decorative (hide the whole marquee from assistive technologies when the same
+ * content is available elsewhere on the page).
  */
 export default function InfiniteMarquee({
   children,
@@ -19,6 +21,7 @@ export default function InfiniteMarquee({
   className = "",
   trackClassName = "",
   label,
+  decorative = false,
 }: {
   children: ReactNode
   speed?: number
@@ -29,6 +32,7 @@ export default function InfiniteMarquee({
   className?: string
   trackClassName?: string
   label?: string
+  decorative?: boolean
 }) {
   const style = {
     "--marquee-duration": `${speed}s`,
@@ -37,8 +41,14 @@ export default function InfiniteMarquee({
     "--marquee-fade": `${fade}%`,
   } as CSSProperties
   return (
-    <div className={`pm-marquee ${className}`} style={style} data-ambient="" {...(pauseOnHover ? { "data-pause-on-hover": "" } : {})}>
-      <ul className={`pm-marquee-track ${trackClassName}`} aria-label={label}>
+    <div
+      className={`pm-marquee ${className}`}
+      style={style}
+      data-ambient=""
+      {...(pauseOnHover ? { "data-pause-on-hover": "" } : {})}
+      {...(decorative ? { "aria-hidden": true } : {})}
+    >
+      <ul className={`pm-marquee-track ${trackClassName}`} aria-label={decorative ? undefined : label}>
         {children}
       </ul>
       <ul className={`pm-marquee-track ${trackClassName}`} aria-hidden="true">

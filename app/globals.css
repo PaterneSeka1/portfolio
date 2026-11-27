@@ -234,55 +234,81 @@ body.site select:focus-visible {
 }
 
 /* ==========================================================================
-   Method timeline: the progress line draws itself while the list crosses the
-   viewport (scroll-driven, no scroll-jacking). Fully drawn as a fallback.
+   Paper tone section + method story (MethodTimeline.jsx).
    ========================================================================== */
-.timeline {
-  view-timeline-name: --timeline;
+.tone-paper {
+  color: var(--color-navy);
 }
-
-.timeline-progress {
-  transform-origin: left center;
+.tone-paper ::selection {
+  background: var(--color-institutional);
+  color: #fff;
 }
-
-@media (max-width: 63.999rem) {
-  .timeline-progress {
-    transform-origin: center top;
-  }
+.tone-paper :is(a, button):focus-visible {
+  outline-color: var(--color-accent);
 }
-
+.tone-paper-bg {
+  background:
+    radial-gradient(60% 40% at 85% 0%, rgb(37 99 235 / 0.1), transparent 70%),
+    var(--color-gray-light);
+}
+/* The sheet widens from an inset card to full width while it enters. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline-progress {
-      animation: timeline-grow-x linear both;
-      animation-timeline: --timeline;
-      animation-range: entry 40% contain 45%;
-    }
-
-    @media (max-width: 63.999rem) {
-      .timeline-progress {
-        animation-name: timeline-grow-y;
-        animation-range: entry 10% exit 60%;
-      }
-    }
+  :root[data-motion-active] .tone-paper-bg {
+    animation: paper-sheet linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+@keyframes paper-sheet {
+  from {
+    clip-path: inset(0 5% 0 5% round 3rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
   }
 }
 
-@keyframes timeline-grow-x {
+.method-number {
+  font-size: clamp(7rem, 14vw, 12rem);
+}
+.method-progress {
+  scale: var(--story-progress, 1) 1;
+}
+:root[data-motion-active] .method-progress {
+  transition: scale var(--pm-duration-editorial) var(--pm-ease-enter);
+}
+/* Active panel: number rises from a mask (S1 spirit). */
+.method-panel > * {
+  overflow: clip;
+}
+:root[data-motion-active] .method-panel > [data-active] .method-number {
+  animation: method-number 900ms var(--pm-ease-enter) both;
+}
+@keyframes method-number {
   from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
+    translate: 0 60%;
+    opacity: 0;
   }
 }
-
-@keyframes timeline-grow-y {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
+.method-step span {
+  transition:
+    background-color var(--pm-duration-component) var(--pm-ease-standard),
+    color var(--pm-duration-component) var(--pm-ease-standard);
+}
+.method-step[data-active] span {
+  background-color: var(--color-institutional);
+  color: #fff;
+}
+/* Mobile: the list runs along a line. */
+@media (max-width: 63.999rem) {
+  .method-list::before {
+    content: "";
+    position: absolute;
+    top: 2.5rem;
+    bottom: 2.5rem;
+    left: 1.1rem;
+    width: 1px;
+    background: rgb(13 27 42 / 0.15);
   }
 }
 
@@ -567,4 +593,348 @@ body.site select:focus-visible {
     transform: translateX(0.5rem);
     color: var(--color-accent-light);
   }
+}
+
+/* ==========================================================================
+   Expertise illustrations (ExpertiseIllustration.jsx). Static, readable
+   defaults; loops only with motion allowed, paused off-screen (data-ambient).
+   ========================================================================== */
+.ill {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ill-seq {
+  fill: rgb(124 178 255 / 0.55);
+}
+.ill-accent {
+  fill: var(--color-accent);
+}
+.ill-accent-soft {
+  fill: rgb(37 99 235 / 0.35);
+}
+.ill-packet {
+  fill: var(--color-accent-light);
+}
+.ill .ill-back {
+  fill: var(--color-success);
+  opacity: 0;
+}
+.ill-flow {
+  stroke: rgb(124 178 255 / 0.7);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+.ill-progress {
+  stroke: var(--color-accent-light);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.ill-stage {
+  fill: var(--color-success);
+}
+.ill-box {
+  fill: rgb(37 99 235 / 0.6);
+  stroke: rgb(124 178 255 / 0.6);
+}
+.ill-wave {
+  stroke: rgb(124 178 255 / 0.4);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ill :is(.ill-seq, .ill-stage, .ill-box, .ill-packet) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+:root[data-motion-active] .ill-seq {
+  animation: ill-seq 2.6s var(--pm-ease-standard) var(--d, 0s) infinite;
+}
+:root[data-motion-active] .ill-flow {
+  animation: ill-flow 1.2s linear var(--d, 0s) infinite;
+}
+:root[data-motion-active] .ill-go {
+  animation: ill-go 2.6s var(--pm-ease-enter) infinite;
+}
+:root[data-motion-active] .ill .ill-back {
+  animation: ill-back 2.6s var(--pm-ease-enter) infinite;
+}
+:root[data-motion-active] .ill-path-a {
+  animation: ill-path-a 2.4s var(--pm-ease-enter) infinite;
+}
+:root[data-motion-active] .ill-path-b {
+  animation: ill-path-b 2.4s var(--pm-ease-enter) 1.2s infinite;
+}
+:root[data-motion-active] .ill-progress {
+  animation: ill-progress 3.6s var(--pm-ease-standard) infinite;
+}
+:root[data-motion-active] .ill-stage {
+  animation: ill-stage 3.6s var(--pm-ease-emphasized) var(--d, 0s) infinite;
+}
+:root[data-motion-active] .ill-box {
+  animation: ill-box 3.6s var(--pm-ease-emphasized) var(--d, 0s) infinite;
+}
+:root[data-motion-active] .ill-wave {
+  animation: ill-wave 2.4s var(--pm-ease-standard) var(--d, 0s) infinite;
+}
+
+@keyframes ill-seq {
+  0%,
+  100% {
+    fill-opacity: 0.35;
+  }
+  30% {
+    fill-opacity: 1;
+  }
+}
+@keyframes ill-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes ill-go {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    translate: var(--dx) 0;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    translate: var(--dx) 0;
+    opacity: 0;
+  }
+}
+@keyframes ill-back {
+  0%,
+  50% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  95% {
+    translate: var(--dx) 0;
+    opacity: 1;
+  }
+  100% {
+    translate: var(--dx) 0;
+    opacity: 0;
+  }
+}
+@keyframes ill-path-a {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    translate: 56px -24px;
+    opacity: 1;
+  }
+  100% {
+    translate: 56px -24px;
+    opacity: 0;
+  }
+}
+@keyframes ill-path-b {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    translate: 46px 22px;
+    opacity: 1;
+  }
+  100% {
+    translate: 46px 22px;
+    opacity: 0;
+  }
+}
+@keyframes ill-progress {
+  0% {
+    scale: 0 1;
+  }
+  70%,
+  100% {
+    scale: 1 1;
+  }
+}
+@keyframes ill-stage {
+  0%,
+  8% {
+    scale: 0;
+  }
+  18%,
+  85% {
+    scale: 1;
+  }
+  100% {
+    scale: 0;
+  }
+}
+@keyframes ill-box {
+  0%,
+  10% {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  20%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ill-wave {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 3.2;
+    opacity: 0;
+  }
+}
+
+/* Technologies marquee: outlined type that fills on hover (R1 marquee, R2 type). */
+.tech-marquee-item {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
+  transition:
+    color var(--pm-duration-component) var(--pm-ease-standard),
+    -webkit-text-stroke-color var(--pm-duration-component) var(--pm-ease-standard);
+}
+.tech-marquee-item:hover {
+  color: var(--color-accent-light);
+  -webkit-text-stroke-color: transparent;
+}
+.tech-marquee-item::after {
+  content: "/";
+  margin-left: 2.5rem;
+  color: rgb(124 178 255 / 0.5);
+  -webkit-text-stroke: 0;
+}
+@supports not (-webkit-text-stroke: 1px) {
+  .tech-marquee-item {
+    color: rgb(255 255 255 / 0.6);
+  }
+}
+
+/* Focus band: outlined giant type, one word in four filled with the accent. */
+.focus-band-item {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.18);
+}
+.focus-band-item:nth-child(3n + 1) {
+  color: rgb(124 178 255 / 0.9);
+  -webkit-text-stroke-color: transparent;
+}
+.focus-band-item::after {
+  content: "✦";
+  display: inline-block;
+  margin-left: 3rem;
+  font-size: 0.4em;
+  vertical-align: middle;
+  color: rgb(124 178 255 / 0.6);
+  -webkit-text-stroke: 0;
+}
+@supports not (-webkit-text-stroke: 1px) {
+  .focus-band-item {
+    color: rgb(255 255 255 / 0.25);
+  }
+}
+
+/* ==========================================================================
+   Infrastructure simulation (InfraFlow.jsx).
+   ========================================================================== */
+.infra-node {
+  transition:
+    border-color var(--pm-duration-component) var(--pm-ease-standard),
+    background-color var(--pm-duration-component) var(--pm-ease-standard),
+    box-shadow var(--pm-duration-component) var(--pm-ease-standard),
+    scale var(--pm-duration-component) var(--pm-ease-emphasized);
+}
+.infra-node-icon {
+  transition:
+    background-color var(--pm-duration-component) var(--pm-ease-standard),
+    color var(--pm-duration-component) var(--pm-ease-standard);
+}
+.infra-node[data-node="active"] {
+  border-color: rgb(124 178 255 / 0.6);
+  background-color: rgb(20 42 64 / 0.95);
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.18), var(--shadow-card);
+  scale: 1.02;
+}
+.infra-node[data-node="active"] .infra-node-icon {
+  background-color: var(--color-accent);
+  color: #fff;
+}
+.infra-node[data-node="visited"] {
+  border-color: rgb(124 178 255 / 0.25);
+}
+.infra-node[data-node="returned"] {
+  border-color: rgb(52 211 153 / 0.45);
+}
+.infra-node[data-node="returned"] .infra-node-icon {
+  background-color: rgb(52 211 153 / 0.18);
+  color: var(--color-success);
+}
+.infra-packet {
+  top: 0;
+  background: radial-gradient(closest-side, #fff, var(--color-accent-light) 60%, transparent);
+  animation: infra-packet 620ms var(--pm-ease-enter) both;
+}
+.infra-packet-back {
+  background: radial-gradient(closest-side, #fff, var(--color-success) 60%, transparent);
+  animation-name: infra-packet-back;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+@keyframes infra-packet {
+  from {
+    translate: 0 -120%;
+  }
+  to {
+    translate: 0 260%;
+  }
+}
+@keyframes infra-packet-back {
+  from {
+    translate: 0 260%;
+  }
+  to {
+    translate: 0 -120%;
+  }
+}
+.infra-control {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: #fff;
+  transition:
+    background-color var(--pm-duration-micro) var(--pm-ease-standard),
+    border-color var(--pm-duration-micro) var(--pm-ease-standard);
+}
+.infra-control:hover {
+  background-color: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.3);
 }
