@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation"
-import { ExternalLink } from "lucide-react"
+import { Eye, ExternalLink } from "lucide-react"
 import { getProjectAdmin } from "../../../../../lib/db/projects"
 import { getAllSkills } from "../../../../../lib/db/skills"
+import { prisma } from "../../../../../lib/prisma"
+import { imageUrl } from "../../../../../lib/media-access"
+import { publicationCheck, withPendingRevision } from "../../../../../lib/project-editorial"
 import { ButtonLink, PageHeader } from "../../../_ui/primitives"
 import ProjectEditor from "../ProjectEditor"
 import ProjectMedia from "../ProjectMedia"
+import ProjectRepositories from "../ProjectRepositories"
 
 export const dynamic = "force-dynamic"
 
@@ -14,32 +18,108 @@ export async function generateMetadata({ params }) {
   return { title: `${project?.title ?? "Réalisation"} — Administration` }
 }
 
+const LIBRARY_TYPES = ["image/png", "image/jpeg", "image/webp"]
+
 export default async function EditProjectPage({ params, searchParams }) {
   const [{ id }, query] = await Promise.all([params, searchParams])
-  const [project, skills] = await Promise.all([getProjectAdmin(id), getAllSkills()])
-  if (!project) notFound()
+  const [live, skills, library] = await Promise.all([
+    getProjectAdmin(id),
+    getAllSkills(),
+    prisma.media.findMany({ where: { type: { in: LIBRARY_TYPES } }, orderBy: { createdAt: "desc" }, take: 60, select: { id: true, url: true, alt: true } }),
+  ])
+  if (!live) notFound()
+
+  // The editor works on the pending revision when the project is published and has one.
+  const project = withPendingRevision(live)
+  const privateRepoUrls = live.repositories.filter((link) => link.repository.isPrivate).map((link) => link.repository.htmlUrl)
+  const check = publicationCheck({
+    ...project,
+    imagesCount: live.images.length,
+    privateRepoUrls,
+    privateRepository: privateRepoUrls.length > 0,
+    disclosureConfirmedAt: live.disclosureConfirmedAt,
+  })
+  const editable = { ...project }
+  delete editable.pendingRevision
+  delete editable.previousRevision
+  delete editable.repositories
+  delete editable.images
 
   return (
     <>
       <PageHeader
-        breadcrumb={[{ label: "Réalisations", href: "/admin/projets" }, { label: project.title }]}
+        breadcrumb={[{ label: "Réalisations", href: "/admin/projets" }, { label: live.title }]}
         title={project.title}
         description={project.caseStudy?.headline || "Modifier la réalisation et son étude de cas."}
         actions={
-          project.status === "published" && (
-            <ButtonLink href={`/work/${project.slug}`} external variant="secondary" size="sm">
-              <ExternalLink size={15} aria-hidden="true" />
-              Voir en ligne
+          <>
+            <ButtonLink href={`/work/${live.slug}?preview=1`} external variant="secondary" size="sm">
+              <Eye size={15} aria-hidden="true" />
+              Aperçu
             </ButtonLink>
-          )
+            {live.status === "published" && (
+              <ButtonLink href={`/work/${live.slug}`} external variant="ghost" size="sm">
+                <ExternalLink size={15} aria-hidden="true" />
+                Voir en ligne
+              </ButtonLink>
+            )}
+          </>
         }
       />
       <ProjectEditor
-        key={project.updatedAt.toISOString()}
-        project={JSON.parse(JSON.stringify(project))}
+        // Stable key: saving must not remount the form (it would drop the feedback of the action).
+        // Changes made outside the form (discard, restore, applied suggestion) reload the page.
+        key={live.id}
+        project={JSON.parse(JSON.stringify(editable))}
+        live={{
+          pendingRevisionAt: live.pendingRevision ? (live.pendingRevisionAt ?? live.updatedAt).toISOString() : null,
+          hasPrevious: Boolean(live.previousRevision),
+          reviewReason: live.reviewReason,
+        }}
+        check={check}
         suggestions={skills.map((skill) => ({ name: skill.name, category: skill.category }))}
         created={typeof query.created === "string" ? query.created : null}
-        media={<ProjectMedia projectId={project.id} images={project.images} />}
+        media={
+          <ProjectMedia
+            projectId={live.id}
+            projectTitle={live.title}
+            library={library}
+            images={live.images.map((image) => ({
+              id: image.id,
+              alt: image.alt,
+              caption: image.caption,
+              device: image.device,
+              private: image.private,
+              previewUrl: imageUrl(image, { preview: true }),
+            }))}
+          />
+        }
+        repositories={
+          <ProjectRepositories
+            projectId={live.id}
+            publicGithubUrl={project.githubUrl}
+            links={JSON.parse(
+              JSON.stringify(
+                live.repositories.map((link) => ({
+                  id: link.id,
+                  role: link.role,
+                  isPrimary: link.isPrimary,
+                  linkedBy: link.linkedBy,
+                  repository: {
+                    id: link.repository.id,
+                    fullName: link.repository.fullName,
+                    htmlUrl: link.repository.htmlUrl,
+                    isPrivate: link.repository.isPrivate,
+                    accessState: link.repository.accessState,
+                    detectedStack: link.repository.detectedStack,
+                    contributions: link.repository.contributions,
+                    discovery: link.repository.discovery,
+                  },
+                }))
+              )
+            )}
+          />
+        }
       />
     </>
   )

@@ -10,6 +10,7 @@ import {
   Eye,
   FileEdit,
   FolderKanban,
+  ImageOff,
   Lock,
   Plus,
   Search,
@@ -18,7 +19,7 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react"
-import { Badge, ButtonLink, Card, EmptyState, IconButton, StatusBadge, cx, inputBase } from "../../_ui/primitives"
+import { Badge, Button, ButtonLink, Card, EmptyState, IconButton, cx, inputBase } from "../../_ui/primitives"
 import { DropdownMenu, useAction, useConfirm } from "../../_ui/overlays"
 import {
   deleteProjectAction,
@@ -26,26 +27,96 @@ import {
   setProjectStatusAction,
   toggleFeaturedProjectAction,
 } from "../../../../lib/actions/projects"
+import { bulkProjectsAction } from "../../../../lib/actions/github"
 import { PROJECT_CATEGORIES } from "../../../../lib/validation/project"
+import { EDITORIAL_STATES, PROJECT_CONTEXTS, PROJECT_PARTICIPATIONS } from "../../../../lib/project-editorial"
 import { formatRelative } from "../../../../lib/format-admin"
 
 const FILTERS = [
-  { key: "tous", label: "Toutes", test: (p) => p.status !== "archived" },
-  { key: "publies", label: "Publiées", test: (p) => p.status === "published" },
-  { key: "brouillons", label: "Brouillons", test: (p) => p.status === "draft" },
-  { key: "avant", label: "Mises en avant", test: (p) => p.featured && p.status !== "archived" },
-  { key: "archives", label: "Archivées", test: (p) => p.status === "archived" },
+  { key: "tous", label: "Toutes", test: (p) => p.state !== "archived" },
+  { key: "nouveaux", label: "Nouvelles", test: (p) => p.state === "new" },
+  { key: "brouillons", label: "Brouillons", test: (p) => ["new", "to_complete", "ready"].includes(p.state) },
+  { key: "publies", label: "Publiées", test: (p) => ["published", "changes"].includes(p.state) },
+  { key: "avalider", label: "À valider", test: (p) => p.state === "changes" },
+  { key: "avant", label: "Mises en avant", test: (p) => p.featured && p.state !== "archived" },
+  { key: "archives", label: "Archivées", test: (p) => p.state === "archived" },
 ]
 
+const SORTS = [
+  { value: "order", label: "Ordre d'affichage" },
+  { value: "recent", label: "Modifiées récemment" },
+  { value: "title", label: "Titre (A → Z)" },
+]
+
+const PRIMARY_ACTION = {
+  new: "Compléter",
+  to_complete: "Continuer",
+  ready: "Prévisualiser",
+  published: "Modifier",
+  changes: "Vérifier",
+  archived: "Restaurer",
+}
+
 const categoryLabel = Object.fromEntries(PROJECT_CATEGORIES.map((c) => [c.value, c.label]))
+const participationLabel = Object.fromEntries(PROJECT_PARTICIPATIONS.map((p) => [p.value, p.label]))
+const PAGE_SIZE = 25
+
+function StateBadge({ state }) {
+  const meta = EDITORIAL_STATES[state] ?? EDITORIAL_STATES.to_complete
+  return (
+    <Badge tone={meta.tone} dot>
+      {meta.label}
+    </Badge>
+  )
+}
+
+function Cover({ project }) {
+  return (
+    <span className="relative flex h-12 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50">
+      {project.cover ? (
+        // Admin thumbnails: private screenshots are served with a signed preview URL.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={project.cover} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+      ) : (
+        <ImageOff size={16} aria-hidden="true" className="text-navy/30" />
+      )}
+    </span>
+  )
+}
+
+function PrimaryAction({ project, run }) {
+  const label = PRIMARY_ACTION[project.state] ?? "Modifier"
+  if (project.state === "ready") {
+    return (
+      <ButtonLink href={`/work/${project.slug}?preview=1`} external variant="secondary" size="sm">
+        <Eye size={15} aria-hidden="true" />
+        {label}
+      </ButtonLink>
+    )
+  }
+  if (project.state === "archived") {
+    return (
+      <Button variant="secondary" size="sm" onClick={() => run(() => setProjectStatusAction(project.id, "draft"), { success: "Réalisation restaurée en brouillon." })}>
+        <ArchiveRestore size={15} aria-hidden="true" />
+        {label}
+      </Button>
+    )
+  }
+  return (
+    <ButtonLink href={`/admin/projets/${project.id}`} variant={project.state === "published" ? "ghost" : "secondary"} size="sm">
+      <FileEdit size={15} aria-hidden="true" />
+      {label}
+    </ButtonLink>
+  )
+}
 
 function ProjectActions({ project, index, total, canReorder, run, ask }) {
   const statusItems =
     project.status === "published"
-      ? [{ key: "draft", label: "Repasser en brouillon", icon: Undo2, onSelect: () => run(() => setProjectStatusAction(project.id, "draft"), { success: "Réalisation repassée en brouillon." }) }]
+      ? [{ key: "draft", label: "Dépublier (repasser en brouillon)", icon: Undo2, onSelect: () => run(() => setProjectStatusAction(project.id, "draft"), { success: "Réalisation retirée du site." }) }]
       : project.status === "draft"
         ? [{ key: "publish", label: "Publier", icon: Send, onSelect: () => run(() => setProjectStatusAction(project.id, "published"), { success: "Réalisation publiée." }) }]
-        : [{ key: "restore", label: "Restaurer en brouillon", icon: ArchiveRestore, onSelect: () => run(() => setProjectStatusAction(project.id, "draft"), { success: "Réalisation restaurée en brouillon." }) }]
+        : []
 
   return (
     <div className="flex items-center justify-end gap-0.5">
@@ -62,18 +133,8 @@ function ProjectActions({ project, index, total, canReorder, run, ask }) {
       />
       {canReorder && (
         <>
-          <IconButton
-            icon={ArrowUp}
-            label={`Monter « ${project.title} »`}
-            disabled={index === 0}
-            onClick={() => run(() => moveProjectAction(project.id, "up"))}
-          />
-          <IconButton
-            icon={ArrowDown}
-            label={`Descendre « ${project.title} »`}
-            disabled={index === total - 1}
-            onClick={() => run(() => moveProjectAction(project.id, "down"))}
-          />
+          <IconButton icon={ArrowUp} label={`Monter « ${project.title} »`} disabled={index === 0} onClick={() => run(() => moveProjectAction(project.id, "up"))} />
+          <IconButton icon={ArrowDown} label={`Descendre « ${project.title} »`} disabled={index === total - 1} onClick={() => run(() => moveProjectAction(project.id, "down"))} />
         </>
       )}
       <DropdownMenu
@@ -98,7 +159,7 @@ function ProjectActions({ project, index, total, canReorder, run, ask }) {
               ask({
                 title: `Supprimer « ${project.title} » ?`,
                 description:
-                  "La réalisation, son étude de cas et ses captures seront supprimées définitivement. Cette action est irréversible. Pour la retirer du site sans la perdre, archivez-la plutôt.",
+                  "La réalisation, son étude de cas et ses captures seront supprimées définitivement. Les dépôts GitHub associés redeviennent des candidats. Pour la retirer du site sans la perdre, archivez-la plutôt.",
                 confirmLabel: "Supprimer définitivement",
                 onConfirm: () => run(() => deleteProjectAction(project.id), { success: "Réalisation supprimée." }),
               }),
@@ -109,32 +170,73 @@ function ProjectActions({ project, index, total, canReorder, run, ask }) {
   )
 }
 
+function Meta({ project }) {
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-navy/65">
+      <span>{categoryLabel[project.category]}</span>
+      {project.participation && <span>· {participationLabel[project.participation]}</span>}
+      {project.technologies.length > 0 && <span className="truncate">· {project.technologies.slice(0, 3).join(", ")}</span>}
+      {project.owners.length > 0 && <span>· {project.owners.join(", ")}</span>}
+    </span>
+  )
+}
+
 export default function ProjectsList({ projects, initialFilter }) {
   const [filter, setFilter] = useState(FILTERS.some((f) => f.key === initialFilter) ? initialFilter : "tous")
   const [query, setQuery] = useState("")
+  const [category, setCategory] = useState("")
+  const [context, setContext] = useState("")
+  const [participation, setParticipation] = useState("")
+  const [owner, setOwner] = useState("")
+  const [sort, setSort] = useState("order")
+  const [page, setPage] = useState(0)
+  const [selected, setSelected] = useState(() => new Set())
   const { run, pending } = useAction()
   const { ask, dialog } = useConfirm()
 
-  const counts = useMemo(
-    () => Object.fromEntries(FILTERS.map((f) => [f.key, projects.filter(f.test).length])),
-    [projects]
-  )
+  const owners = useMemo(() => [...new Set(projects.flatMap((p) => p.owners))].sort(), [projects])
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.key, projects.filter(f.test).length])), [projects])
   const term = query.trim().toLowerCase()
-  const visible = projects.filter(
+  const filtered = projects.filter(
     (p) =>
       FILTERS.find((f) => f.key === filter).test(p) &&
-      (!term || `${p.title} ${p.headline} ${p.slug}`.toLowerCase().includes(term))
+      (!term || `${p.title} ${p.headline} ${p.slug} ${p.technologies.join(" ")}`.toLowerCase().includes(term)) &&
+      (!category || p.category === category) &&
+      (!context || p.contexts.includes(context)) &&
+      (!participation || p.participation === participation) &&
+      (!owner || p.owners.includes(owner))
   )
-  // Reordering only makes sense on the full, unfiltered list.
-  const canReorder = filter === "tous" && !term
+  const sorted =
+    sort === "recent"
+      ? [...filtered].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      : sort === "title"
+        ? [...filtered].sort((a, b) => a.title.localeCompare(b.title, "fr"))
+        : filtered
+  const pages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
+  const current = Math.min(page, pages - 1)
+  const visible = sorted.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
+  const narrowed = Boolean(term || category || context || participation || owner)
+  // Reordering only makes sense on the full list in display order.
+  const canReorder = filter === "tous" && !narrowed && sort === "order"
 
   const selectFilter = (key) => {
     setFilter(key)
+    setPage(0)
+    setSelected(new Set())
     const url = new URL(window.location.href)
     if (key === "tous") url.searchParams.delete("filtre")
     else url.searchParams.set("filtre", key)
     window.history.replaceState(null, "", url)
   }
+  const toggle = (id) =>
+    setSelected((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const bulk = (operation, success) =>
+    run(() => bulkProjectsAction([...selected], operation), { success, onDone: () => setSelected(new Set()) })
 
   if (projects.length === 0) {
     return (
@@ -142,7 +244,7 @@ export default function ProjectsList({ projects, initialFilter }) {
         <EmptyState
           icon={FolderKanban}
           title="Aucune réalisation pour l'instant"
-          text="Créez votre première réalisation pour commencer à construire le portfolio."
+          text="Synchronisez GitHub pour détecter vos projets, ou créez une réalisation à la main."
           action={
             <ButtonLink href="/admin/projets/nouveau" variant="primary">
               <Plus size={16} aria-hidden="true" />
@@ -154,9 +256,11 @@ export default function ProjectsList({ projects, initialFilter }) {
     )
   }
 
+  const selectClass = cx(inputBase, "mt-1 h-9 py-1.5 text-sm")
+
   return (
     <>
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="tablist" aria-label="Filtrer les réalisations" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
           {FILTERS.map((f) => (
             <button
@@ -171,9 +275,7 @@ export default function ProjectsList({ projects, initialFilter }) {
               )}
             >
               {f.label}
-              <span className={cx("rounded-full px-1.5 text-xs", filter === f.key ? "bg-white/20" : "bg-navy/5")}>
-                {counts[f.key]}
-              </span>
+              <span className={cx("rounded-full px-1.5 text-xs", filter === f.key ? "bg-white/20" : "bg-navy/5")}>{counts[f.key]}</span>
             </button>
           ))}
         </div>
@@ -186,95 +288,161 @@ export default function ProjectsList({ projects, initialFilter }) {
             id="project-search"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher une réalisation…"
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setPage(0)
+            }}
+            placeholder="Titre, slug, technologie…"
             className={cx(inputBase, "h-10 py-2 pl-9")}
           />
         </div>
       </div>
 
+      <details className="mb-4" open={narrowed || sort !== "order"}>
+        <summary className="cursor-pointer text-sm font-medium text-navy/65 hover:text-navy">Filtres et tri</summary>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="text-xs text-navy/70">
+            Catégorie
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={selectClass}>
+              <option value="">Toutes</option>
+              {PROJECT_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-navy/70">
+            Contexte
+            <select value={context} onChange={(e) => setContext(e.target.value)} className={selectClass}>
+              <option value="">Tous</option>
+              {PROJECT_CONTEXTS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-navy/70">
+            Participation
+            <select value={participation} onChange={(e) => setParticipation(e.target.value)} className={selectClass}>
+              <option value="">Toutes</option>
+              {PROJECT_PARTICIPATIONS.filter((p) => p.value).map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-navy/70">
+            Propriétaire / organisation
+            <select value={owner} onChange={(e) => setOwner(e.target.value)} className={selectClass} disabled={!owners.length}>
+              <option value="">Tous</option>
+              {owners.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-navy/70">
+            Tri
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className={selectClass}>
+              {SORTS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </details>
+
+      {selected.size > 0 && (
+        <div role="region" aria-label="Actions groupées" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-sm">
+          <span className="font-medium text-navy">
+            {selected.size} sélectionnée{selected.size > 1 ? "s" : ""}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => bulk("feature", "Mises en avant.")}>
+            Mettre en avant
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => bulk("unfeature", "Retirées de la mise en avant.")}>
+            Retirer de la mise en avant
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => bulk("draft", "Repassées en brouillon.")}>
+            Repasser en brouillon
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => bulk("archive", "Archivées.")}>
+            Archiver
+          </Button>
+          <span className="text-xs text-navy/65">La publication se fait projet par projet, après vérification.</span>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setSelected(new Set())}>
+            Annuler
+          </Button>
+        </div>
+      )}
+
       <Card className={cx("overflow-visible transition-opacity", pending && "opacity-70")} aria-busy={pending}>
         {visible.length === 0 ? (
           <EmptyState
             icon={Search}
-            title={term ? "Aucun résultat" : "Rien dans cette catégorie"}
-            text={term ? `Aucune réalisation ne correspond à « ${query} ».` : "Changez de filtre pour voir les autres réalisations."}
+            title={narrowed ? "Aucun résultat" : "Rien dans cette catégorie"}
+            text={narrowed ? "Aucune réalisation ne correspond à ces critères." : "Changez de filtre pour voir les autres réalisations."}
           />
         ) : (
-          <>
-            {/* Desktop: structured table */}
-            <table className="hidden w-full table-fixed text-left text-sm md:table">
-              <colgroup>
-                <col />
-                <col className="w-36 lg:w-44" />
-                <col className="w-28" />
-                <col className="hidden w-32 xl:table-column" />
-                <col className="w-[184px]" />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-navy/50">
-                  <th scope="col" className="px-5 py-3 font-medium">Réalisation</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Type</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Statut</th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium xl:table-cell">Modifiée</th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {visible.map((project, index) => (
-                  <tr key={project.id} className="hover:bg-gray-50/70">
-                    <td className="px-5 py-3">
-                      <Link href={`/admin/projets/${project.id}`} className="group block min-w-0">
-                        <span className="flex items-center gap-1.5 font-medium text-navy group-hover:text-accent">
-                          {project.visibility === "private" && <Lock size={13} aria-label="Projet privé" className="shrink-0 text-navy/40" />}
-                          <span className="truncate">{project.title}</span>
-                          {project.featured && <Star size={13} aria-label="Mise en avant" className="shrink-0 fill-accent text-accent" />}
-                        </span>
-                        {project.headline && <span className="block truncate text-xs text-navy/55">{project.headline}</span>}
-                      </Link>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-navy/70">{categoryLabel[project.category]}</td>
-                    <td className="px-3 py-3">
-                      <StatusBadge status={project.status} />
-                    </td>
-                    <td className="hidden whitespace-nowrap px-3 py-3 text-navy/60 xl:table-cell">{formatRelative(project.updatedAt)}</td>
-                    <td className="px-3 py-2">
-                      <ProjectActions project={project} index={index} total={visible.length} canReorder={canReorder} run={run} ask={ask} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Mobile: cards */}
-            <ul className="divide-y divide-gray-100 md:hidden">
-              {visible.map((project, index) => (
-                <li key={project.id} className="px-4 py-3.5">
-                  <div className="flex items-start gap-2">
-                    <Link href={`/admin/projets/${project.id}`} className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 font-medium text-navy">
-                        {project.visibility === "private" && <Lock size={13} aria-label="Projet privé" className="shrink-0 text-navy/40" />}
-                        <span className="truncate">{project.title}</span>
-                      </span>
-                      {project.headline && <span className="mt-0.5 block text-xs text-navy/55">{project.headline}</span>}
-                      <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <StatusBadge status={project.status} />
-                        {project.featured && <Badge tone="accent">En avant</Badge>}
-                        <span className="text-xs text-navy/50">{formatRelative(project.updatedAt)}</span>
-                      </span>
-                    </Link>
-                  </div>
-                  <div className="mt-2 -mr-2">
-                    <ProjectActions project={project} index={index} total={visible.length} canReorder={canReorder} run={run} ask={ask} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="divide-y divide-gray-100">
+            {visible.map((project, index) => (
+              <li key={project.id} className="flex flex-col gap-3 px-4 py-3 hover:bg-gray-50/70 sm:flex-row sm:items-center sm:px-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    aria-label={`Sélectionner « ${project.title} »`}
+                    checked={selected.has(project.id)}
+                    onChange={() => toggle(project.id)}
+                    className="h-4 w-4 shrink-0 rounded border-gray-300 accent-accent"
+                  />
+                  <Cover project={project} />
+                  <Link href={`/admin/projets/${project.id}`} className="group min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 font-medium text-navy group-hover:text-accent">
+                      {project.visibility === "private" && <Lock size={13} aria-label="Projet privé" className="shrink-0 text-navy/40" />}
+                      <span className="truncate">{project.title}</span>
+                      {project.featured && <Star size={13} aria-label="Mise en avant" className="shrink-0 fill-accent text-accent" />}
+                      {project.heroRank && <Badge tone="accent">Hero {project.heroRank}</Badge>}
+                    </span>
+                    <Meta project={project} />
+                    {project.reviewReason && <span className="mt-1 block text-xs text-amber-700">{project.reviewReason}</span>}
+                  </Link>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <StateBadge state={project.state} />
+                  {project.githubChanges > 0 && (
+                    <Badge tone="info">
+                      {project.githubChanges} changement{project.githubChanges > 1 ? "s" : ""} GitHub
+                    </Badge>
+                  )}
+                  <span className="hidden text-xs text-navy/65 xl:inline">{formatRelative(project.updatedAt)}</span>
+                  <PrimaryAction project={project} run={run} />
+                  <ProjectActions project={project} index={index + current * PAGE_SIZE} total={sorted.length} canReorder={canReorder} run={run} ask={ask} />
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </Card>
+
+      {pages > 1 && (
+        <nav aria-label="Pagination" className="mt-4 flex items-center justify-between text-sm text-navy/65">
+          <Button variant="ghost" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
+            Précédent
+          </Button>
+          <span>
+            Page {current + 1} sur {pages}
+          </span>
+          <Button variant="ghost" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+            Suivant
+          </Button>
+        </nav>
+      )}
       {dialog}
     </>
   )
