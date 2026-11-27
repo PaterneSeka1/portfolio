@@ -12,7 +12,7 @@ import ScrollSpy from "../../../_components/motion/scroll/ScrollSpy"
 import { getDictionary } from "../../../../lib/i18n"
 import { localePath } from "../../../../lib/i18n/config"
 import { getProjectBySlug, getProjects } from "../../../../lib/db/projects"
-import { projectHighlights } from "../../../../lib/projects"
+import { participationFacts, projectHighlights } from "../../../../lib/projects"
 import { SITE_URL, buildMetadata } from "../../../../lib/seo"
 import { getSession } from "../../../../lib/auth/current-user"
 
@@ -300,6 +300,12 @@ export default async function CaseStudyPage({ params, searchParams }) {
                   {isPrivate ? `${work.privateBadge} · ${work.internalBadge}` : work.publicBadge}
                 </dd>
               </div>
+              {participationFacts(project, locale).map((fact) => (
+                <div key={fact.key}>
+                  <dt className="text-xs font-semibold tracking-[0.14em] text-white/50 uppercase">{fact.label}</dt>
+                  <dd className="mt-1.5 text-white/85">{fact.value}</dd>
+                </div>
+              ))}
               {hasContent(cs.role) && (
                 <div>
                   <dt className="text-xs font-semibold tracking-[0.14em] text-white/50 uppercase">

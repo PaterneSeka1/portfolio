@@ -53,3 +53,12 @@ test("projectGridSlot alternates large, offset and wide cards", async () => {
   assert.equal(projectGridSlot(3, 4).layout, "wide", "a lone last card is wide")
   assert.match(projectGridSlot(1, 2).className, /col-span-5/)
 })
+
+test("participationFacts presents participation honestly, in both languages", async () => {
+  const { participationFacts } = await import("../lib/projects.js")
+  const p = { participation: "team", periodStart: "2024-02-01T00:00:00Z", periodEnd: null, organization: null }
+  assert.deepEqual(participationFacts(p, "fr").map((f) => f.value), ["Projet réalisé en équipe", "févr. 2024 – en cours"])
+  assert.deepEqual(participationFacts(p, "en").map((f) => f.value), ["Built within a team", "Feb 2024 – ongoing"])
+  assert.deepEqual(participationFacts({ participation: null }, "fr"), [], "nothing invented when unknown")
+  assert.equal(participationFacts({ organization: "ASCCI" }, "fr")[0].value, "ASCCI")
+})
