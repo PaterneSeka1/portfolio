@@ -332,7 +332,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                         href={`#cs-${key}`}
                         className="cs-toc-link -ml-px flex items-baseline gap-3 border-l border-transparent py-1.5 pl-4 text-white/55 transition-surface hover:border-accent-light hover:text-white data-[active]:border-accent-light data-[active]:text-white"
                       >
-                        <span aria-hidden="true" className="w-5 font-heading text-[11px] text-white/35">
+                        <span aria-hidden="true" className="w-5 font-heading text-[11px] text-white/60">
                           {String(chapter(key)).padStart(2, "0")}
                         </span>
                         {labels.sections[key]}
@@ -398,6 +398,8 @@ export default async function CaseStudyPage({ params, searchParams }) {
                       style={{ "--i": index % 2, "--reveal-radius": "1rem", "--reveal-ease": "var(--pm-ease-mask)" }}
                       className="group relative aspect-[16/10] overflow-hidden rounded-card border border-white/10 bg-surface"
                     >
+                      {/* Reveal zoom on this wrapper (scale), hover zoom on the image: distinct elements (D-04). */}
+                      <div className="absolute inset-0">
                       <Image
                         src={image.url}
                         alt={image.alt || project.title}
@@ -405,6 +407,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                         sizes="(max-width: 640px) 92vw, 380px"
                         className="object-cover object-top transition-transform duration-700 ease-enter group-hover:scale-[1.03]"
                       />
+                      </div>
                     </li>
                   ))}
                 </ul>

@@ -139,7 +139,7 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
         <li>
           {connector(1)}
           <div className="relative rounded-panel border border-dashed border-white/15 bg-white/[0.015] p-3 pt-8 sm:p-4 sm:pt-9">
-            <p className="absolute top-3 left-4 text-[11px] font-semibold tracking-[0.14em] text-white/45 uppercase">
+            <p className="absolute top-3 left-4 text-[11px] font-semibold tracking-[0.14em] text-white/65 uppercase">
               {scenario === "request" ? serverLabel : "CI / CD"}
             </p>
             <ol>
@@ -179,7 +179,7 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
           {status}
         </p>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-white/45">{simulation.note}</p>
+      <p className="mt-3 text-xs leading-relaxed text-white/65">{simulation.note}</p>
     </figure>
   )
 }

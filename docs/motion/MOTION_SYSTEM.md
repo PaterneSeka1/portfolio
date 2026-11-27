@@ -49,7 +49,7 @@ Le portfolio raconte le métier de Paterne : transformer un besoin en applicatio
 | Section | Attire l'attention | Apparaît en 1er | Ordre ensuite | Rythme | Pendant le scroll | Vers la suivante | Mobile | Reduced motion |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Intro (1re visite) | Monogramme | Tracé du P puis du S | Remplissage → rideau | 1,9 s, auto-terminé | — | Le rideau découvre le hero | Identique, plus petit | Absente |
-| Hero | Nom géant | Lettres du prénom (32 ms/lettre) | Nom → rôle → promesse → CTA → liens → fenêtres en perspective → chips | Rapide puis posé (~1,6 s) | Scène : le nom glisse, les fenêtres se redressent (desktop) | Bandeau typographique des domaines | Pas de scène épinglée, entrée simple | Tout visible immédiatement |
+| Hero | Nom géant | Lettres du prénom (34 ms/lettre) | Nom → rôle → promesse → CTA → liens → fenêtres en perspective → chips | Rapide puis posé (~1,6 s) | Scène : le nom glisse, les fenêtres se redressent (desktop) | Bandeau typographique des domaines | Pas de scène épinglée, entrée simple | Tout visible immédiatement |
 | Projet principal | Capture (image reveal) | Visuel | Badges → titre S1 → étapes Problème/Solution/Points clés/Résultat | Narratif, sticky | L'étape au centre s'éclaire | — | Étapes empilées, visuel au-dessus | Toutes les étapes pleinement visibles |
 | Réalisations | Cartes | Titre S1 | Cartes décalées (90 ms), hauteurs variées | Moyen | — | — | Une colonne | Statique |
 | Capacités (Bento) | Illustration active | Titre | Tuiles en cascade, illustrations qui démarrent visibles | Vivant | Illustrations en pause hors écran | Changement de tonalité vers *paper* | Une colonne, illustrations simplifiées | Illustrations figées (état lisible) |

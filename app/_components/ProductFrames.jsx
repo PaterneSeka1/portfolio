@@ -39,7 +39,7 @@ export function ProductWindow({
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
-        <span className="ml-2 flex h-4 min-w-0 flex-1 items-center gap-1.5 rounded-md bg-white/[0.06] px-2 text-[9px] font-medium leading-none text-white/45 sm:text-[10px]">
+        <span className="ml-2 flex h-4 min-w-0 flex-1 items-center gap-1.5 rounded-md bg-white/[0.06] px-2 text-[9px] font-medium leading-none text-white/75 sm:text-[10px]">
           {isPrivate && <Lock size={8} className="shrink-0" />}
           {label && <span className="truncate">{label}</span>}
         </span>

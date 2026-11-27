@@ -90,7 +90,7 @@
   }
 }
 
-/* ---- AnimatedMonogram: polygons draw then fill when revealed ------------ */
+/* ---- AnimatedSVG: polygons / paths draw then fill when revealed --------- */
 .pm-monogram :is(polygon, path) {
   stroke: currentColor;
   stroke-width: var(--monogram-stroke, 4);

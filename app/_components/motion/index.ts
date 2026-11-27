@@ -53,5 +53,7 @@ export { default as AnimatedSVG } from "./visuals/AnimatedSVG.tsx"
 export { default as AnimatedCounter } from "./visuals/AnimatedCounter.tsx"
 export { default as SuccessCheck } from "./feedback/SuccessCheck.tsx"
 
-// Next.js adapters (router-aware): import from their files directly.
-//   core/MotionObserver.jsx, transitions/PageTransition.jsx
+// Next.js-specific: core/MotionObserver.jsx (router-aware, next/navigation) and
+// transitions/PageTransition.jsx (relies on the React canary bundled by Next.js
+// for <ViewTransition>; SharedElement itself is plain React). Import them from
+// their files directly.

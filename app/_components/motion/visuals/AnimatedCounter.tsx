@@ -8,7 +8,7 @@ import { useInViewport } from "../hooks/useInViewport.ts"
  * Counts up to a REAL value when scrolled into view (easeOutQuart, R2).
  * The final value is server-rendered and exposed to assistive technologies;
  * only the counting copy is aria-hidden. Never use it with invented figures.
- * Props: value, duration (ms, default 1100), format (Intl locale), className.
+ * Props: value, duration (ms, default 1100), locale (Intl locale, default fr-FR), className.
  */
 export default function AnimatedCounter({
   value,

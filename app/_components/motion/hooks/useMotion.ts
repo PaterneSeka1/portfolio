@@ -1,6 +1,6 @@
 "use client"
 
-import { useContext, useSyncExternalStore } from "react"
+import { useContext, useMemo, useSyncExternalStore } from "react"
 import { MotionContext } from "../core/MotionProvider.tsx"
 import { getProfile } from "../core/motion.utils.ts"
 
@@ -20,7 +20,7 @@ const fineStore = mediaStore("(hover: hover) and (pointer: fine)")
 
 /** Live boolean of a media query (false on the server). */
 export function useMediaQuery(query: string) {
-  const store = mediaStore(query)
+  const store = useMemo(() => mediaStore(query), [query])
   return useSyncExternalStore(store.subscribe, store.get, () => false)
 }
 

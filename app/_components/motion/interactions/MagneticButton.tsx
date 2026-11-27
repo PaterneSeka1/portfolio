@@ -57,7 +57,10 @@ export default function MagneticButton({
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         if (!inside) measure()
-        const offset = magneticOffset(event.clientX - centre.x, event.clientY - centre.y, radius, strength)
+        // Profile pointer factor (--pm-pointer: 0 in minimal / reduced).
+        const raw = Number.parseFloat(getComputedStyle(element).getPropertyValue("--pm-pointer"))
+        const factor = Number.isNaN(raw) ? 1 : raw
+        const offset = magneticOffset(event.clientX - centre.x, event.clientY - centre.y, radius, strength * factor)
         if (offset.x === 0 && offset.y === 0) return release()
         inside = true
         element.setAttribute("data-tracking", "")

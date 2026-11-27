@@ -295,3 +295,12 @@
   outline: 2px solid var(--pm-accent);
   outline-offset: 2px;
 }
+
+/* Profiles without ambient loops / intro (professional, minimal, reduced). */
+:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient],
+:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient] * {
+  animation-play-state: paused !important;
+}
+:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) .pm-intro {
+  display: none !important;
+}

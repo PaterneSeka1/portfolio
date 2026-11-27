@@ -60,7 +60,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: var(--spot-o, 0);
+  opacity: calc(var(--spot-o, 0) * var(--pm-pointer, 1));
   transition: opacity var(--pm-duration-component) var(--pm-ease-standard);
 }
 /* Surface light. */

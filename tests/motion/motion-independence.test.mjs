@@ -19,7 +19,7 @@ test("the Motion Kit never imports application code, data or libraries", () => {
   for (const file of files(ROOT)) {
     const rel = relative(ROOT, file)
     const source = readFileSync(file, "utf8")
-    for (const [, spec] of source.matchAll(/from\s+["']([^"']+)["']/g)) {
+    for (const [, spec] of source.matchAll(/(?:from\s+|import\s*\(?\s*)["']([^"']+)["']/g)) {
       if (spec.startsWith(".")) {
         const target = join(file, "..", spec)
         assert.ok(target.startsWith(ROOT), `${rel} imports outside the kit: ${spec}`)

@@ -58,7 +58,7 @@ export default async function ExpertisePage({ params }) {
                         <span className="flex h-9 w-9 items-center justify-center rounded-control bg-accent/15 text-accent-light transition-surface group-hover:bg-accent group-hover:text-white">
                           <Icon name={item.icon} size={18} />
                         </span>
-                        <span aria-hidden="true" className="font-heading text-xs font-semibold text-white/35">
+                        <span aria-hidden="true" className="font-heading text-xs font-semibold text-white/60">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>

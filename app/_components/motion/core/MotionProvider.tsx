@@ -45,12 +45,16 @@ export default function MotionProvider({
 }) {
   const [mode, setModeState] = useState<MotionMode>("auto")
   const [systemReduced, setSystemReduced] = useState(false)
+  // The boot script already set <html> correctly: do not overwrite it before
+  // the stored choice and the OS setting have been read on the client.
+  const [synced, setSynced] = useState(false)
 
   useEffect(() => {
     const query = window.matchMedia(REDUCE_QUERY)
     const sync = () => {
       setSystemReduced(query.matches)
       setModeState(readStoredMode())
+      setSynced(true)
     }
     sync()
     const onStorage = (event: StorageEvent) => {
@@ -67,10 +71,11 @@ export default function MotionProvider({
   const allowed = isMotionAllowed(mode, systemReduced, profile)
 
   useEffect(() => {
+    if (!synced) return
     const root = document.documentElement
     root.setAttribute("data-motion", mode)
     root.toggleAttribute("data-motion-active", allowed)
-  }, [mode, allowed])
+  }, [mode, allowed, synced])
 
   const setMode = useCallback((next: MotionMode) => {
     try {

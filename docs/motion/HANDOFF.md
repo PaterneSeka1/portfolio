@@ -28,10 +28,11 @@ NODE_PATH=$PWD/node_modules node scripts/motion-capture.cjs http://localhost:310
 ```
 
 ## Derniers résultats
-- lint ✓, typecheck ✓, unit 24/24 ✓, E2E (dev) 51 ✓ / 1 ✘ non reproductible / 2 ignorés.
+- lint ✓, typecheck ✓, unit 27/27 ✓. E2E à relancer sur build de prod (dernier passage dev : 51 ✓ avant les lots 5–9).
+- Outils de revue visuelle : `scripts/motion-film.cjs` (planches image par image).
 
 ## Tâches
 Voir `TASKS.md` (statuts) et `PROGRESS.md`.
 
 ## Prochaine tâche précise
-T4.1/T4.2 — Intro + Hero cinématique dans `app/_components/Hero.jsx` (+ `HeroShowcase.jsx`), avec `IntroSequence`, `SplitText`, `MagneticButton`, `RotatingText`.
+T11.1 — Motion Lab (`app/[locale]/motion-lab/`), puis docs (COMPONENT_CATALOG, ANIMATION_MAP, INTEGRATION_GUIDE, CHANGELOG), puis build de prod + E2E + captures « après » + rapports a11y/perf.

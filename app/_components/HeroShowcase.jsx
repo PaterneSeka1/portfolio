@@ -101,7 +101,7 @@ export default function HeroShowcase({ projects, labels }) {
 
       {/* Private projects: make clear the windows are illustrations, not data. */}
       {projects.some((project) => !project.images?.[0]) && (
-        <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-white/40">
+        <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-white/60">
           <Lock size={11} aria-hidden="true" />
           {labels.illustrationNote}
         </p>

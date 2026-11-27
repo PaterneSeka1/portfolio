@@ -175,7 +175,7 @@ export function FeaturedProject({ project, locale, dict }) {
           <dl className="mt-10">
             {steps.map((step, index) => (
               <div key={step.key} data-story-step="" className="featured-step relative border-t border-line py-7 lg:py-10">
-                <dt className="flex items-baseline gap-3 text-xs font-semibold tracking-[0.16em] text-white/55 uppercase">
+                <dt className="flex items-baseline gap-3 text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">
                   <span className="font-heading text-sm tracking-normal text-accent-light">{String(index + 1).padStart(2, "0")}</span>
                   {step.label}
                 </dt>
@@ -318,7 +318,7 @@ export function ArchiveProjectItem({ project, locale, work, index = 0 }) {
       data-preview={project.images?.[0]?.url}
       className="archive-row group relative grid gap-3 border-t border-line py-6 last:border-b sm:grid-cols-[3rem_1fr_auto] sm:items-baseline sm:gap-6 sm:py-8"
     >
-      <span aria-hidden="true" className="font-heading text-sm font-semibold text-white/35 transition-surface group-hover:text-accent-light">
+      <span aria-hidden="true" className="font-heading text-sm font-semibold text-white/60 transition-surface group-hover:text-accent-light">
         {String(index + 1).padStart(2, "0")}
       </span>
       <div className="min-w-0 space-y-2">

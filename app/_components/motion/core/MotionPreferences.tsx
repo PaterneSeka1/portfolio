@@ -1,5 +1,6 @@
 "use client"
 
+import { useId } from "react"
 import { useMotionProfile } from "../hooks/useMotion.ts"
 import type { MotionMode } from "./motion.types.ts"
 
@@ -16,6 +17,7 @@ export default function MotionPreferences({
   className?: string
 }) {
   const { mode, setMode } = useMotionProfile()
+  const name = useId()
   const options: MotionMode[] = ["auto", "full", "reduced"]
   return (
     <fieldset className={`pm-prefs ${className}`}>
@@ -25,7 +27,7 @@ export default function MotionPreferences({
           <label key={option} className="pm-prefs-option" data-checked={mode === option ? "" : undefined}>
             <input
               type="radio"
-              name="pm-motion-mode"
+              name={name}
               value={option}
               checked={mode === option}
               onChange={() => setMode(option)}

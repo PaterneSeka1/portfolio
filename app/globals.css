@@ -197,12 +197,10 @@ body.site select:focus-visible {
 }
 
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .site-header {
-      animation: header-condense linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 96px;
-    }
+  :root[data-motion-active] .site-header {
+    animation: header-condense linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
   }
 }
 
@@ -216,20 +214,6 @@ body.site select:focus-visible {
     background-color: rgb(9 19 30 / 0.86);
     border-color: var(--color-line);
     box-shadow: 0 12px 32px -24px rgb(0 0 0 / 0.9);
-  }
-}
-
-/* Mobile menu panel entrance. */
-@media (prefers-reduced-motion: no-preference) {
-  .menu-panel {
-    animation: menu-in var(--motion-normal) var(--ease-enter) both;
-  }
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -8px, 0);
   }
 }
 

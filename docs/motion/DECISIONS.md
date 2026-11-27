@@ -26,6 +26,7 @@ Auto suit le système. « Complet » ne s'active que par un choix explicite de l
 
 ## D-07 — Durées en millisecondes dans toute l'API
 Une seule unité (celle des variables CSS) pour éviter l'incohérence ms/s entre composants. Documenté dans `motion.types.ts`.
+Exception assumée : `InfiniteMarquee.speed` s'exprime en **secondes par boucle** (ordre de grandeur 20–80 s, unité explicitée dans la doc du composant et dans le Motion Lab).
 
 ## D-08 — Modules cœur en TypeScript importés avec l'extension `.ts`
 `allowImportingTsExtensions` (avec `noEmit`) : Node 24 exécute les tests du cœur sans transpileur ni nouvelle dépendance (`node --test`).

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+
 import { useReducedMotion } from "../hooks/useMotion.ts"
 import { usePageVisibility } from "../hooks/usePageVisibility.ts"
 import { useInViewport } from "../hooks/useInViewport.ts"
@@ -26,6 +27,7 @@ export default function RotatingText({
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [index, setIndex] = useState(0)
+  const indexRef = useRef(0)
   const [leaving, setLeaving] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()
@@ -36,10 +38,10 @@ export default function RotatingText({
   useEffect(() => {
     if (!running) return
     const timer = window.setInterval(() => {
-      setIndex((current) => {
-        setLeaving(current)
-        return (current + 1) % items.length
-      })
+      const current = indexRef.current
+      indexRef.current = (current + 1) % items.length
+      setLeaving(current)
+      setIndex(indexRef.current)
     }, interval)
     return () => window.clearInterval(timer)
   }, [running, interval, items.length])
@@ -52,6 +54,8 @@ export default function RotatingText({
       className={className}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
       <span className="pm-sr-only">
         {srLabel ? `${srLabel} ` : ""}
@@ -60,7 +64,7 @@ export default function RotatingText({
       <span className="pm-rotate" aria-hidden="true">
         {items.map((item, key) => (
           <span
-            key={item}
+            key={`${key}-${item}`}
             className="pm-rotate-item"
             {...(key === shown ? { "data-current": "" } : {})}
             {...(key === leaving && key !== shown ? { "data-leaving": "" } : {})}

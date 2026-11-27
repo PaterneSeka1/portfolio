@@ -100,8 +100,12 @@
     opacity var(--pm-duration-component) var(--pm-ease-standard),
     color var(--pm-duration-component) var(--pm-ease-standard);
 }
+/* Optional dimming of inactive steps. Default 1 (none): lowering the opacity
+   of text quickly breaks WCAG contrast; emphasise the active step with
+   decorations ([data-active] styles) instead, or set --story-dim on
+   high-contrast content only. */
 :root[data-motion-active] [data-story][data-story-ready] [data-story-step]:not([data-active]) {
-  opacity: var(--story-dim, 0.38);
+  opacity: var(--story-dim, 1);
 }
 [data-story-panel] {
   display: grid;
