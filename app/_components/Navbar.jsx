@@ -98,8 +98,12 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
       list.style.setProperty("--ind-o", "0")
       return
     }
-    list.style.setProperty("--ind-x", `${link.offsetLeft}px`)
-    list.style.setProperty("--ind-w", `${link.offsetWidth}px`)
+    // Measured against the list: each link sits in a positioned <li>, so its
+    // offsetLeft would always be 0 (the indicator stayed on the first item).
+    const listRect = list.getBoundingClientRect()
+    const linkRect = link.getBoundingClientRect()
+    list.style.setProperty("--ind-x", `${linkRect.left - listRect.left}px`)
+    list.style.setProperty("--ind-w", `${linkRect.width}px`)
     list.style.setProperty("--ind-o", "1")
   }, [])
 

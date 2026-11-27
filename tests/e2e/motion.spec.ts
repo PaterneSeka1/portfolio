@@ -138,3 +138,19 @@ test("Motion Lab is available outside production and not indexed", async ({ page
     expect(response.status()).toBe(404)
   }
 })
+
+test("navigation indicator rests on the current page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop navigation")
+  for (const [path, label] of [["/work", "Réalisations"], ["/about", "À propos"], ["/", "Accueil"]] as const) {
+    await page.goto(path)
+    await page.waitForLoadState("networkidle")
+    const link = page.locator(".nav-list a[aria-current='page']")
+    await expect(link).toContainText(label)
+    const [linkBox, listBox, x] = await Promise.all([
+      link.boundingBox(),
+      page.locator(".nav-list").boundingBox(),
+      page.locator(".nav-list").evaluate((list) => Number.parseFloat(list.style.getPropertyValue("--ind-x"))),
+    ])
+    expect(Math.abs(listBox!.x + x - linkBox!.x), path).toBeLessThan(2)
+  }
+})
