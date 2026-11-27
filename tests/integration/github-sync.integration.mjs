@@ -265,3 +265,31 @@ test("concurrent slices: only one holds the lock", { skip }, async () => {
   assert.ok(a.busy || b.busy, "second slice reports busy")
   await syncToEnd()
 })
+
+test("webhooks: duplicate deliveries are processed once, a privatized repository loses its link", { skip }, async () => {
+  const { processWebhook } = await import("../../lib/github/webhooks.js")
+  // Re-link the fixture project to a public repository first.
+  world.repos.find((r) => r.id === 990104).private = false
+  await prisma.project.update({ where: { slug: "zz-fixture-linked" }, data: { githubUrl: `https://github.com/${ME.login}/zz-fixture-linked`, reviewReason: null } })
+  await prisma.gitHubRepository.update({ where: { githubId: "990104" }, data: { isPrivate: false } })
+  await prisma.projectDiscovery.updateMany({ where: { repository: { githubId: "990104" } }, data: { changes: [] } })
+
+  const payload = { action: "privatized", repository: { ...restRepo({ ...world.repos.find((r) => r.id === 990104), private: true }) }, sender: { id: ME.id } }
+  const deliveryId = `test-${Date.now()}`
+  const first = await processWebhook({ deliveryId, event: "repository", payload })
+  assert.equal(first.status, "processed")
+  assert.equal(first.revalidate, true)
+  const project = await prisma.project.findUnique({ where: { slug: "zz-fixture-linked" } })
+  assert.equal(project.githubUrl, null)
+  assert.match(project.reviewReason, /devenu privé/)
+
+  const again = await processWebhook({ deliveryId, event: "repository", payload })
+  assert.equal(again.status, "duplicate")
+
+  const revoked = await processWebhook({ deliveryId: `${deliveryId}-r`, event: "github_app_authorization", payload: { action: "revoked", sender: { id: ME.id } } })
+  assert.equal(revoked.status, "processed")
+  const account = await prisma.gitHubAccount.findUnique({ where: { githubId: String(ME.id) } })
+  assert.equal(account.status, "revoked")
+  assert.equal(account.accessTokenEnc, null)
+  await prisma.webhookDelivery.deleteMany({ where: { deliveryId: { startsWith: "test-" } } })
+})
