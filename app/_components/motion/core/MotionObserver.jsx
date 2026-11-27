@@ -11,6 +11,14 @@ const isActive = () => document.documentElement.hasAttribute("data-motion-active
 const reveal = (element) => element.setAttribute("data-revealed", "")
 
 /**
+ * Whether React has hydrated this server-rendered element. Pages under a
+ * Suspense boundary hydrate after the layout: writing attributes on them
+ * earlier would be reported as a hydration mismatch. React marks hydrated
+ * nodes with an internal "__reactFiber$…" key (checked, never read).
+ */
+const isHydrated = (element) => Object.keys(element).some((key) => key.startsWith("__reactFiber$"))
+
+/**
  * Single client island behind every scroll reveal (Next.js adapter of the
  * Motion Kit: the only part that knows about the router).
  *
@@ -87,14 +95,31 @@ export default function MotionObserver() {
       { rootMargin: "120px 0px" },
     )
 
+    // Elements seen before their hydration: retried every frame for up to ~3 s.
+    let retryFrame = 0
+    let retries = 0
+    const retryLater = () => {
+      if (retryFrame) return
+      retryFrame = requestAnimationFrame(() => {
+        retryFrame = 0
+        retries += 1
+        scan()
+      })
+    }
+
     const scan = (scope = document) => {
       const motion = isActive()
       const candidates = [
         ...(scope instanceof Element && scope.matches(REVEAL) ? [scope] : []),
         ...scope.querySelectorAll(REVEAL),
       ]
+      let deferred = false
       for (const element of candidates) {
         if (watched.has(element) || (element.hasAttribute("data-revealed") && !element.hasAttribute("data-reveal-repeat"))) {
+          continue
+        }
+        if (!isHydrated(element) && retries < 180) {
+          deferred = true
           continue
         }
         // Static mode, or already scrolled past: show without waiting.
@@ -111,6 +136,7 @@ export default function MotionObserver() {
         ...scope.querySelectorAll(AMBIENT),
       ]
       ambient.forEach((element) => ambientObserver.observe(element))
+      if (deferred) retryLater()
     }
 
     scan()
@@ -130,7 +156,7 @@ export default function MotionObserver() {
     const sweep = () => {
       const bottomEdge = window.innerHeight
       document.querySelectorAll("[data-reveal]:not([data-revealed]), [data-reveal-children]:not([data-revealed]), [data-split][data-split-trigger='view']:not([data-revealed])").forEach((element) => {
-        if (element.getBoundingClientRect().top < bottomEdge) reveal(element)
+        if (element.getBoundingClientRect().top < bottomEdge && isHydrated(element)) reveal(element)
       })
     }
     const onScroll = () => {
@@ -155,6 +181,7 @@ export default function MotionObserver() {
       mutations.disconnect()
       attributes.disconnect()
       cancelAnimationFrame(pendingScan)
+      cancelAnimationFrame(retryFrame)
       clearTimeout(settleTimer)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("pageshow", onPageShow)

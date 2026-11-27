@@ -9,7 +9,7 @@ import { getDictionary } from "../../lib/i18n"
 import { localePath } from "../../lib/i18n/config"
 import { getLocalizedProfile } from "../../lib/db/profile"
 import { getProjects } from "../../lib/db/projects"
-import { pickShowcaseProjects } from "../../lib/projects"
+import { pickShowcaseProjects, projectGridSlot } from "../../lib/projects"
 import { SITE_URL, absoluteUrl } from "../../lib/seo"
 
 export const dynamic = "force-dynamic"
@@ -75,17 +75,21 @@ export default async function Home({ params }) {
                 {home.selectedWork.viewAll}
               </TextLink>
             </div>
-            <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {cards.map((project, index) => (
-                <Reveal as="li" key={project.slug} index={index}>
-                  <ProjectCard
-                    project={project}
-                    locale={locale}
-                    work={dict.work}
-                    sketchLabel={dict.hero.showcase.sketchNote}
-                  />
-                </Reveal>
-              ))}
+            <ul className="mt-14 grid gap-6 lg:grid-cols-12 lg:gap-8">
+              {cards.map((project, index) => {
+                const slot = projectGridSlot(index, cards.length)
+                return (
+                  <Reveal as="li" key={project.slug} index={index % 2} className={slot.className}>
+                    <ProjectCard
+                      project={project}
+                      locale={locale}
+                      work={dict.work}
+                      layout={slot.layout}
+                      sketchLabel={dict.hero.showcase.sketchNote}
+                    />
+                  </Reveal>
+                )
+              })}
             </ul>
           </Container>
         </section>

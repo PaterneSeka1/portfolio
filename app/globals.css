@@ -287,31 +287,25 @@ body.site select:focus-visible {
 }
 
 /* ==========================================================================
-   Infrastructure diagram: a request "travels" once along the connectors when
-   the diagram is revealed. Decorative only: the list carries the content.
+   Case studies: architecture diagram connectors carry a packet, in order (S5).
    ========================================================================== */
-@media (prefers-reduced-motion: no-preference) {
-  .motion-ready .flow[data-revealed] .flow-pulse {
-    animation: flow-pulse 1.1s var(--ease-standard) both;
-    animation-delay: calc(var(--i, 0) * 180ms + 300ms);
-  }
-}
-
-.flow-pulse {
+.diagram-packet {
   opacity: 0;
 }
-
-@keyframes flow-pulse {
+:root[data-motion-active] [data-revealed] > * .diagram-packet {
+  animation: diagram-packet 1.2s var(--pm-ease-standard) calc(var(--i, 0) * 260ms + 400ms) 2 both;
+}
+@keyframes diagram-packet {
   0% {
     opacity: 0;
-    transform: translate3d(0, -100%, 0);
+    translate: 0 -100%;
   }
   30% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, 100%, 0);
+    translate: 0 100%;
   }
 }
 
@@ -371,8 +365,9 @@ body.site select:focus-visible {
   rotate: 3deg;
 }
 :root[data-motion-active] .hero-portrait {
-  translate: 0 calc(var(--progress, 0) * 28vh);
-  rotate: calc(3deg - var(--progress, 0) * 6deg);
+  /* Leaves with the second name line, never over the calls to action. */
+  translate: calc(var(--progress, 0) * 24vw) calc(var(--progress, 0) * -8vh);
+  rotate: calc(3deg + var(--progress, 0) * 6deg);
 }
 :root[data-motion-active] .hero-portrait-frame {
   animation: hero-portrait 1100ms var(--pm-ease-mask) calc(var(--intro-offset) + 280ms) both;
@@ -488,5 +483,88 @@ body.site select:focus-visible {
   :root[data-motion-active] a:hover > .nav-logo {
     rotate: -8deg;
     scale: 1.06;
+  }
+}
+
+/* ==========================================================================
+   Signature details shared by sections.
+   ========================================================================== */
+/* Eyebrow rule draws itself when its block is revealed (S5). */
+.eyebrow-line {
+  transform-origin: left center;
+}
+:root[data-motion-active] [data-reveal] .eyebrow-line {
+  transition: scale 900ms var(--pm-ease-enter) 200ms;
+}
+:root[data-motion-active] [data-reveal]:not([data-revealed]) .eyebrow-line {
+  scale: 0 1;
+}
+
+/* Featured project story: progress line + active step emphasis. */
+.featured-progress {
+  scale: var(--story-progress, 1) 1;
+}
+:root[data-motion-active] .featured-progress {
+  transition: scale var(--pm-duration-editorial) var(--pm-ease-enter);
+}
+.featured-step::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-accent-light);
+  transform-origin: left center;
+  scale: 0 1;
+}
+:root[data-motion-active] .featured-step::before {
+  transition: scale var(--pm-duration-editorial) var(--pm-ease-enter);
+}
+.featured-step[data-active]::before {
+  scale: 1 1;
+}
+
+/* Card arrow: the arrow leaves to the right and a copy comes from the left. */
+.card-arrow-icon {
+  transition: translate 450ms var(--pm-ease-enter);
+}
+@media (hover: hover) {
+  :root[data-motion-active] .group:hover .card-arrow-icon {
+    animation: arrow-loop 500ms var(--pm-ease-enter);
+  }
+}
+@keyframes arrow-loop {
+  45% {
+    translate: 150% 0;
+  }
+  46% {
+    translate: -150% 0;
+  }
+}
+
+/* Archive rows: the title slides on hover, the rule lights up. */
+.archive-row::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-accent-light);
+  transform-origin: left center;
+  scale: 0 1;
+  transition: scale 600ms var(--pm-ease-enter);
+}
+@media (hover: hover) {
+  .archive-row:hover::after {
+    scale: 1 1;
+  }
+  :root[data-motion-active] .archive-title {
+    transition: transform 500ms var(--pm-ease-enter), color 300ms var(--pm-ease-standard);
+  }
+  .archive-row:hover .archive-title {
+    transform: translateX(0.5rem);
+    color: var(--color-accent-light);
   }
 }

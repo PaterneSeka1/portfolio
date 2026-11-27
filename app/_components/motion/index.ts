@@ -35,12 +35,14 @@ export { default as ScrollScene } from "./scroll/ScrollScene.tsx"
 export { default as Parallax } from "./scroll/Parallax.tsx"
 export { default as ScrollProgress } from "./scroll/ScrollProgress.tsx"
 export { default as StickyStory } from "./scroll/StickyStory.tsx"
+export { default as ScrollSpy } from "./scroll/ScrollSpy.tsx"
 
 // Interactions
 export { default as PointerTilt } from "./interactions/PointerTilt.jsx"
 export { default as MagneticButton } from "./interactions/MagneticButton.tsx"
 export { default as SpotlightCard } from "./interactions/SpotlightCard.tsx"
 export { default as CustomCursor } from "./interactions/CustomCursor.tsx"
+export { default as HoverImagePreview } from "./interactions/HoverImagePreview.tsx"
 
 // Transitions
 export { default as IntroSequence } from "./transitions/IntroSequence.tsx"

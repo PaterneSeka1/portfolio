@@ -1,4 +1,5 @@
 import Link from "next/link"
+import SplitText from "./motion/text/SplitText"
 import {
   ArrowRight,
   ArrowUpRight,
@@ -47,19 +48,18 @@ export function Container({ children, className = "" }) {
 }
 
 /**
- * Scroll-reveal wrapper (see MotionObserver). `index` staggers siblings;
- * `stagger` reveals the direct children one after the other instead.
- * Never put it on an element that has its own hover transform.
+ * Scroll-reveal wrapper (see MotionObserver and motion/styles/motion.css).
+ * `variant`: fade, fade-up (default), fade-down, fade-left, fade-right, scale,
+ * blur, mask, clip, image. `index` staggers siblings; `stagger` reveals the
+ * direct children one after the other instead. Reveals animate translate /
+ * scale / clip-path, so a hover `transform` on the same element is safe, but
+ * never a hover `translate` utility: wrap the element instead.
  */
-export function Reveal({ as: Tag = "div", index, stagger = false, className = "", style, children, ...props }) {
-  const attributes = stagger ? { "data-reveal-children": "" } : { "data-reveal": "" }
+export function Reveal({ as: Tag = "div", index, stagger = false, variant, delay, className = "", style, children, ...props }) {
+  const attributes = stagger ? { "data-reveal-children": "" } : { "data-reveal": variant ?? "" }
+  const vars = { ...(index !== undefined ? { "--i": index } : {}), ...(delay !== undefined ? { "--reveal-delay-base": `${delay}ms` } : {}) }
   return (
-    <Tag
-      {...attributes}
-      className={className}
-      style={index !== undefined ? { "--i": index, ...style } : style}
-      {...props}
-    >
+    <Tag {...attributes} className={className} style={{ ...vars, ...style }} {...props}>
       {children}
     </Tag>
   )
@@ -70,25 +70,48 @@ export function Eyebrow({ children, className = "" }) {
     <p
       className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent-light ${className}`}
     >
-      <span aria-hidden="true" className="h-px w-5 bg-accent-light/60" />
+      <span aria-hidden="true" className="eyebrow-line h-px w-5 bg-accent-light/60" />
       {children}
     </p>
   )
 }
 
-export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true }) {
-  const Wrapper = reveal ? Reveal : "div"
+/**
+ * Section heading with the signature reveal (S1): the title's words rise from
+ * a baseline mask, then the intro follows. `size` "display" is the large
+ * editorial scale used for page titles and key sections.
+ */
+export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true, size = "section", trigger = "view" }) {
+  const titleClass =
+    size === "display"
+      ? "font-heading text-[2.5rem] font-bold leading-[0.98] tracking-[-0.03em] text-balance text-white xs:text-5xl sm:text-6xl lg:text-[4.75rem]"
+      : "font-heading text-[2rem] font-bold leading-[1.04] tracking-[-0.025em] text-balance text-white sm:text-[2.6rem] lg:text-[3.25rem]"
   return (
-    <Wrapper className={`max-w-2xl ${className}`}>
-      {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-      <Heading
-        id={id}
-        className="font-heading text-[1.65rem] font-bold leading-tight tracking-tight text-balance text-white sm:text-3xl md:text-[2.25rem]"
-      >
-        {title}
-      </Heading>
-      {intro && <p className="mt-4 text-base leading-relaxed text-pretty text-white/70 sm:text-lg">{intro}</p>}
-    </Wrapper>
+    <div className={`max-w-3xl ${className}`}>
+      {eyebrow &&
+        (reveal ? (
+          <Reveal variant="fade" className="mb-5">
+            <Eyebrow>{eyebrow}</Eyebrow>
+          </Reveal>
+        ) : (
+          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
+        ))}
+      {reveal ? (
+        <SplitText as={Heading} id={id} text={title} trigger={trigger} className={titleClass} delay={trigger === "load" ? 80 : 60} />
+      ) : (
+        <Heading id={id} className={titleClass}>
+          {title}
+        </Heading>
+      )}
+      {intro &&
+        (reveal ? (
+          <Reveal as="p" delay={trigger === "load" ? 420 : 260} className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg">
+            {intro}
+          </Reveal>
+        ) : (
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg">{intro}</p>
+        ))}
+    </div>
   )
 }
 
