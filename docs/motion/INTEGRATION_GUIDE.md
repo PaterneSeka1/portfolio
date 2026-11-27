@@ -270,3 +270,60 @@ Chaque rupture est documentée dans `CHANGELOG.md` (section « Modifié » ou 
 ### Retour arrière
 - Version précédente à réinstaller, éléments à restaurer.
 ```
+
+## V2 — Showcase, moteurs optionnels et installation sélective
+
+### Ce que coûte chaque niveau d'usage
+
+| Usage | Fichiers | Dépendances | JS chargé |
+| --- | --- | --- | --- |
+| Boutons, révélations, texte (V1) | `core/`, `hooks/`, `text/`, `interactions/`, `styles/` | React | Kit seul |
+| + vélocité (marquee, skew) | `core/motion.velocity.ts`, `text/VelocityMarquee.tsx` | — | Module sans dépendance, inclus dans le bundle de la page |
+| + scènes scrubbées (Hero épinglé, cartes empilées, galerie) | `engines/gsap-adapter.ts`, `scenes/*` | `gsap` (optionnel) | GSAP + ScrollTrigger dans un chunk **différé**, seulement si une scène est montée et autorisée |
+| + défilement inertiel | `engines/smooth-scroll.tsx` | `lenis` (optionnel) | Chunk différé, pointeur fin uniquement |
+| + WebGL | `engines/webgl-adapter.ts`, `backgrounds/ShaderBackground.tsx`, `backgrounds/shaders.ts` | — | Module sans dépendance, contexte créé après l'idle (poids mesuré : `V2_PERFORMANCE_REPORT.md`) |
+
+Le test `tests/motion/motion-independence.test.mjs` garantit que `gsap` et `lenis` ne sont importés que par leur adaptateur, et uniquement par `import()` dynamique.
+
+### Activer le profil showcase
+
+```jsx
+// layout (Server Component)
+<script dangerouslySetInnerHTML={{ __html: motionBootScript({ pin: true }) }} />
+<MotionProvider profile="showcase">
+  {children}
+  <SmoothScroll />   {/* optionnel */}
+  <ToneShift />      {/* optionnel, adaptateur Next */}
+</MotionProvider>
+```
+
+`pin: true` pose `html[data-pin]` avant la première peinture (écrans ≥ 1024 px, niveau ≠ lightweight) : les scènes épinglées ont leur mise en page finale dès le premier rendu.
+
+### Décrire une scène épinglée depuis un Server Component
+
+```jsx
+import ScrollSequence from "@/motion/scenes/ScrollSequence"
+import { seq } from "@/motion/scenes/sequence"
+
+<ScrollSequence length={120}>
+  <h2 {...seq({ at: 0, dur: 0.4, to: { xPercent: -30, opacity: 0.2 }, label: "titre" })}>Titre</h2>
+  <ul {...seq({ at: 0.3, dur: 0.4, targets: "li", stagger: 0.05, from: { y: "40vh", opacity: 0 } }, { initial: "hidden" })}>
+    …
+  </ul>
+</ScrollSequence>
+```
+
+Règles : une scène épinglée par écran ; longueur 80–180 vh ; jamais de texte long dans un élément qui disparaît ; liens et CTA atteignables (le focus ramène au début de la scène).
+
+### Exemples de réutilisation (données fictives)
+
+| Projet type | Profil | Ce qui est utilisé |
+| --- | --- | --- |
+| Portfolio créatif | showcase | Tout : Hero épinglé, cartes empilées, galerie, shader, Lenis |
+| Site vitrine / événementiel | immersive | `StackedCards`, `VelocityMarquee`, `ScrollTextFill`, `BorderBeam` ; pas de pin ni de WebGL |
+| Application pédagogique (ex. académie, plateforme scoute) | playful | `ScrollTextFill` pour les consignes courtes, `Pin3D` pour les modules, `VelocityMarquee` ; GSAP non chargé |
+| Application chorale / associative | immersive | `HorizontalGallery` (répertoire, événements), `HolographicCard` |
+| Application métier | professional | V1 seulement (révélations, feedback) : aucun moteur optionnel |
+| Dashboard | minimal | Feedback, compteurs ; aucune scène |
+
+Le registre (`registry/motion.registry.ts`, `V2_REGISTRY.md`) indique pour chaque animation : fichiers, dépendances obligatoires / optionnelles, compatibilité, licence et profil recommandé — c'est la base d'une future commande `npx paterne-motion add <id>`.
