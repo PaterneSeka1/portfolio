@@ -46,3 +46,20 @@ Chemins relatifs à la racine ; `M/` = `app/_components/motion/`.
 | T13.1 | 13 | P0 | Responsive 320→1920, clavier, lecteurs d'écran, reduced motion | T4–T9 | Rapport factuel | DONE | `ACCESSIBILITY_REPORT.md` | E2E |
 | T14.1 | 14 | P1 | Mesures après + budget | T4–T9 | Comparaison avant/après | DONE | `PERFORMANCE_REPORT.md` | script |
 | T15.1 | 15 | P0 | Recette, revue critique, rapport final | tout | Critères d'ANIMATIONS.md vérifiés | DONE | `IMPLEMENTATION_REPORT.md` | tout |
+
+## Phase 2 (V2)
+
+| ID | Lot | Prio | Description | Statut | Fichiers | Tests |
+| --- | --- | --- | --- | --- | --- | --- |
+| V2-0 | 0 | P0 | Worktree, reprise des travaux de main, baseline vidéo V1, mesures V1 | DONE | `V2_AUDIT.md`, `captures/v1` | — |
+| V2-2 | 2 | P0 | Profil showcase, capacités, niveaux graphiques, vélocité, adaptateurs | DONE | `M/core`, `M/engines` | `motion-v2.test.mjs` |
+| V2-3 | 3 | P0 | ScrollSequence + seq(), StackedCards, HorizontalGallery | DONE | `M/scenes` | E2E V2 |
+| V2-4 | 4 | P0 | Hero épinglé 5 phases, shader, intro en couches | DONE | `Hero.jsx`, `HeroShowcase.jsx` | E2E V2, scrub |
+| V2-5 | 5 | P0 | Cartes empilées, projet recomposé, galerie, 3D Pin, holographique | DONE | `ProjectCards.jsx`, `work/page.jsx` | E2E V2 |
+| V2-6 | 6 | P1 | Bandeaux de vélocité, texte rempli, nom monumental | DONE | `M/text`, `page.jsx`, `Footer.jsx` | E2E V2, axe |
+| V2-9 | 9 | P1 | Parcours, chapitres, bento 3D, méthode, infra | DONE | `about`, `expertise`, `MethodTimeline.jsx`, `InfraFlow.jsx` | vidéos |
+| V2-10 | 10 | P1 | Pilule, transition circulaire, tonalités, curseur contextuel | DONE | `Navbar.jsx`, `M/transitions`, `M/scroll/ToneShift.tsx` | E2E V2 |
+| V2-11 | 11 | P1 | Motion Lab V2, registre, Timeline Inspector | DONE | `motion-lab/*`, `M/registry` | `motion-registry.test.mjs` |
+| V2-14 | 14 | P0 | Régression de défilement (layout thrashing) | DONE | `M/core/motion.loop.ts`, … | `motion-perf.cjs` |
+| V2-15 | 15 | P0 | Recette finale et rapports | DONE | `V2_*.md` | tout |
+| V2-16 | 14 | P1 | Mesure sur GPU réel et navigateurs non Chromium | TODO | — | — |

@@ -1,38 +1,34 @@
 # Handoff — reprise de session
 
 ## Objectif
-Refonte immersive du portfolio (Next.js 16) et création du **Paterne Motion Kit** réutilisable, selon `ANIMATIONS.md` (racine, document de référence, ne pas modifier, non suivi par Git).
+Phase 2 « Creative Showcase » (`ANIMATIONS_V2.md`, prévaut sur les restrictions artistiques de `ANIMATIONS.md`) : portfolio beaucoup plus immersif et Paterne Motion Kit V2 réutilisable. Phase 1 : voir l'historique de ce fichier et `IMPLEMENTATION_REPORT.md`.
 
-## Branche
-`feature/immersive-motion-design` (depuis `main` 8b6b060). Ne pas pousser, ne pas fusionner sans accord.
+## Branche et worktree
+- Branche `feature/creative-showcase-v2` depuis `main` `dcc0dd9`, worktree `../portfolio-showcase-v2`.
+- Premier commit `0e1eea3` = travaux non commités trouvés sur `main` (retour en haut flottant, etc.), repris tels quels. Le répertoire `main` n'a pas été modifié.
+- Rien n'est poussé ni fusionné : attendre l'accord.
 
-## Environnement local
-- Base dédiée : `docker start portfolio_motion_db` (PostgreSQL 16, `127.0.0.1:5447`, user/mdp/db `portfolio`). Ne pas utiliser 5436 (autre projet).
-- `.env` local (non suivi, à recréer si absent) : `DATABASE_URL` vers 5447, `ADMIN_EMAIL` / `ADMIN_PASSWORD` de test locaux, `SESSION_SECRET` (`openssl rand -hex 32`), `NEXT_PUBLIC_SITE_URL=http://localhost:3100`.
-- Seed (local uniquement) : `set -a; . ./.env; set +a; npm run db:seed`, puis photo/CV vers `public/` :
-  `docker exec portfolio_motion_db psql -U portfolio -d portfolio -c "UPDATE \"Profile\" SET \"heroPhoto\"='/paterneSeka.jpeg', \"cvUrl\"='/CV.pdf' WHERE id='profile';"`
-- Navigateurs Playwright : `PLAYWRIGHT_BASE_URL`… voir commandes.
+## Environnement
+Identique à la V1 : base `portfolio_motion_db` (127.0.0.1:5447), `.env` local copié depuis `../portfolio/.env` (non suivi). Après `npm ci`, `npx playwright install chromium` si besoin.
 
-## Architecture retenue
-Voir `DECISIONS.md` (D-01 : aucune lib d'animation ; CSS + IO + rAF partagé + View Transitions) et `MOTION_SYSTEM.md`.
-Kit : `app/_components/motion/{core,hooks,text,scroll,interactions,transitions,visuals,feedback,styles}` + `index.ts`.
-Attributs clés sur `<html>` : `data-motion`, `data-motion-active`, `data-intro`, classe `motion-ready`.
-
-## Commandes de vérification
+## Commandes
 ```bash
 npm run lint && npm run typecheck && npm test
-npm run build && npx next start -p 3100 &      # serveur de prod local
-npx playwright test                             # E2E (desktop + mobile)
-PLAYWRIGHT_BASE_URL=http://localhost:3200 npx playwright test   # contre `next dev -p 3200`
-NODE_PATH=$PWD/node_modules node scripts/motion-capture.cjs http://localhost:3100 docs/motion/captures/after
+npm run build && npx next start -p 3100 &
+npx playwright test --workers=2                     # 4 workers : instable sous WSL (rendu GPU logiciel)
+node scripts/motion-video.cjs http://localhost:3100 docs/motion/captures/v2      # vidéos + planches
+node scripts/motion-scrub.cjs http://localhost:3100/ ".hero-seq" out.png         # captures temporelles + diff
+node scripts/motion-perf.cjs http://localhost:3100 out.json /                    # défilement, long tasks, mémoire
+node scripts/motion-profile.cjs http://localhost:3100/                           # profil CPU
+node scripts/registry-doc.mjs                                                    # régénère V2_REGISTRY.md
 ```
+En dev (Turbopack), un fichier modifié peut être servi périmé : `touch` le fichier (B-07).
 
 ## Derniers résultats (build de production local)
-- lint ✓, typecheck ✓, unit 29/29 ✓, build ✓, E2E **100 ✓ / 4 ignorés / 0 ✘** (inclut axe-core).
-- Mesures avant/après : `PERFORMANCE_REPORT.md`. Rapport final : `IMPLEMENTATION_REPORT.md`.
-
-## Tâches
-Voir `TASKS.md` (statuts) et `PROGRESS.md`.
+lint ✓, typecheck ✓, unitaires 44/44, build ✓, E2E 117 ✓ / 0 ✘ / 11 ignorés. Détails : `V2_VISUAL_TEST_REPORT.md`, mesures : `V2_PERFORMANCE_REPORT.md`, synthèse : `V2_IMPLEMENTATION_REPORT.md`.
 
 ## Prochaine tâche précise
-Mission livrée. Suites possibles (voir `IMPLEMENTATION_REPORT.md` § 7) : test Safari/Firefox/mobile réel, Lighthouse hors WSL, adaptateur MotionObserver sans Next, tests de rendu des composants, extraction du kit. Rien n'est poussé : attendre l'accord pour push / PR.
+1. Mesurer le défilement de l'accueil sur un vrai GPU (portable + téléphone) ; si p95 > 33 ms, appliquer les leviers listés dans `V2_PERFORMANCE_REPORT.md` § 4.
+2. Tester Safari / Firefox (View Transitions, `@property`, `animation-timeline`).
+3. Saisir des captures anonymisées de projets dans l'admin, puis intégrer `LiquidImage` / `ImageTrail` hors du laboratoire.
+4. Après accord : push et PR vers `main` ; nettoyer ensuite les modifications locales de `../portfolio` (identiques au commit `0e1eea3`).
