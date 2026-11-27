@@ -69,6 +69,9 @@ Renseigner dans `.env` :
 - `SESSION_SECRET` — générer avec `openssl rand -hex 32`
 - `EMAIL_USER` / `EMAIL_PASS` — optionnel, pour l'envoi d'email depuis le formulaire de contact (sinon les messages sont uniquement enregistrés en base)
 - `NEXT_PUBLIC_SITE_URL` — URL publique du site en production (sitemap, robots.txt, canonical)
+- Intégration GitHub (facultatif, serveur uniquement) : `GITHUB_TOKEN_ENCRYPTION_KEYS`, `CRON_SECRET`,
+  `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `GITHUB_WEBHOOK_SECRET`
+  — voir `docs/github/GITHUB_SETUP.md`
 
 Démarrer la base de données locale :
 
@@ -96,9 +99,28 @@ Site public : http://localhost:3000 — Administration : http://localhost:3000/a
 ```bash
 npm run lint
 npm run typecheck
-npm test        # tests unitaires (node:test, sans dépendance) : helpers projets, SEO, analytics, parité FR/EN
+npm test        # tests unitaires (node:test, sans dépendance) : helpers projets, SEO, analytics, parité FR/EN, GitHub, règles éditoriales
+npm run test:integration   # moteur de synchronisation GitHub contre une base LOCALE jetable (faux GitHub, aucun appel réseau)
 npm run build
+npm run test:e2e           # Playwright + axe (base locale ; parcours admin : ADMIN_EMAIL/ADMIN_PASSWORD)
 ```
+
+## Synchronisation GitHub des réalisations
+
+GitHub sert à **découvrir** vos réalisations (dépôts personnels, contributions à des dépôts
+tiers) ; rien n'est publié sans validation. Parcours : *Synchroniser GitHub* → *Réalisations ›
+Détectés sur GitHub* → *Créer la fiche* (préremplie) → ajouter les captures → *Aperçu* → *Publier*.
+
+- Connexion : Admin › Paramètres › Intégration GitHub (GitHub App ou jeton personnel en lecture).
+- Synchronisation quotidienne (cron Vercel `vercel.json`), bouton manuel, webhooks.
+- Une fiche publiée se modifie en brouillon : la version en ligne ne change qu'à
+  « Publier les modifications ».
+- Le hero de l'accueil se choisit dans *Réalisations › Mise en avant* (plus de slugs dans le code).
+- Les nouvelles captures restent privées tant que le projet n'est pas publié.
+
+Documentation : [`docs/github/`](docs/github/) — architecture et limites (`GITHUB_SYNC.md`),
+configuration (`GITHUB_SETUP.md`), déploiement, sauvegardes et retour arrière
+(`GITHUB_SYNC_DEPLOYMENT.md`), rapport (`GITHUB_SYNC_REPORT.md`), suivi (`GITHUB_SYNC_PROGRESS.md`).
 
 ## Déploiement (Vercel)
 

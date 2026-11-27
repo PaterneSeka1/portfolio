@@ -10,6 +10,8 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
     volumes:
       - storage_uploads:/app/uploads
+      # Private screenshots (drafts): never served statically, must persist too.
+      - storage_private:/app/private
 
   db:
     image: postgres:16-alpine
@@ -26,4 +28,5 @@ services:
 
 volumes:
   storage_uploads:
+  storage_private:
   portfolio_db_data:

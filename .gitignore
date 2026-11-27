@@ -57,3 +57,4 @@ docs/motion/captures/tmp/
 # private media (dev) and storage-server private area
 /storage/
 /storage-server/private
+!.env.example
