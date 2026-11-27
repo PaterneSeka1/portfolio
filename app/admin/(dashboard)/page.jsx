@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, FolderKanban, Inbox, Plus, Star } from "lucide-react"
 import { getDashboardData } from "../../../lib/db/dashboard"
+import { getGitHubDashboard } from "../../../lib/db/github"
+import GitHubDashboardCard from "./GitHubDashboardCard"
 import { formatRelative } from "../../../lib/format-admin"
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, PageHeader, StatusBadge } from "../_ui/primitives"
 
@@ -24,7 +26,7 @@ function Stat({ href, label, value, hint, icon: Icon, highlight }) {
 }
 
 export default async function AdminDashboard() {
-  const { counts, recentMessages, recentProjects, attention } = await getDashboardData()
+  const [{ counts, recentMessages, recentProjects, attention }, github] = await Promise.all([getDashboardData(), getGitHubDashboard()])
 
   return (
     <>
@@ -58,6 +60,8 @@ export default async function AdminDashboard() {
           highlight={counts.unread > 0}
         />
       </div>
+
+      <GitHubDashboardCard data={JSON.parse(JSON.stringify(github))} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3" aria-labelledby="recent-messages">

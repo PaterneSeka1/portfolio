@@ -16,11 +16,11 @@ test("projectHighlights falls back to at most three features", () => {
   assert.deepEqual(projectHighlights(project("b", { caseStudy: null })), [])
 })
 
-test("pickShowcaseProjects keeps the configured order and fills missing slots", () => {
+test("pickShowcaseProjects follows the hero ranks chosen in the admin", () => {
   const projects = [
-    project("rh-vedem"),
-    project("scout-ascci"),
-    project("intranet"),
+    project("rh-vedem", { heroRank: 3 }),
+    project("scout-ascci", { heroRank: 2 }),
+    project("intranet", { heroRank: 1 }),
     project("other", { featured: false }),
   ]
   assert.deepEqual(
@@ -29,8 +29,16 @@ test("pickShowcaseProjects keeps the configured order and fills missing slots", 
   )
 })
 
+test("pickShowcaseProjects fills empty or unpublished slots with featured projects", () => {
+  // "intranet" (rank 1) is archived: absent from the published list.
+  const projects = [project("b", { heroRank: 2 }), project("c"), project("d"), project("e", { featured: false })]
+  assert.deepEqual(pickShowcaseProjects(projects).map((p) => p.slug), ["b", "c", "d"])
+  assert.deepEqual(pickShowcaseProjects([project("x", { heroRank: 1, featured: false })]).map((p) => p.slug), ["x"], "a hero pick needs no star")
+})
+
 test("pickShowcaseProjects ignores projects that are not featured", () => {
   assert.deepEqual(pickShowcaseProjects([project("intranet", { featured: false })]), [])
+  assert.deepEqual(pickShowcaseProjects([]), [], "no project at all")
 })
 
 test("isPrivateProject", () => {
@@ -44,4 +52,13 @@ test("projectGridSlot alternates large, offset and wide cards", async () => {
   assert.equal(projectGridSlot(0, 1).layout, "wide", "a lone card is wide")
   assert.equal(projectGridSlot(3, 4).layout, "wide", "a lone last card is wide")
   assert.match(projectGridSlot(1, 2).className, /col-span-5/)
+})
+
+test("participationFacts presents participation honestly, in both languages", async () => {
+  const { participationFacts } = await import("../lib/projects.js")
+  const p = { participation: "team", periodStart: "2024-02-01T00:00:00Z", periodEnd: null, organization: null }
+  assert.deepEqual(participationFacts(p, "fr").map((f) => f.value), ["Projet réalisé en équipe", "févr. 2024 – en cours"])
+  assert.deepEqual(participationFacts(p, "en").map((f) => f.value), ["Built within a team", "Feb 2024 – ongoing"])
+  assert.deepEqual(participationFacts({ participation: null }, "fr"), [], "nothing invented when unknown")
+  assert.equal(participationFacts({ organization: "ASCCI" }, "fr")[0].value, "ASCCI")
 })

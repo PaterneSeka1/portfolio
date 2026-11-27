@@ -47,7 +47,7 @@ function UploadForm() {
       }}
       className="grid gap-4 px-5 py-5 sm:grid-cols-[180px_1fr] sm:px-6"
     >
-      <label className="relative flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 text-center text-xs text-navy/55 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+      <label className="relative flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 text-center text-xs text-navy/70 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -60,7 +60,7 @@ function UploadForm() {
           <>
             <Upload size={20} aria-hidden="true" />
             Choisir un fichier
-            <span className="text-navy/40">Images ou PDF, 4 Mo max.</span>
+            <span className="text-navy/70">Images ou PDF, 4 Mo max.</span>
           </>
         )}
         <input

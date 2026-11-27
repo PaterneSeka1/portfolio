@@ -69,6 +69,31 @@ enum ProjectVisibility {
   private
 }
 
+enum ProjectContext {
+  personal
+  professional
+  collaborative
+  open_source
+  associative
+  scout
+  academic
+  other
+}
+
+enum ProjectParticipation {
+  /// Built alone.
+  solo
+  /// Built within a team (role detailed in the case study).
+  team
+  /// External contribution to someone else's project.
+  contribution
+}
+
+enum ProjectOrigin {
+  manual
+  github
+}
+
 model Project {
   id           String            @id @default(cuid())
   slug         String            @unique
@@ -93,6 +118,43 @@ model Project {
   images       ProjectImage[]
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
+
+  // ---- Editorial context (independent from the technical category) ----
+  /// Contexts the project belongs to (personal, professional, scout…). Several allowed.
+  contexts      ProjectContext[]       @default([])
+  /// How the owner took part: alone, in a team, or as an external contributor.
+  participation ProjectParticipation?
+  periodStart   DateTime?
+  periodEnd     DateTime?
+  /// Organisation behind the project; shown publicly only when showOrganization is on.
+  organization     String?
+  showOrganization Boolean @default(false)
+  /// Screenshots can be hidden publicly (e.g. confidential product) without deleting them.
+  showScreenshots  Boolean @default(true)
+  /// Explicit confirmation that a private / professional project may be presented.
+  disclosureConfirmedAt DateTime?
+  /// Where the project comes from: created by hand or prepared from GitHub.
+  origin        ProjectOrigin @default(manual)
+  /// Hero of the home page: 1 = main project, 2 and 3 = side frames. Null = not in the hero.
+  heroRank      Int?
+  /// Set when a GitHub change (e.g. repository made private) needs a human review.
+  reviewReason  String?
+
+  // ---- Draft of a published project (never exposed publicly) ----
+  /// Pending edition of a published project: same shape as the editable fields.
+  pendingRevision     Json?
+  pendingRevisionAt   DateTime?
+  /// Editable fields as they were before the last publication, for a one-step restore.
+  previousRevision    Json?
+  publishedAt         DateTime?
+  /// Incremented on each save: protects against concurrent edits (two tabs).
+  revision            Int     @default(0)
+
+  repositories ProjectRepository[]
+  discoveries  ProjectDiscovery[]
+
+  @@index([status, order])
+  @@index([heroRank])
 }
 
 model ProjectImage {
@@ -102,6 +164,15 @@ model ProjectImage {
   url       String
   alt       String?
   order     Int     @default(0)
+  caption   String?
+  /// "desktop" | "mobile" | null — used for the frame shown around the capture.
+  device    String?
+  /// True when the file lives in the private storage area and is served through /media.
+  private   Boolean @default(false)
+  width     Int?
+  height    Int?
+
+  @@index([projectId, order])
 }
 
 model Expertise {
@@ -191,4 +262,258 @@ model SiteSettings {
   domain          String?
   maintenanceMode Boolean  @default(false)
   updatedAt       DateTime @updatedAt
+}
+
+// ============================================================================
+// GitHub integration — synchronised metadata, kept apart from editorial content.
+// A sync never writes into Project except to remove a link that became private.
+// ============================================================================
+
+enum GitHubAuthType {
+  /// User access token of a GitHub App (OAuth + PKCE, expiring, refreshable).
+  app_user
+  /// Fine-grained personal access token pasted by the admin (fallback).
+  personal_token
+}
+
+enum GitHubAccountStatus {
+  active
+  /// Token expired and could not be refreshed: reconnect.
+  expired
+  /// Revoked from the admin or from GitHub.
+  revoked
+  error
+}
+
+model GitHubAccount {
+  id                String              @id @default(cuid())
+  /// Stable numeric GitHub user id (as string): survives login renames.
+  githubId          String              @unique
+  login             String
+  name              String?
+  avatarUrl         String?
+  authType          GitHubAuthType
+  status            GitHubAccountStatus @default(active)
+  /// AES-256-GCM encrypted tokens ("v1:<keyId>:<iv>:<tag>:<data>"), never sent to the client.
+  accessTokenEnc    String?
+  refreshTokenEnc   String?
+  tokenExpiresAt    DateTime?
+  refreshExpiresAt  DateTime?
+  /// Permissions / scopes reported by GitHub, for display only.
+  permissions       Json?
+  /// Organisations visible with this connection: [{ login, id }].
+  organizations     Json?
+  isPrimary         Boolean             @default(false)
+  lastSyncAt        DateTime?
+  lastError         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  contributions GitHubContribution[]
+  syncRuns      SyncRun[]
+}
+
+enum RepoAccessState {
+  accessible
+  /// Not returned any more by a complete sync, still known.
+  lost
+  /// GitHub answered 404 / deleted event.
+  deleted
+}
+
+model GitHubRepository {
+  id             String          @id @default(cuid())
+  /// Stable numeric repository id: survives renames and transfers.
+  githubId       String          @unique
+  nodeId         String?
+  name           String
+  fullName       String
+  ownerLogin     String
+  ownerType      String
+  ownerGithubId  String?
+  description    String?
+  homepage       String?
+  htmlUrl        String
+  isPrivate      Boolean
+  isFork         Boolean         @default(false)
+  parentFullName String?
+  parentGithubId String?
+  isArchived     Boolean         @default(false)
+  defaultBranch  String?
+  primaryLanguage String?
+  /// { "TypeScript": 12345, … } bytes per language.
+  languages      Json?
+  topics         String[]        @default([])
+  license        String?
+  ghCreatedAt    DateTime?
+  ghUpdatedAt    DateTime?
+  ghPushedAt     DateTime?
+  /// Plain-text excerpt of the README (sanitised, truncated). Untrusted data.
+  readmeExcerpt  String?
+  /// Features listed in the README (sanitised).
+  readmeFeatures String[]        @default([])
+  readmeLanguage String?
+  /// Main stack detected from manifests (package.json, go.mod…).
+  detectedStack  String[]        @default([])
+  /// Layers of the detected stack: { frontend: [...], backend: [...] }.
+  stackLayers    Json?
+  contributorsCount Int?
+  /// For forks: commits ahead of the parent default branch.
+  forkAheadBy    Int?
+  /// Previous full names, for rename detection.
+  previousNames  String[]        @default([])
+  accessState    RepoAccessState @default(accessible)
+  /// Set by webhooks/pushes: details (README, manifests) must be fetched again.
+  needsEnrich    Boolean         @default(true)
+  enrichedAt     DateTime?
+  lastSeenAt     DateTime        @default(now())
+  /// HTTP ETags for conditional requests: { "readme": "W/…" }.
+  etags          Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  contributions GitHubContribution[]
+  projects      ProjectRepository[]
+  discovery     ProjectDiscovery?
+
+  @@index([ownerLogin])
+  @@index([fullName])
+}
+
+enum ContributionKind {
+  owner
+  commit
+  pull_request_merged
+  pull_request_open
+  pull_request_closed
+  review
+  issue
+  /// Repository reachable with the connection, no authored contribution found.
+  access
+}
+
+model GitHubContribution {
+  id           String           @id @default(cuid())
+  account      GitHubAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId    String
+  repository   GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repositoryId String
+  kind         ContributionKind
+  count        Int              @default(0)
+  firstAt      DateTime?
+  lastAt       DateTime?
+  /// A few public-safe pointers (PR numbers/URLs). Admin only.
+  evidence     Json?
+  fetchedAt    DateTime         @default(now())
+
+  @@unique([accountId, repositoryId, kind])
+  @@index([repositoryId])
+}
+
+enum DiscoveryState {
+  /// Detected, never reviewed.
+  new
+  /// Weak evidence: participation must be confirmed.
+  candidate
+  /// Hidden on purpose; restorable; never shown as new again.
+  ignored
+  /// Associated with an existing project.
+  linked
+}
+
+/** One reviewable GitHub candidate per repository (the "discovery centre"). */
+model ProjectDiscovery {
+  id               String           @id @default(cuid())
+  repository       GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repositoryId     String           @unique
+  state            DiscoveryState   @default(new)
+  /// personal | integrated | code | proposed | collaborative | limited | unproven
+  qualification    String
+  score            Int              @default(0)
+  /// Human-readable reasons explaining why the repository is listed.
+  reasons          Json
+  /// Fork classification: none | fork_only | fork_modified | fork_contribution | fork_independent
+  forkKind         String?
+  /// Existing project that probably matches (name / URL), to confirm.
+  suggestedProject   Project?       @relation(fields: [suggestedProjectId], references: [id], onDelete: SetNull)
+  suggestedProjectId String?
+  /// Participation confirmed by the admin (manual declaration, distinct from evidence).
+  confirmedAt      DateTime?
+  ignoredAt        DateTime?
+  ignoreReason     String?
+  /// Presentation-relevant changes since the project was linked: [{ field, before, after, at }].
+  changes          Json?
+  /// Suggestion fields the admin chose to ignore for good.
+  dismissedFields  String[]         @default([])
+  firstSeenAt      DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([state])
+}
+
+/** A project can gather several repositories (frontend, backend, mobile…). */
+model ProjectRepository {
+  id           String           @id @default(cuid())
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+  repository   GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repositoryId String           @unique
+  /// main | frontend | backend | mobile | library | infra | other
+  role         String           @default("other")
+  isPrimary    Boolean          @default(false)
+  /// auto: certain match (same URL / id) · manual: chosen in the admin
+  linkedBy     String           @default("manual")
+  createdAt    DateTime         @default(now())
+
+  @@index([projectId])
+}
+
+enum SyncStatus {
+  running
+  success
+  partial
+  failed
+}
+
+model SyncRun {
+  id          String         @id @default(cuid())
+  account     GitHubAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  accountId   String?
+  /// manual | cron | webhook
+  trigger     String
+  status      SyncStatus     @default(running)
+  /// identity | repositories | contributions | enrich | reconcile | done
+  phase       String         @default("identity")
+  /// Persistent checkpoint so an interrupted run resumes where it stopped.
+  cursor      Json?
+  counters    Json?
+  errors      Json?
+  startedAt   DateTime       @default(now())
+  heartbeatAt DateTime       @default(now())
+  finishedAt  DateTime?
+
+  @@index([startedAt])
+}
+
+/** Singleton (id = "github"): settings and the cross-request lock of the sync. */
+model GitHubSyncState {
+  id            String    @id
+  autoSync      Boolean   @default(true)
+  includeForks  Boolean   @default(false)
+  lockedUntil   DateTime?
+  lockOwner     String?
+  lastSuccessAt DateTime?
+  updatedAt     DateTime  @updatedAt
+}
+
+model WebhookDelivery {
+  id          String    @id @default(cuid())
+  deliveryId  String    @unique
+  event       String
+  action      String?
+  /// received | processed | ignored | failed
+  status      String    @default("received")
+  error       String?
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
 }

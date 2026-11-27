@@ -14,7 +14,8 @@
     "db:seed": "tsx prisma/seed.js",
     "db:studio": "prisma studio",
     "test:e2e": "playwright test",
-    "motion:capture": "node scripts/motion-capture.cjs"
+    "motion:capture": "node scripts/motion-capture.cjs",
+    "test:integration": "tsx --test tests/integration/*.integration.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",

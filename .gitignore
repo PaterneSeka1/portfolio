@@ -55,3 +55,8 @@ playwright-report/
 docs/motion/captures/tmp/
 docs/motion/captures/**/*.webm
 docs/motion/captures/references/
+
+# private media (dev) and storage-server private area
+/storage/
+/storage-server/private
+!.env.example
