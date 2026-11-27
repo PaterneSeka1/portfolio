@@ -26,7 +26,7 @@
   /* Self-terminating: the curtain lifts and hides itself even if JS fails. */
   animation:
     pm-curtain-up 900ms var(--pm-ease-mask) 1000ms both,
-    pm-hide 1ms linear 1950ms both;
+    pm-hide 1ms linear 1950ms forwards;
 }
 .pm-intro-mark {
   width: clamp(3.5rem, 9vw, 6rem);
@@ -79,8 +79,13 @@
     opacity: 0;
   }
 }
+/* Constant keyframes: the result never depends on the exact end progress
+   (a 1 ms animation can finish at 1 − ε, which keeps a discrete property such
+   as visibility at its start value). `forwards` only: no effect during the delay. */
 @keyframes pm-hide {
+  from,
   to {
+    opacity: 0;
     visibility: hidden;
   }
 }
