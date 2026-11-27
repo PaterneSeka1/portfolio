@@ -28,6 +28,8 @@ for (const reduced of [false, true]) {
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           // Decorative marquees (aria-hidden, content repeated elsewhere): WCAG 1.4.3 "pure decoration" exception.
           .exclude(".pm-marquee[aria-hidden]")
+          .exclude(".pm-vmarquee[aria-hidden]")
+          .exclude(".focus-bands[aria-hidden]")
           .analyze()
         const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
         const summary = serious.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`)

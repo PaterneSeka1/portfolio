@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import { Children, useRef, type CSSProperties, type ReactNode } from "react"
 import { useGsapScene } from "../engines/gsap-adapter.ts"
 import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
 
@@ -9,8 +9,10 @@ import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
  * Children: <li data-gallery-item> slides (the track is a <ul>). Inside a slide, elements
  * marked `data-gallery-parallax="<px>"` drift horizontally at their own speed.
  *
- * - Pinned layout (<html data-pin>, wide screens): the section pins while the
- *   track slides from right to left; exposes --gallery-progress (0…1) and
+ * - Pinned layout (<html data-pin>, wide screens): CSS sticky inside a section
+ *   whose height is reserved from first paint (slides × `slideWidth` + gaps,
+ *   see styles/scenes.css), so the page never grows after load; GSAP only
+ *   scrubs the horizontal movement. The track slides from right to left; exposes --gallery-progress (0…1) and
  *   data-gallery-index (slide centred) for counters and progress bars.
  * - Otherwise (phones, tablets, lightweight tier): a native horizontal
  *   scroller with scroll-snap — swipe, trackpad, or keyboard (focusable).
@@ -20,6 +22,8 @@ import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
  */
 export default function HorizontalGallery({
   label,
+  slideWidth = "min(72vw, 68rem)",
+  gap = "clamp(1rem, 3vw, 2.5rem)",
   className = "",
   trackClassName = "",
   style,
@@ -29,6 +33,10 @@ export default function HorizontalGallery({
 }: {
   /** Accessible name of the scroller (region). */
   label: string
+  /** CSS width of one slide (must match the slides' own width): reserves the pinned height. */
+  slideWidth?: string
+  /** CSS gap between slides. */
+  gap?: string
   className?: string
   trackClassName?: string
   style?: CSSProperties
@@ -55,8 +63,7 @@ export default function HorizontalGallery({
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: () => `+=${distance()}`,
-          pin: true,
+          end: "bottom bottom",
           scrub: 0.5,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -85,7 +92,14 @@ export default function HorizontalGallery({
   )
 
   return (
-    <section ref={ref} data-gallery="" aria-label={label} className={`pm-gallery ${className}`} style={style}>
+    <section
+      ref={ref}
+      data-gallery=""
+      aria-label={label}
+      className={`pm-gallery ${className}`}
+      style={{ "--gallery-count": Children.count(children), "--slide-w": slideWidth, "--gallery-gap": gap, ...style } as CSSProperties}
+    >
+      <div className="pm-gallery-sticky">
       {header}
       <ul
         data-gallery-track=""
@@ -97,6 +111,7 @@ export default function HorizontalGallery({
         {children}
       </ul>
       {footer}
+      </div>
     </section>
   )
 }

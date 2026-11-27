@@ -43,7 +43,7 @@
 /* ------------------------------------------------------- HorizontalGallery */
 .pm-gallery-track {
   display: flex;
-  gap: clamp(1rem, 3vw, 2.5rem);
+  gap: var(--gallery-gap, 2rem);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -58,14 +58,22 @@
   outline: 2px solid var(--color-accent-light, #7cb2ff);
   outline-offset: 4px;
 }
-.pm-gallery[data-gallery-pinned] {
+/* Pinned layout reserved from first paint: horizontal distance ≈ slides +
+   gaps − one viewport; the section is that much taller than the screen. */
+:root[data-pin][data-motion-active] .pm-gallery {
+  height: calc(100svh + max(0px, var(--gallery-count, 1) * (var(--slide-w) + var(--gallery-gap)) - 100vw + 6rem));
+  padding-block: 0;
+}
+:root[data-pin][data-motion-active] .pm-gallery-sticky {
+  position: sticky;
+  top: 0;
   height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow: clip;
 }
-.pm-gallery[data-gallery-pinned] .pm-gallery-track {
+:root[data-pin][data-motion-active] .pm-gallery-track {
   overflow: visible;
   scroll-snap-type: none;
   will-change: transform;
@@ -102,7 +110,8 @@
   --_t: clamp(0, calc((var(--progress, 1) - var(--_a)) / (var(--_slot) * 3)), 1);
 }
 :root[data-motion-active] .pm-fill-words .pm-fill-word {
-  opacity: calc(0.16 + 0.84 * var(--_t));
+  /* Never below ~3.5:1 on the dark tones (large text, WCAG 1.4.3). */
+  opacity: calc(0.4 + 0.6 * var(--_t));
   transition: opacity 120ms linear;
 }
 :root[data-motion-active] .pm-fill-stroke .pm-fill-word {
