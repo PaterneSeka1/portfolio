@@ -36,3 +36,37 @@ Le kit ne lit ni Prisma, ni dictionnaires, ni routes. Les libellés (préférenc
 
 ## D-10 — Barrel `index.ts` autorisé
 Sans bibliothèque lourde, un barrel ne charge rien d'inutile (tree-shaking). Les adaptateurs Next n'y figurent pas.
+
+# Phase 2 (V2 — Creative Showcase)
+
+`ANIMATIONS_V2.md` prévaut sur les restrictions artistiques de la V1 ; D-01 et D-02 sont révisées ci-dessous, les exigences d'accessibilité et de préservation restent.
+
+## D-11 — GSAP + ScrollTrigger adoptés (révise D-01), chargés à la demande
+- **Contexte** : les scènes V2 (Hero en 5 phases, cartes empilées, galerie horizontale) dépassent le seuil fixé par D-01 (« > 5 pistes interdépendantes »).
+- **Décision** : GSAP 3.15 + ScrollTrigger derrière `engines/gsap-adapter.ts`, importés dynamiquement (chunk séparé), contexte `gsap.context()` annulé au démontage, au changement de route ou de préférence.
+- **Licence** : « Standard no-charge license » (gratuite, ScrollTrigger inclus depuis 3.13).
+- **Conséquences** : une page sans scène GSAP ne télécharge pas GSAP ; le test d'indépendance exige l'import dynamique.
+
+## D-12 — Épinglage CSS `sticky` + scrub GSAP, jamais de scroll-jacking
+Le Hero et les cartes empilées s'épinglent par `position: sticky` dans un conteneur plus haut (mise en page posée **avant la première peinture** via `html[data-pin]`, donc sans décalage de mise en page) ; GSAP ne fait que suivre la progression. Seule la galerie horizontale utilise `pin: true` de ScrollTrigger (largeur mesurée). Le défilement reste natif, réversible, interruptible ; les CTA estompés ramènent au début de la scène quand ils reçoivent le focus.
+
+## D-13 — Timelines déclaratives `seq()` dans les Server Components
+Les étapes d'une scène sont décrites en JSON dans des attributs `data-seq` (helper `seq()` serveur) ; `ScrollSequence` construit la timeline côté client. Les pages restent des Server Components, le SEO et le HTML serveur sont inchangés, et les scènes sont lisibles dans le Timeline Inspector.
+
+## D-14 — Lenis adopté sous conditions (révise D-02)
+Profil `showcase`, mouvement autorisé, pointeur fin, niveau ≠ lightweight. Le tactile reste natif (`syncTouch: false`), ancres gérées, arrêt pendant le verrouillage du scroll (menu), synchronisation ScrollTrigger. Clavier, recherche dans la page et restauration du scroll restent natifs.
+
+## D-15 — WebGL sans Three.js
+Les effets retenus (fond shader, distorsion d'images) sont des fragment shaders plein écran : un moteur de ~200 lignes (`engines/webgl-adapter.ts`) suffit, contre ~150 Ko gzip pour Three.js / React Three Fiber. Three.js reste une option documentée pour de vraies scènes 3D futures. Gestion de la perte de contexte, DPR plafonné, rendu à 60 % de la résolution pour les fonds, démarrage après l'idle.
+
+## D-16 — Niveaux de qualité graphique mesurés localement
+`high / balanced / lightweight / reduced` à partir de signaux grossiers non stockés (cœurs, mémoire, `saveData`, largeur, WebGL, pointeur). Les téléphones capables gardent les scènes (balanced) ; aucun épinglage sous 1024 px.
+
+## D-17 — Cartes empilées compactes (révise le refus V1 de R2-13)
+Les cartes empilées ne contiennent que l'essentiel (visuel, titre, accroche, technologies, lien) et sont plafonnées à la hauteur de l'écran : aucun contenu n'est jamais masqué durablement ; le détail vit dans l'étude de cas.
+
+## D-18 — Pas de chiffres ni de captures inventés
+R2-08 / R2-12 (chiffres roulants, années) ne sont pas reproduits avec des valeurs : aucune statistique réelle n'est disponible. Les visuels de projets restent les schémas existants tant qu'aucune capture n'est saisie dans l'administration ; les effets d'images (ImageTrail, LiquidImage) sont démontrés dans le laboratoire avec les seules images du dépôt.
+
+## D-19 — Captures des sites de référence non versionnées
+Elles contiennent des contenus personnels de tiers : produites localement pour l'analyse (`docs/motion/captures/references/`, ignoré par Git), jamais publiées.

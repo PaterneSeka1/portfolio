@@ -142,3 +142,18 @@ test.describe("page transitions and cursor", () => {
     await expect(page).toHaveURL(/\/$/)
   })
 })
+
+test.describe("live preference change", () => {
+  test("switching the OS to reduced motion mid-session unpins and shows everything", async ({ page, isMobile }) => {
+    test.skip(isMobile, "pinned layout is desktop only")
+    await page.goto("/")
+    await expect(page.locator(".hero-seq")).toHaveAttribute("data-seq-ready", "", { timeout: 10_000 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-active", "")
+    await expect(page.locator("html")).not.toHaveAttribute("data-pin", "")
+    await expect(page.locator(".hero-seq")).not.toHaveAttribute("data-seq-ready", "")
+    await expect.poll(() => page.locator(".hero-stage-figure").evaluate((n) => Number(getComputedStyle(n).opacity))).toBe(1)
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await expect(page.locator("html")).toHaveAttribute("data-pin", "")
+  })
+})
