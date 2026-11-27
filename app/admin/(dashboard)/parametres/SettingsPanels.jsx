@@ -137,11 +137,11 @@ export default function SettingsPanels({ email }) {
         <CardHeader id="account" title="Compte" description="Accès à l'administration." />
         <dl className="space-y-4 px-5 py-5 text-sm sm:px-6">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">Connecté en tant que</dt>
+            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Connecté en tant que</dt>
             <dd className="mt-0.5 text-navy">{email}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">Session</dt>
+            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Session</dt>
             <dd className="mt-0.5 text-navy/80">Valable 7 jours, puis reconnexion demandée.</dd>
           </div>
         </dl>

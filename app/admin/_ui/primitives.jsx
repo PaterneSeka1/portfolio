@@ -102,7 +102,7 @@ const BADGE_TONES = {
   success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   warning: "bg-amber-50 text-amber-800 ring-amber-200",
   info: "bg-blue-50 text-blue-700 ring-blue-200",
-  accent: "bg-accent/10 text-accent ring-accent/20",
+  accent: "bg-accent/10 text-[#1d4ed8] ring-accent/20",
   danger: "bg-red-50 text-red-700 ring-red-200",
 }
 
@@ -161,7 +161,7 @@ export function PageHeader({ title, description, breadcrumb, actions }) {
           </nav>
         )}
         <h1 className="font-heading text-2xl font-bold tracking-tight text-navy sm:text-[1.75rem]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-navy/60 sm:text-[15px]">{description}</p>}
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-navy/70 sm:text-[15px]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -207,7 +207,7 @@ export function Field({ id, label, description, error, required, optional, child
         </label>
       )}
       {description && (
-        <p id={`${id}-description`} className="-mt-0.5 mb-2 text-xs leading-relaxed text-navy/55">
+        <p id={`${id}-description`} className="-mt-0.5 mb-2 text-xs leading-relaxed text-navy/70">
           {description}
         </p>
       )}
@@ -304,7 +304,7 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-medium text-navy">{label}</span>
-        {description && <span className="mt-0.5 block text-xs text-navy/55">{description}</span>}
+        {description && <span className="mt-0.5 block text-xs text-navy/70">{description}</span>}
       </span>
     </label>
   )
