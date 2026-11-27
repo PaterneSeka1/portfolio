@@ -1387,3 +1387,29 @@ body.site select:focus-visible {
 @keyframes mf-orbit {
   to { rotate: 360deg; }
 }
+
+/* V2 — infrastructure: a new scenario rebuilds the diagram in perspective. */
+:root[data-motion-active] .infra-diagram {
+  animation: infra-rebuild 700ms var(--pm-ease-enter) both;
+  transform-origin: 50% 0;
+}
+:root[data-motion-active] .infra-diagram .infra-node {
+  animation: infra-node-in 600ms var(--pm-ease-enter) both;
+}
+:root[data-motion-active] .infra-diagram li:nth-child(2) .infra-node { animation-delay: 80ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(1) .infra-node { animation-delay: 140ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(2) .infra-node { animation-delay: 200ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(3) .infra-node { animation-delay: 260ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(4) .infra-node { animation-delay: 320ms; }
+@keyframes infra-rebuild {
+  from {
+    transform: perspective(1200px) rotateX(18deg) scale(0.96);
+    opacity: 0.2;
+  }
+}
+@keyframes infra-node-in {
+  from {
+    translate: -18px 0;
+    opacity: 0;
+  }
+}

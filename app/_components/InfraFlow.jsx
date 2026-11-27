@@ -134,7 +134,8 @@ export default function InfraFlow({ title, serverLabel, layers, simulation }) {
         ))}
       </div>
 
-      <ol>
+      {/* V2: switching scenario rebuilds the diagram in perspective (keyed remount). */}
+      <ol key={scenario} className="infra-diagram">
         <li>{renderNode(client, 0)}</li>
         <li>
           {connector(1)}
