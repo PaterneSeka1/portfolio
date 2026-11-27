@@ -59,7 +59,8 @@ PLAYWRIGHT_BASE_URL=http://localhost:3210 npm run test:e2e
 | `npm test` | 78/78 ✅ |
 | `npm run test:integration` (base 5448, faux GitHub) | 7/7 ✅ |
 | `npm run lint` / `npm run typecheck` / `npm run build` | ✅ / ✅ / ✅ |
-| `npm run test:e2e` (desktop + mobile, `next start` local) | 110 réussis, 12 ignorés (7 parcours admin limités au desktop + 5 ignorés préexistants), 0 échec |
+| `npm run test:e2e` (desktop + mobile, `next start` local) | 110 réussis, 12 ignorés, 0 échec (exécution complète précédente) |
+| `tests/e2e/admin-github.spec.ts` (desktop) après ajout des parcours 2 et 4 | 9/9 ✅ |
 
 Non exécuté : connexion OAuth réelle, synchronisation contre l'API GitHub réelle, webhooks réels,
 serveur de stockage distant, déploiement.

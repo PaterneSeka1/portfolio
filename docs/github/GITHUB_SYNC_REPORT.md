@@ -111,11 +111,13 @@ Environnement : base PostgreSQL locale dédiée (copie de la base de dev), build
 | `npm run lint`, `npm run typecheck`, `npm run build` | OK |
 
 Parcours E2E couverts : 1 (nouveau projet → captures privées → publication → sitemap → dépublication),
-3 (projet privé : publication bloquée sans confirmation, organisation masquée), 5 (fiche publiée
-modifiée en brouillon sans impact public, puis publiée), 6 (ignorer/restaurer), 7 (hero et repli),
-8 partiel (routes FR/EN), sauvegarde JSON aller-retour, axe WCAG A/AA sur trois pages admin.
-Parcours 2 et 4 (collaboration, plusieurs dépôts) : couverts par les tests unitaires et d'intégration
-(qualification, regroupement), pas par un E2E dédié.
+2 (contribution à un dépôt tiers : participation « contribution », rôle exigé avant publication,
+présentation honnête sans statistiques), 3 (projet privé : publication bloquée sans confirmation,
+organisation masquée), 4 (frontend + backend regroupés en une seule fiche, rôles, technologies
+consolidées), 5 (fiche publiée modifiée en brouillon sans impact public, puis publiée),
+6 (ignorer/restaurer), 7 (hero et repli), 8 partiel (routes FR/EN ; conservation des traductions
+à la synchronisation couverte par conception : la synchronisation n'écrit jamais dans `Project.en`),
+sauvegarde JSON aller-retour, axe WCAG A/AA sur trois pages admin.
 
 ## 8. Captures de l'administration
 

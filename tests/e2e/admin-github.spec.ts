@@ -36,18 +36,29 @@ function png(): Buffer {
   )
 }
 
-async function seedCandidate(name: string, { qualification = "personal", state = "new", isPrivate = false, description = "Plateforme de démonstration générée pour les tests de bout en bout." } = {}) {
+async function seedCandidate(
+  name: string,
+  {
+    qualification = "personal",
+    state = "new",
+    isPrivate = false,
+    owner = "e2e-owner",
+    stack = "{Next.js,Prisma,PostgreSQL}",
+    description = "Plateforme de démonstration générée pour les tests de bout en bout.",
+  } = {}
+) {
   const repoId = `${PREFIX}-repo-${name}`
   await sql(
     `INSERT INTO "GitHubRepository" ("id","githubId","name","fullName","ownerLogin","ownerType","description","htmlUrl","isPrivate","topics","detectedStack","readmeFeatures","lastSeenAt","createdAt","updatedAt","needsEnrich")
-     VALUES ($1,$2,$3,$4,'e2e-owner','User',$5,$6,$7,'{}','{Next.js,Prisma,PostgreSQL}','{Tableau de bord temps réel,Exports PDF,Droits par rôle}',now(),now(),now(),false)`,
-    [repoId, `990${Math.floor(Math.random() * 1e6)}`, `${PREFIX}-${name}`, `e2e-owner/${PREFIX}-${name}`, description, `https://github.com/e2e-owner/${PREFIX}-${name}`, isPrivate]
+     VALUES ($1,$2,$3,$4,$8,'User',$5,$6,$7,'{}',$9,'{Tableau de bord temps réel,Exports PDF,Droits par rôle}',now(),now(),now(),false)`,
+    [repoId, `990${Math.floor(Math.random() * 1e6)}`, `${PREFIX}-${name}`, `${owner}/${PREFIX}-${name}`, description, `https://github.com/${owner}/${PREFIX}-${name}`, isPrivate, owner, stack]
   )
   await sql(
     `INSERT INTO "ProjectDiscovery" ("id","repositoryId","state","qualification","score","reasons","firstSeenAt","updatedAt")
      VALUES ($1,$2,$3,$4,80,$5,now(),now())`,
     [`${PREFIX}-disc-${name}`, repoId, state, qualification, JSON.stringify([{ code: "owner", text: "Dépôt dont vous êtes propriétaire (e2e-owner)." }])]
   )
+  return repoId
 }
 
 async function cleanup() {
@@ -75,6 +86,15 @@ test.beforeAll(async ({}, info) => {
   await sql(`INSERT INTO "GitHubAccount" ("id","githubId","login","authType","status","isPrimary","createdAt","updatedAt") VALUES ('${PREFIX}-account','990e2e','e2e-owner','personal_token','revoked',false,now(),now())`)
   await seedCandidate("crm")
   await seedCandidate("lab", { qualification: "unproven", state: "candidate" })
+  // Parcours 4: one application split into two repositories.
+  await seedCandidate("shop-frontend", { stack: "{Next.js,Tailwind CSS}", description: "Interface de la boutique de démonstration pour les tests." })
+  await seedCandidate("shop-backend", { stack: "{NestJS,PostgreSQL}", description: "API de la boutique de démonstration pour les tests." })
+  // Parcours 2: a repository owned by someone else, with a merged pull request of the account.
+  const external = await seedCandidate("oss", { owner: "someone-else", qualification: "integrated", description: "Bibliothèque open source maintenue par une autre personne." })
+  await sql(
+    `INSERT INTO "GitHubContribution" ("id","accountId","repositoryId","kind","count","firstAt","lastAt","fetchedAt") VALUES ($1,'${PREFIX}-account',$2,'pull_request_merged',2,'2024-03-01','2024-06-01',now())`,
+    [`${PREFIX}-contrib-oss`, external]
+  )
 })
 
 test.afterAll(async ({}, info) => {
@@ -198,6 +218,54 @@ test("parcours 7 — hero administrable avec repli", async ({ page, request }) =
   await sql(`UPDATE "Project" SET "status" = 'archived' WHERE "id" = $1`, [rows[0].id])
   const after = await (await request.get("/")).text()
   expect((after.match(/<figcaption class="sr-only">([\s\S]*?)<\/figcaption>/)?.[1] ?? "").replace(/<!-- -->/g, "")).not.toContain(rows[0].title)
+})
+
+test("parcours 4 — plusieurs dépôts regroupés en une seule fiche", async ({ page, request }) => {
+  await login(page)
+  await page.goto("/admin/projets?vue=detectes")
+  await expect(page.getByText(/semblent former une même application/)).toBeVisible()
+  await page.getByRole("button", { name: "Sélectionner pour regrouper" }).first().click()
+  await page.getByRole("button", { name: "Regrouper en une seule fiche" }).click()
+  await page.waitForURL(/\/admin\/projets\/[a-z0-9]+/)
+  const id = page.url().split("/").pop()!.split("?")[0]
+
+  const links = await sql(`SELECT r."name", l."role", l."isPrimary" FROM "ProjectRepository" l JOIN "GitHubRepository" r ON r."id" = l."repositoryId" WHERE l."projectId" = $1 ORDER BY r."name"`, [id])
+  expect(links.rows.map((r) => r.name)).toEqual([`${PREFIX}-shop-backend`, `${PREFIX}-shop-frontend`])
+  expect(links.rows.map((r) => r.role)).toEqual(["backend", "frontend"])
+  expect(links.rows.filter((r) => r.isPrimary)).toHaveLength(1)
+  const project = (await sql(`SELECT "slug","technologies","status" FROM "Project" WHERE "id" = $1`, [id])).rows[0]
+  expect(project.technologies).toEqual(expect.arrayContaining(["Next.js", "Tailwind CSS", "NestJS", "PostgreSQL"]))
+  expect(project.status).toBe("draft")
+
+  await page.getByRole("button", { name: "Publier", exact: true }).click()
+  await expect(page.getByText("Réalisation publiée.").first()).toBeVisible({ timeout: 15_000 })
+  expect((await request.get(`/work/${project.slug}`)).status()).toBe(200)
+  const count = (await sql(`SELECT count(*)::int AS n FROM "Project" WHERE "slug" LIKE '${PREFIX}-shop%'`)).rows[0].n
+  expect(count, "one page for two repositories").toBe(1)
+})
+
+test("parcours 2 — collaboration sur un dépôt tiers : rôle exigé, présentation honnête", async ({ page, request }) => {
+  await login(page)
+  await page.goto("/admin/projets?vue=detectes")
+  const card = page.locator("li", { hasText: `someone-else/${PREFIX}-oss` }).first()
+  await expect(card.getByText("Contribution intégrée")).toBeVisible()
+  await card.getByRole("button", { name: "Créer la fiche" }).click()
+  await page.waitForURL(/\/admin\/projets\/[a-z0-9]+/)
+  await expect(page.locator('select[name="participation"]')).toHaveValue("contribution")
+  const slug = await page.locator('input[name="slug"]').inputValue()
+
+  await page.getByRole("button", { name: "Publier", exact: true }).click()
+  await expect(page.getByRole("alert").filter({ hasText: "décrivez votre rôle personnel" })).toBeVisible({ timeout: 15_000 })
+  expect((await request.get(`/work/${slug}`)).status()).toBe(404)
+
+  await page.locator('textarea[name="cs_role"]').fill("Correction du rendu des tableaux et ajout de tests")
+  await page.getByRole("button", { name: "Publier", exact: true }).click()
+  await expect(page.getByText("Réalisation publiée.").first()).toBeVisible({ timeout: 15_000 })
+  const html = await (await request.get(`/work/${slug}`)).text()
+  expect(html).toContain("Contribution à un projet existant")
+  expect(html).toContain("Correction du rendu des tableaux")
+  expect(html, "contribution statistics stay in the admin").not.toMatch(/pull request/i)
+  expect((await request.get(`/en/work/${slug}`)).status()).toBe(200)
 })
 
 test("sauvegarde JSON — associations et exclusions restaurées, aucun secret exporté", async ({ page }) => {
