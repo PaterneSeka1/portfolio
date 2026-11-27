@@ -10,6 +10,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8787;
 const STORAGE_TOKEN = process.env.STORAGE_TOKEN;
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, "uploads");
+// Private files (drafts' screenshots): never served statically, read with the token only.
+const PRIVATE_DIR = process.env.PRIVATE_DIR || path.join(__dirname, "private");
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || "").replace(/\/$/, "");
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "application/pdf"];
@@ -20,13 +22,22 @@ if (!STORAGE_TOKEN) {
 }
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+fs.mkdirSync(PRIVATE_DIR, { recursive: true });
+
+const isPrivate = (req) => req.query.visibility === "private";
+const SAFE_NAME = /^[A-Za-z0-9-]+\.(png|jpg|jpeg|webp|svg|pdf)$/;
 
 const app = express();
 
 function requireToken(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
-  if (!STORAGE_TOKEN || token !== STORAGE_TOKEN) {
+  const valid =
+    STORAGE_TOKEN &&
+    token &&
+    token.length === STORAGE_TOKEN.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(STORAGE_TOKEN));
+  if (!valid) {
     return res.status(401).json({ error: "Non autorisé." });
   }
   next();
@@ -52,13 +63,18 @@ app.post("/upload", requireToken, (req, res) => {
     if (err) return res.status(400).json({ error: err.message });
     if (!req.file) return res.status(400).json({ error: "Aucun fichier fourni." });
 
-    const ext = path.extname(req.file.originalname) || "";
+    const ext = (path.extname(req.file.originalname) || "").toLowerCase().replace(/[^a-z.]/g, "");
     const filename = `${crypto.randomUUID()}${ext}`;
+    if (isPrivate(req)) {
+      fs.writeFileSync(path.join(PRIVATE_DIR, filename), req.file.buffer);
+      return res.json({ filename, visibility: "private", type: req.file.mimetype, size: req.file.size });
+    }
     fs.writeFileSync(path.join(UPLOAD_DIR, filename), req.file.buffer);
 
     res.json({
       url: `${PUBLIC_BASE_URL}/uploads/${filename}`,
       filename,
+      visibility: "public",
       type: req.file.mimetype,
       size: req.file.size,
     });
@@ -67,15 +83,32 @@ app.post("/upload", requireToken, (req, res) => {
 
 app.delete("/upload/:filename", requireToken, (req, res) => {
   const filename = path.basename(req.params.filename);
-  const filePath = path.join(UPLOAD_DIR, filename);
+  const filePath = path.join(isPrivate(req) ? PRIVATE_DIR : UPLOAD_DIR, filename);
   fs.rm(filePath, { force: true }, (err) => {
     if (err) return res.status(500).json({ error: "Suppression impossible." });
     res.json({ success: true });
   });
 });
 
+// Private files: token required, never cached by intermediaries.
+app.get("/private/:filename", requireToken, (req, res) => {
+  const filename = path.basename(req.params.filename);
+  if (!SAFE_NAME.test(filename)) return res.status(400).json({ error: "Nom de fichier invalide." });
+  res.set("Cache-Control", "private, no-store");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.sendFile(path.join(PRIVATE_DIR, filename), (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: "Introuvable." });
+  });
+});
+
 app.use(
   "/uploads",
+  // An uploaded SVG opened directly must not run scripts.
+  (req, res, next) => {
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+    next();
+  },
   express.static(UPLOAD_DIR, { maxAge: "30d", immutable: true })
 );
 
