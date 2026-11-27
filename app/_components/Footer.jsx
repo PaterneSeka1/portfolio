@@ -78,8 +78,8 @@ export default function Footer({ locale, dict, profile }) {
           as="p"
           variant="stroke"
           text={profile.name}
-          start={0.2}
-          end={0.7}
+          start={0.08}
+          end={0.42}
           className="footer-giant mx-auto max-w-page font-heading font-extrabold tracking-[-0.05em] whitespace-nowrap text-white uppercase"
         />
       </div>

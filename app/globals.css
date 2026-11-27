@@ -1112,11 +1112,9 @@ body.site select:focus-visible {
     background: linear-gradient(90deg, var(--color-accent-light), rgb(124 178 255 / 0.1));
     transform-origin: left center;
   }
+  /* V2: the line follows the scroll progress (ScrollScene), both directions. */
   :root[data-motion-active] .about-path::before {
-    transition: scale 1600ms var(--pm-ease-enter) 200ms;
-  }
-  :root[data-motion-active] .about-path:not([data-revealed])::before {
-    scale: 0 1;
+    scale: clamp(0, calc((var(--progress, 1) - 0.22) * 2.6), 1) 1;
   }
   .about-path > li::before {
     content: "";
@@ -1128,6 +1126,22 @@ body.site select:focus-visible {
     border-radius: 999px;
     background: var(--color-accent-light);
   }
+}
+
+/* V2: each step lights up when the line reaches it. */
+.about-path > li {
+  --_on: clamp(0, calc((var(--progress, 1) - 0.22) * 2.6 * var(--steps, 6) - var(--i, 0) + 0.6), 1);
+}
+:root[data-motion-active] .about-path > li {
+  opacity: calc(0.25 + 0.75 * var(--_on));
+  translate: 0 calc((1 - var(--_on)) * 28px);
+  border-color: color-mix(in srgb, var(--color-accent-light) calc(var(--_on) * 45%), var(--color-line));
+}
+/* V2: the chapter numeral fills while its chapter is read. */
+:root[data-motion-active] .chapter .chapter-numeral {
+  --_fill: clamp(0, calc((var(--progress, 0.5) - 0.25) * 3), 1);
+  color: color-mix(in srgb, var(--color-accent-light) calc(var(--_fill) * 100%), transparent);
+  translate: 0 calc((0.5 - var(--progress, 0.5)) * 40px);
 }
 
 /* ==========================================================================
@@ -1229,4 +1243,25 @@ body.site select:focus-visible {
 :root[data-motion-active] .pm-gallery[data-gallery-index="3"] .gallery-slide:nth-child(4) .gallery-number,
 :root[data-motion-active] .pm-gallery[data-gallery-index="4"] .gallery-slide:nth-child(5) .gallery-number {
   color: var(--color-accent-light);
+}
+
+/* V2 — expertise Bento: cards rise from a tilted plane as they enter and
+   flatten (scroll-driven, reversible). Static where unsupported. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 48rem) {
+    :root[data-motion-active] .bento-3d {
+      animation: bento-3d linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+@keyframes bento-3d {
+  from {
+    transform: perspective(1200px) rotateX(28deg) translateY(60px) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
 }
