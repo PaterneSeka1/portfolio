@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Paterne Motion Kit — tokens, profiles, preferences and scroll reveals.
+   Plain CSS (no Tailwind dependency). Every hidden/animated state is scoped to
+   :root[data-motion-active], set before first paint by motionBootScript() only
+   when motion is allowed: without JavaScript, with reduced motion or with the
+   "reduced" choice, nothing is ever hidden.
+   ========================================================================== */
+
+:root {
+  /* Durations (mirror of core/motion.tokens.ts — checked by a unit test). */
+  --pm-duration-feedback: 120ms;
+  --pm-duration-micro: 200ms;
+  --pm-duration-component: 380ms;
+  --pm-duration-section: 720ms;
+  --pm-duration-editorial: 950ms;
+  --pm-duration-cinematic: 1200ms;
+
+  /* Easings. */
+  --pm-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --pm-ease-enter: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --pm-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --pm-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --pm-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.15);
+  --pm-ease-mask: cubic-bezier(0.77, 0, 0.18, 1);
+  --pm-ease-linear: cubic-bezier(0, 0, 1, 1);
+
+  /* Distances. */
+  --pm-distance-xs: 2px;
+  --pm-distance-sm: 8px;
+  --pm-distance-md: 24px;
+  --pm-distance-lg: 40px;
+  --pm-distance-xl: 80px;
+
+  /* Staggers. */
+  --pm-stagger-chars: 32ms;
+  --pm-stagger-words: 60ms;
+  --pm-stagger-items: 90ms;
+  --pm-stagger-sections: 140ms;
+
+  /* Profile scale factors (cinematic by default). */
+  --pm-scale-duration: 1;
+  --pm-scale-distance: 1;
+  --pm-scale-stagger: 1;
+  --pm-parallax: 1;
+  --pm-pointer: 1;
+
+  /* Theme hooks: override in the host project. */
+  --pm-accent: #7cb2ff;
+  --pm-accent-strong: #2563eb;
+  --pm-surface: #09131e;
+  --pm-on-surface: #ffffff;
+  --pm-line: rgb(255 255 255 / 0.12);
+}
+
+/* Profiles: one attribute switches every intensity (see core/motion.config.ts). */
+[data-motion-profile="immersive"] {
+  --pm-scale-duration: 0.85;
+  --pm-scale-distance: 0.8;
+  --pm-scale-stagger: 0.85;
+  --pm-parallax: 0.7;
+  --pm-pointer: 0.8;
+}
+[data-motion-profile="playful"] {
+  --pm-scale-duration: 0.75;
+  --pm-scale-distance: 0.9;
+  --pm-scale-stagger: 0.8;
+  --pm-parallax: 0.5;
+  --pm-ease-enter: var(--pm-ease-emphasized);
+}
+[data-motion-profile="professional"] {
+  --pm-scale-duration: 0.55;
+  --pm-scale-distance: 0.4;
+  --pm-scale-stagger: 0.6;
+  --pm-parallax: 0;
+  --pm-pointer: 0.3;
+  --pm-ease-enter: var(--pm-ease-expo);
+}
+[data-motion-profile="minimal"] {
+  --pm-scale-duration: 0.4;
+  --pm-scale-distance: 0.2;
+  --pm-scale-stagger: 0.4;
+  --pm-parallax: 0;
+  --pm-pointer: 0;
+  --pm-ease-enter: var(--pm-ease-standard);
+}
+[data-motion-profile="reduced"] {
+  --pm-scale-duration: 0;
+  --pm-scale-distance: 0;
+  --pm-scale-stagger: 0;
+  --pm-parallax: 0;
+  --pm-pointer: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Preferences. "Reduced" (OS setting in auto mode, or explicit choice) cuts
+   every transition/animation; an explicit "full" choice keeps them.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion-active] {
+  scroll-behavior: smooth;
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveal. `translate` / `scale` / `clip-path` / `filter` are used (not
+   `transform`), so a hover `transform` on the same element never conflicts.
+   Options (inline CSS variables, see revealProps()):
+   --i, --reveal-duration, --reveal-delay-base, --reveal-stagger,
+   --reveal-ease, --reveal-intensity, --reveal-radius.
+   -------------------------------------------------------------------------- */
+:root[data-motion-active] [data-reveal] {
+  --_rd: calc(var(--reveal-duration, var(--pm-duration-section)) * var(--pm-scale-duration));
+  --_rdelay: calc(
+    var(--reveal-delay-base, 0ms) + min(var(--i, 0), 8) * var(--reveal-stagger, var(--pm-stagger-items)) *
+      var(--pm-scale-stagger)
+  );
+  --_re: var(--reveal-ease, var(--pm-ease-enter));
+  --_rdist: calc(var(--pm-distance-md) * var(--reveal-intensity, 1) * var(--pm-scale-distance));
+  transition:
+    opacity var(--_rd) var(--_re) var(--_rdelay),
+    translate var(--_rd) var(--_re) var(--_rdelay),
+    scale var(--_rd) var(--_re) var(--_rdelay),
+    filter var(--_rd) var(--_re) var(--_rdelay),
+    clip-path var(--_rd) var(--_re) var(--_rdelay),
+    border-color var(--pm-duration-micro) var(--pm-ease-standard),
+    background-color var(--pm-duration-micro) var(--pm-ease-standard),
+    color var(--pm-duration-micro) var(--pm-ease-standard);
+}
+
+:root[data-motion-active] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+:root[data-motion-active] :is([data-reveal=""], [data-reveal="fade-up"]):not([data-revealed]) {
+  translate: 0 var(--_rdist);
+}
+:root[data-motion-active] [data-reveal="fade-down"]:not([data-revealed]) {
+  translate: 0 calc(var(--_rdist) * -1);
+}
+:root[data-motion-active] [data-reveal="fade-left"]:not([data-revealed]) {
+  translate: var(--_rdist) 0;
+}
+:root[data-motion-active] [data-reveal="fade-right"]:not([data-revealed]) {
+  translate: calc(var(--_rdist) * -1) 0;
+}
+:root[data-motion-active] [data-reveal="scale"]:not([data-revealed]) {
+  scale: calc(1 - 0.06 * var(--reveal-intensity, 1) * var(--pm-scale-distance));
+}
+:root[data-motion-active] [data-reveal="blur"]:not([data-revealed]) {
+  filter: blur(calc(10px * var(--reveal-intensity, 1) * var(--pm-scale-distance)));
+  translate: 0 calc(var(--_rdist) * 0.4);
+}
+/* Opacity stays: masks carry the reveal. */
+:root[data-motion-active] :is([data-reveal="mask"], [data-reveal="clip"], [data-reveal="image"]):not([data-revealed]) {
+  opacity: 1;
+}
+:root[data-motion-active] [data-reveal="mask"]:not([data-revealed]) {
+  clip-path: inset(0 0 100% 0);
+  translate: 0 var(--_rdist);
+}
+:root[data-motion-active] [data-reveal="clip"]:not([data-revealed]) {
+  clip-path: inset(0 100% 0 0 round var(--reveal-radius, 0px));
+}
+/* Image curtain: the frame opens from the bottom while its content zooms out (R2). */
+:root[data-motion-active] [data-reveal="image"] {
+  clip-path: inset(0 round var(--reveal-radius, 0px));
+}
+:root[data-motion-active] [data-reveal="image"]:not([data-revealed]) {
+  clip-path: inset(100% 0 0 0 round var(--reveal-radius, 0px));
+}
+:root[data-motion-active] [data-reveal="image"] > * {
+  transition: scale calc(var(--_rd) * 1.6) var(--pm-ease-enter) var(--_rdelay);
+}
+:root[data-motion-active] [data-reveal="image"]:not([data-revealed]) > * {
+  scale: 1.15;
+}
+
+/* Children revealed in sequence once their parent is revealed. */
+:root[data-motion-active] [data-reveal-children] > * {
+  --_rd: calc(var(--reveal-duration, var(--pm-duration-section)) * var(--pm-scale-duration));
+  --_rdelay: calc(min(var(--i, 0), 10) * var(--pm-stagger-items) * var(--pm-scale-stagger) * 0.7 + 80ms);
+  transition:
+    opacity var(--_rd) var(--pm-ease-enter) var(--_rdelay),
+    translate var(--_rd) var(--pm-ease-enter) var(--_rdelay),
+    border-color var(--pm-duration-micro) var(--pm-ease-standard),
+    background-color var(--pm-duration-micro) var(--pm-ease-standard),
+    color var(--pm-duration-micro) var(--pm-ease-standard);
+}
+:root[data-motion-active] [data-reveal-children]:not([data-revealed]) > * {
+  opacity: 0;
+  translate: 0 calc(var(--pm-distance-sm) * 1.5 * var(--pm-scale-distance));
+}
+
+/* Ambient loops run only while visible (MotionObserver sets data-in-view). */
+[data-ambient]:not([data-in-view]),
+[data-ambient]:not([data-in-view]) * {
+  animation-play-state: paused !important;
+}
+
+/* Printing never depends on scrolling. */
+@media print {
+  [data-reveal],
+  [data-reveal-children] > *,
+  [data-split] * {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+}
+
+/* Failsafe: elements are hidden from the first paint (no flash at hydration),
+   and MotionObserver adds .motion-ready when it starts. If it never does
+   (script error, blocked JS), everything becomes visible after 2.5 s. */
+:root[data-motion-active]:not(.motion-ready)
+  :is(
+    [data-reveal],
+    [data-reveal-children] > *,
+    [data-split][data-split-trigger="view"] .pm-word-inner,
+    [data-split][data-split-trigger="view"] .pm-char
+  ) {
+  animation: pm-failsafe 1ms linear 2.5s both;
+}
+@keyframes pm-failsafe {
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    filter: none;
+    clip-path: none;
+  }
+}
+
+/* ---- MotionPreferences: compact segmented radio group ------------------- */
+.pm-prefs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pm-prefs-legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.pm-prefs-options {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pm-line);
+  border-radius: 999px;
+}
+.pm-prefs-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    background-color var(--pm-duration-micro) var(--pm-ease-standard),
+    opacity var(--pm-duration-micro) var(--pm-ease-standard);
+}
+.pm-prefs-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.pm-prefs-option[data-checked] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--pm-on-surface) 10%, transparent);
+}
+.pm-prefs-option:has(input:focus-visible) {
+  outline: 2px solid var(--pm-accent);
+  outline-offset: 2px;
+}

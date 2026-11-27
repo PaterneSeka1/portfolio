@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Paterne Motion Kit (tokens, profiles, reveals, text, interactions, transitions). */
+@import "./_components/motion/styles/index.css";
 
 /* ==========================================================================
    Design tokens
@@ -51,11 +53,7 @@
   @keyframes enter {
     from {
       opacity: 0;
-      transform: translate3d(0, var(--motion-distance-md), 0);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+      translate: 0 var(--pm-distance-md);
     }
   }
 }
@@ -116,22 +114,7 @@ body.site ::selection {
   color: #ffffff;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-  }
-}
+/* Smooth anchors and the reduced-motion kill switch: see motion/styles/motion.css. */
 
 /* Anchored sections must not hide under the fixed navigation bar. */
 [id] {
@@ -194,57 +177,14 @@ body.site select:focus-visible {
 }
 
 /* ==========================================================================
-   Motion system
-   - Hero entrance: CSS keyframes, staggered with --i.
-   - Scroll reveal: elements marked [data-reveal] are hidden only once the
-     MotionObserver island has run (html.motion-ready) and only when the user
-     accepts motion. Without JavaScript everything stays visible.
+   Motion system: see app/_components/motion (Paterne Motion Kit).
+   - .enter: CSS entrance on first paint, staggered with --i, delayed after the
+     intro curtain (--intro-offset). Only under html[data-motion-active].
+   - Scroll reveals: data-reveal / data-reveal-children (MotionObserver).
    ========================================================================== */
-@media (prefers-reduced-motion: no-preference) {
-  .enter {
-    animation: var(--animate-enter);
-    animation-delay: calc(var(--i, 0) * var(--motion-stagger) + 40ms);
-  }
-
-  /* Colour transitions stay immediate so hover states keep working on revealed
-     elements; never combine [data-reveal] with a hover transform. */
-  .motion-ready [data-reveal] {
-    --reveal-delay: calc(min(var(--i, 0), 6) * var(--motion-stagger));
-    transition:
-      opacity var(--motion-slow) var(--ease-enter) var(--reveal-delay),
-      transform var(--motion-slow) var(--ease-enter) var(--reveal-delay),
-      border-color var(--motion-normal) var(--ease-standard),
-      background-color var(--motion-normal) var(--ease-standard);
-  }
-
-  .motion-ready [data-reveal]:not([data-revealed]) {
-    opacity: 0;
-    transform: translate3d(0, var(--motion-distance-md), 0);
-  }
-
-  /* Children animated in sequence once their parent is revealed. */
-  .motion-ready [data-reveal-children] > * {
-    --reveal-delay: calc(min(var(--i, 0), 8) * var(--motion-stagger) + 80ms);
-    transition:
-      opacity var(--motion-slow) var(--ease-enter) var(--reveal-delay),
-      transform var(--motion-slow) var(--ease-enter) var(--reveal-delay),
-      border-color var(--motion-normal) var(--ease-standard),
-      background-color var(--motion-normal) var(--ease-standard);
-  }
-
-  .motion-ready [data-reveal-children]:not([data-revealed]) > * {
-    opacity: 0;
-    transform: translate3d(0, var(--motion-distance-sm), 0);
-  }
-}
-
-/* Printing (or "save as PDF") never depends on scrolling. */
-@media print {
-  [data-reveal],
-  [data-reveal-children] > * {
-    opacity: 1 !important;
-    transform: none !important;
-  }
+:root[data-motion-active] .enter {
+  animation: enter var(--pm-duration-section) var(--pm-ease-enter) both;
+  animation-delay: calc(var(--intro-offset, 0ms) + var(--i, 0) * var(--pm-stagger-items) + 40ms);
 }
 
 /* ==========================================================================
@@ -291,31 +231,6 @@ body.site select:focus-visible {
     opacity: 0;
     transform: translate3d(0, -8px, 0);
   }
-}
-
-/* ==========================================================================
-   Hero showcase: perspective stage driven by --tilt-x / --tilt-y, written by
-   the PointerTilt island on fine pointers only (no React re-render).
-   ========================================================================== */
-.tilt-stage {
-  perspective: 1800px;
-}
-
-.tilt-scene {
-  --tilt-x: 0;
-  --tilt-y: 0;
-  transform: rotateX(calc(var(--tilt-y) * -3deg)) rotateY(calc(var(--tilt-x) * 4deg));
-  transform-style: preserve-3d;
-  transition: transform var(--motion-slow) var(--ease-standard);
-}
-
-.tilt-layer {
-  transform: translate3d(
-    calc(var(--tilt-x) * var(--depth, 0) * 1px),
-    calc(var(--tilt-y) * var(--depth, 0) * 1px),
-    0
-  );
-  transition: transform var(--motion-slow) var(--ease-standard);
 }
 
 /* ==========================================================================
