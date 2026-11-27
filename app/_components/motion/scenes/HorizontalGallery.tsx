@@ -6,7 +6,7 @@ import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
 
 /**
  * Horizontal gallery driven by the vertical scroll (V2, desktop).
- * Children: a list of slides (`data-gallery-item`). Inside a slide, elements
+ * Children: <li data-gallery-item> slides (the track is a <ul>). Inside a slide, elements
  * marked `data-gallery-parallax="<px>"` drift horizontally at their own speed.
  *
  * - Pinned layout (<html data-pin>, wide screens): the section pins while the
@@ -87,16 +87,15 @@ export default function HorizontalGallery({
   return (
     <section ref={ref} data-gallery="" aria-label={label} className={`pm-gallery ${className}`} style={style}>
       {header}
-      <div
+      <ul
         data-gallery-track=""
         // Focusable so keyboard users can scroll the native (unpinned) version.
         tabIndex={0}
-        role="group"
         aria-label={label}
         className={`pm-gallery-track ${trackClassName}`}
       >
         {children}
-      </div>
+      </ul>
       {footer}
     </section>
   )

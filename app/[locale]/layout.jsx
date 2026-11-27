@@ -9,6 +9,7 @@ import BackToTop from "../_components/BackToTop"
 import PageTransition from "../_components/motion/transitions/PageTransition"
 import CustomCursor from "../_components/motion/interactions/CustomCursor"
 import SmoothScroll from "../_components/motion/engines/smooth-scroll"
+import ToneShift from "../_components/motion/scroll/ToneShift"
 import { motionBootScript } from "../_components/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
 import { getDictionary } from "../../lib/i18n";
@@ -77,6 +78,7 @@ export default async function LocaleLayout({ children, params }) {
         <MotionObserver />
         <CustomCursor />
         <SmoothScroll />
+        <ToneShift />
         <AnalyticsListener />
         </MotionProvider>
       </body>

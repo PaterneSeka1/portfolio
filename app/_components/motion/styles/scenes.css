@@ -162,3 +162,285 @@ html.lenis.lenis-smooth {
 html.lenis.lenis-stopped {
   overflow: clip;
 }
+
+/* ---------------------------------------------------------- HolographicCard */
+.pm-holo {
+  perspective: 1100px;
+}
+.pm-holo-inner {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+}
+:root[data-motion-active] .pm-holo-inner {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 + var(--hover, 0) * 0.02));
+}
+:root[data-motion-active] .pm-holo [data-holo-depth] {
+  transform: translateZ(calc(var(--hover, 0) * var(--depth, 30px)));
+}
+.pm-holo-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+:root[data-motion-active] .pm-holo-glare {
+  opacity: calc(var(--hover, 0) * var(--glare, 0.35));
+  background: radial-gradient(60% 60% at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.55), transparent 65%);
+  mix-blend-mode: overlay;
+}
+:root[data-motion-active] .pm-holo-foil .pm-holo-glare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgb(124 178 255 / 0.5) calc(var(--mx, 50%) - 10%),
+    rgb(167 139 250 / 0.45) var(--mx, 50%),
+    rgb(52 211 153 / 0.35) calc(var(--mx, 50%) + 10%),
+    transparent 80%
+  );
+  mix-blend-mode: color-dodge;
+  opacity: 0.5;
+}
+@media (hover: none) {
+  :root[data-motion-active] .pm-holo:active .pm-holo-inner {
+    transform: scale(0.98);
+    transition: transform 160ms ease;
+  }
+}
+
+/* -------------------------------------------------------------------- Pin3D */
+.pm-pin {
+  position: relative;
+  perspective: 1000px;
+}
+.pm-pin-stage {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.pm-pin-card {
+  position: relative;
+  border-radius: inherit;
+  transform-origin: 50% 100%;
+}
+.pm-pin-label {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.pm-pin-pill {
+  border-radius: 999px;
+  border: 1px solid rgb(124 178 255 / 0.35);
+  background: rgb(9 19 30 / 0.9);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px -10px rgb(37 99 235 / 0.6);
+}
+.pm-pin-beam {
+  width: 1px;
+  height: 0;
+  background: linear-gradient(var(--color-accent-light, #7cb2ff), transparent);
+}
+.pm-pin-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  translate: -50% -50%;
+  transform: rotateX(70deg);
+}
+.pm-pin-rings span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9rem;
+  height: 9rem;
+  margin: -4.5rem 0 0 -4.5rem;
+  border-radius: 50%;
+  border: 1px solid rgb(124 178 255 / 0.5);
+  box-shadow: 0 0 24px rgb(37 99 235 / 0.35);
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-motion-active] .pm-pin .pm-pin-card {
+    transition:
+      transform 900ms var(--pm-ease-emphasized, cubic-bezier(0.3, 0, 0, 1.15)),
+      box-shadow 600ms ease;
+  }
+  :root[data-motion-active] .pm-pin-label {
+    opacity: 0;
+    translate: -50% -20%;
+    transition:
+      opacity 400ms ease,
+      translate 700ms var(--pm-ease-enter, ease);
+  }
+  :root[data-motion-active] .pm-pin-beam {
+    transition: height 700ms var(--pm-ease-enter, ease);
+  }
+  :root[data-motion-active] .pm-pin:is(:hover, :focus-within) .pm-pin-card {
+    transform: rotateX(var(--pin-tilt, 40deg)) scale(0.82);
+    box-shadow: 0 40px 80px -30px rgb(37 99 235 / 0.55);
+  }
+  :root[data-motion-active] .pm-pin:is(:hover, :focus-within) .pm-pin-label {
+    opacity: 1;
+    translate: -50% -120%;
+  }
+  :root[data-motion-active] .pm-pin:is(:hover, :focus-within) .pm-pin-beam {
+    height: 5rem;
+  }
+  :root[data-motion-active] .pm-pin:is(:hover, :focus-within) .pm-pin-rings span {
+    animation: pm-pin-ring 2.4s var(--pm-ease-enter, ease) infinite;
+  }
+  :root[data-motion-active] .pm-pin-rings span:nth-child(2) {
+    animation-delay: 0.8s !important;
+  }
+  :root[data-motion-active] .pm-pin-rings span:nth-child(3) {
+    animation-delay: 1.6s !important;
+  }
+}
+@keyframes pm-pin-ring {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* --------------------------------------------------------------- BorderBeam */
+@property --pm-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.pm-beam {
+  position: relative;
+  isolation: isolate;
+}
+.pm-beam-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+}
+:root[data-motion-active] .pm-beam-beam .pm-beam-ring {
+  background: conic-gradient(from var(--pm-angle), transparent 0 78%, var(--beam-color) 88%, #fff 90%, transparent 92%);
+  opacity: 1;
+  animation: pm-beam-spin var(--beam-duration, 6s) linear infinite;
+}
+:root[data-motion-active] .pm-beam-conic .pm-beam-ring {
+  padding: 1.5px;
+  background: conic-gradient(from var(--pm-angle), #2563eb, #7cb2ff, #a78bfa, #34d399, #2563eb);
+  opacity: 0.9;
+  animation: pm-beam-spin var(--beam-duration, 6s) linear infinite;
+}
+:root[data-motion-active] .pm-beam[data-beam-active="hover"]:not(:hover, :focus-within) .pm-beam-ring {
+  opacity: 0;
+  animation-play-state: paused;
+}
+.pm-beam-sweep {
+  overflow: hidden;
+}
+:root[data-motion-active] .pm-beam-sweep .pm-beam-ring {
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  opacity: 1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  transition: background-position 900ms var(--pm-ease-enter, ease);
+}
+:root[data-motion-active] .pm-beam-sweep:is(:hover, :focus-within) .pm-beam-ring {
+  background-position: -30% 0;
+}
+@keyframes pm-beam-spin {
+  to {
+    --pm-angle: 360deg;
+  }
+}
+/* Reduced motion: a still, subtle border. */
+:root:not([data-motion-active]) .pm-beam-conic .pm-beam-ring {
+  opacity: 0.4;
+  background: linear-gradient(135deg, #2563eb, #7cb2ff);
+}
+
+/* ------------------------------------------------------------ Contextual cursor */
+.pm-cursor-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font: 600 0.6875rem/1 var(--font-sans, system-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.pm-cursor[data-label] .pm-cursor-label {
+  opacity: 1;
+}
+.pm-cursor[data-state] .pm-cursor-ring {
+  border-color: transparent;
+}
+.pm-cursor[data-state] .pm-cursor-ring > span:first-child {
+  scale: 2.4;
+  background: color-mix(in srgb, var(--pm-accent) 88%, transparent);
+  outline: none;
+}
+.pm-cursor[data-state="external"] .pm-cursor-ring > span:first-child,
+.pm-cursor[data-state="next"] .pm-cursor-ring > span:first-child,
+.pm-cursor[data-state="prev"] .pm-cursor-ring > span:first-child {
+  scale: 1.4;
+}
+.pm-cursor[data-state="drag"] .pm-cursor-ring > span:first-child {
+  scale: 2 1.4;
+}
+.pm-cursor[data-state="close"] .pm-cursor-ring > span:first-child {
+  background: rgb(255 255 255 / 0.92);
+}
+.pm-cursor[data-state="close"] .pm-cursor-label {
+  color: #09131e;
+  font-size: 1rem;
+}
+.pm-cursor[data-state] .pm-cursor-dot {
+  opacity: 0;
+}
+.pm-cursor-ring > .pm-cursor-label {
+  display: block;
+  width: auto;
+  height: auto;
+  scale: 1 !important;
+  background: none !important;
+  outline: none !important;
+}

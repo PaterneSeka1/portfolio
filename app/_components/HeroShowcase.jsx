@@ -47,7 +47,7 @@ export default function HeroShowcase({ projects, labels }) {
             label: "stage rises (perspective)",
           },
           { at: 0.56, dur: 0.3, to: { rotationX: 0, scale: 1.04, y: "-2vh", ease: "power2.inOut" }, label: "plane straightens" },
-          { at: 0.9, dur: 0.1, to: { scale: 1.5, opacity: 0, y: "-10vh", ease: "power2.in" }, label: "zoom through (transition)" },
+          { at: 0.86, dur: 0.14, to: { scale: 1.22, y: "-6vh", ease: "power1.in" }, label: "zoom through (transition)" },
         ],
         { initial: "hidden" },
       )}

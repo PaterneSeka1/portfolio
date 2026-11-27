@@ -612,6 +612,87 @@ body.site select:focus-visible {
   scale: 1 1;
 }
 
+/* V2 — the featured visual changes composition with the active step. */
+.featured-visual {
+  perspective: 1400px;
+}
+.featured-visual-frame {
+  transform-origin: 50% 60%;
+}
+.featured-blueprint {
+  fill: none;
+  stroke: rgb(124 178 255 / 0.55);
+  stroke-width: 0.25;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+.featured-blueprint * {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+:root[data-motion-active] .featured-visual-frame {
+  transition:
+    transform 1100ms var(--pm-ease-enter),
+    filter 900ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .featured-blueprint,
+:root[data-motion-active] .featured-blueprint * {
+  transition:
+    opacity 700ms var(--pm-ease-enter),
+    stroke-dashoffset 1400ms var(--pm-ease-enter);
+}
+@media (min-width: 64rem) {
+  /* 01 problem: a raw, desaturated plan seen in perspective. */
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-visual-frame {
+    transform: rotateX(18deg) rotateY(-16deg) scale(0.86);
+    filter: grayscale(0.85) brightness(0.65);
+  }
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-blueprint {
+    opacity: 1;
+  }
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-blueprint * {
+    stroke-dashoffset: 0;
+  }
+  /* 02 solution: straight, in colour. */
+  :root[data-motion-active] .featured-story[data-story-index="1"] .featured-visual-frame {
+    transform: none;
+    filter: none;
+  }
+  /* 03 key points: the camera moves closer. */
+  :root[data-motion-active] .featured-story[data-story-index="2"] .featured-visual-frame {
+    transform: scale(1.12) translate(4%, 3%) rotateY(8deg);
+  }
+  /* 04 result: lifted, as a finished product. */
+  :root[data-motion-active] .featured-story[data-story-index="3"] .featured-visual-frame {
+    transform: translateY(-3%) rotateX(-6deg) rotateY(10deg) scale(0.96);
+    filter: drop-shadow(0 40px 50px rgb(37 99 235 / 0.35));
+  }
+}
+
+/* Second velocity band: outlined only. */
+.focus-band-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(124 178 255 / 0.35);
+}
+
+/* V2 — page tonality (ToneShift): the page background follows the section in view. */
+:root[data-motion-active] body.site {
+  transition: background-color 900ms var(--pm-ease-enter);
+}
+:root[data-tone="deep"] body.site {
+  background-color: #060d16;
+}
+:root[data-tone="surface"] body.site {
+  background-color: #0c1a2a;
+}
+:root[data-tone="paper"] body.site {
+  background-color: #0b1d3d;
+}
+:root[data-tone="paper"] .site-header {
+  box-shadow: 0 14px 40px -18px rgb(9 19 30 / 0.7);
+}
+
 /* Card arrow: the arrow leaves to the right and a copy comes from the left. */
 .card-arrow-icon {
   transition: translate 450ms var(--pm-ease-enter);
@@ -1108,4 +1189,44 @@ body.site select:focus-visible {
 .lab-preview[data-paused] *::before,
 .lab-preview[data-paused] *::after {
   animation-play-state: paused !important;
+}
+
+/* V2 — immersive footer: content rises from behind the page edge, the
+   monogram turns, the giant outlined name fills in (ScrollTextFill). */
+:root[data-motion-active] .footer-reveal > * {
+  translate: 0 calc((1 - min(1, var(--progress, 1) * 2.2)) * -14vh);
+}
+:root[data-motion-active] .footer-monogram {
+  rotate: calc((var(--progress, 0.5) - 0.5) * 24deg);
+}
+.footer-giant {
+  font-size: clamp(2.5rem, 10.4vw, 11rem);
+  line-height: 0.9;
+  padding-bottom: 0.08em;
+}
+
+/* V2 — /work horizontal gallery. */
+.work-gallery .pm-gallery-track {
+  list-style: none;
+  margin: 0;
+}
+.gallery-number {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(124 178 255 / 0.5);
+}
+.gallery-progress > span {
+  scale: var(--gallery-progress, 0) 1;
+}
+:root[data-motion-active] .gallery-slide {
+  transition: opacity 500ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .pm-gallery[data-gallery-pinned] .gallery-slide .gallery-number {
+  transition: color 600ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .pm-gallery[data-gallery-index="0"] .gallery-slide:nth-child(1) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="1"] .gallery-slide:nth-child(2) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="2"] .gallery-slide:nth-child(3) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="3"] .gallery-slide:nth-child(4) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="4"] .gallery-slide:nth-child(5) .gallery-number {
+  color: var(--color-accent-light);
 }

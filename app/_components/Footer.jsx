@@ -6,6 +6,8 @@ import SplitText from "./motion/text/SplitText"
 import RollingText from "./motion/text/RollingText"
 import MagneticButton from "./motion/interactions/MagneticButton"
 import AnimatedSVG from "./motion/visuals/AnimatedSVG"
+import ScrollScene from "./motion/scroll/ScrollScene"
+import ScrollTextFill from "./motion/text/ScrollTextFill"
 import { localePath } from "../../lib/i18n/config"
 
 const NAV = ["work", "expertise", "about", "contact"]
@@ -29,12 +31,13 @@ export default function Footer({ locale, dict, profile }) {
   ].filter(Boolean)
 
   return (
-    <footer className="site-footer relative overflow-hidden border-t border-line bg-ink">
-      {/* Closing statement */}
-      <div className="relative mx-auto max-w-page px-4 pt-20 pb-16 sm:px-6 sm:pt-28 sm:pb-20">
+    <footer data-tone="deep" className="site-footer relative overflow-hidden border-t border-line bg-ink">
+      {/* Closing statement. V2: the footer is revealed from underneath — its
+          content rises from behind the page edge while the footer scrolls in. */}
+      <ScrollScene className="footer-reveal relative mx-auto max-w-page px-4 pt-20 pb-16 sm:px-6 sm:pt-28 sm:pb-20">
         <AnimatedSVG
           viewBox="0 0 618 768"
-          className="pointer-events-none absolute top-16 right-4 hidden h-72 text-accent/25 sm:right-6 lg:block"
+          className="footer-monogram pointer-events-none absolute top-16 right-4 hidden h-72 text-accent/25 sm:right-6 lg:block"
           stroke={3}
         >
           <MonogramShapes />
@@ -67,6 +70,18 @@ export default function Footer({ locale, dict, profile }) {
             </a>
           )}
         </div>
+      </ScrollScene>
+
+      {/* Monumental signature: the outlined name fills in as the page ends. */}
+      <div aria-hidden="true" className="relative overflow-hidden px-4 sm:px-6">
+        <ScrollTextFill
+          as="p"
+          variant="stroke"
+          text={profile.name}
+          start={0.2}
+          end={0.7}
+          className="footer-giant mx-auto max-w-page font-heading font-extrabold tracking-[-0.05em] whitespace-nowrap text-white uppercase"
+        />
       </div>
 
       <div className="relative mx-auto grid max-w-page gap-10 border-t border-line px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">

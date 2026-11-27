@@ -49,7 +49,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
   const longest = Math.max(...lines.map((line) => line.length), 4)
 
   return (
-    <section aria-labelledby="hero-title" className="hero relative isolate border-b border-line">
+    <section aria-labelledby="hero-title" data-tone="deep" className="hero relative isolate border-b border-line">
       <IntroSequence mark={<Monogram className="pm-intro-mark" />} />
 
       <ScrollSequence length={150} className="hero-seq" stickyClassName="hero-sticky">

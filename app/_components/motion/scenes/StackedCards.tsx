@@ -51,7 +51,7 @@ export default function StackedCards({
         const next = items[index + 1]
         if (next) {
           const levels = total - 1 - index
-          gsap.to(card, {
+          gsap.fromTo(card, { scale: 1, rotationX: 0, filter: "brightness(1) saturate(1)" }, {
             scale: 1 - depth * Math.min(levels, 3),
             rotationX: -tilt,
             filter: "brightness(0.55) saturate(0.8)",

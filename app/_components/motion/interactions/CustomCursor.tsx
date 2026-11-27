@@ -13,12 +13,29 @@ const SKIP = "input, textarea, [contenteditable='true'], [data-cursor='native']"
  * (no `cursor: none`): accessibility and precision are unchanged.
  * Mounted only with a fine pointer and motion allowed; decorative (aria-hidden).
  *
- * Props: follow (0…1, default 0.18), className.
+ * Contextual states (V2): any element can set `data-cursor="view|explore|drag|
+ * next|prev|close|external"` and an optional `data-cursor-label="…"`; the ring
+ * grows into a labelled disc (size, colour, label) while hovering it. Links
+ * opening a new tab get the "external" state automatically. Labels repeat
+ * visible information only (decorative cursor, aria-hidden).
+ *
+ * Props: follow (0…1, default 0.18), className, labels (default label per state).
  */
-export default function CustomCursor({ follow = springs.cursor, className = "" }: { follow?: number; className?: string }) {
+const DEFAULT_LABELS: Record<string, string> = { external: "↗", next: "→", prev: "←", close: "×", drag: "↔" }
+
+export default function CustomCursor({
+  follow = springs.cursor,
+  className = "",
+  labels = DEFAULT_LABELS,
+}: {
+  follow?: number
+  className?: string
+  labels?: Record<string, string>
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const root = rootRef.current
@@ -55,6 +72,16 @@ export default function CustomCursor({ follow = springs.cursor, className = "" }
       const native = target?.closest(SKIP)
       root.toggleAttribute("data-hidden-native", Boolean(native))
       root.toggleAttribute("data-target", Boolean(!native && target?.closest(TARGETS)))
+      // Contextual state: explicit data-cursor, else external links.
+      const contextual = native ? null : target?.closest<HTMLElement>("[data-cursor]:not([data-cursor='native']), a[target='_blank']")
+      const state = contextual ? contextual.dataset.cursor ?? "external" : ""
+      if (root.dataset.state !== state) {
+        if (state) root.dataset.state = state
+        else delete root.dataset.state
+        const text = contextual?.dataset.cursorLabel ?? labels[state] ?? ""
+        if (labelRef.current) labelRef.current.textContent = text
+        root.toggleAttribute("data-label", Boolean(text))
+      }
       loop.start()
     }
     const onLeave = () => root.removeAttribute("data-visible")
@@ -72,12 +99,13 @@ export default function CustomCursor({ follow = springs.cursor, className = "" }
       window.removeEventListener("pointerup", onUp)
       document.documentElement.removeEventListener("pointerleave", onLeave)
     }
-  }, [follow])
+  }, [follow, labels])
 
   return (
     <div ref={rootRef} aria-hidden="true" className={`pm-cursor ${className}`}>
       <div ref={ringRef} className="pm-cursor-ring">
         <span />
+        <span ref={labelRef} className="pm-cursor-label" />
       </div>
       <div ref={dotRef} className="pm-cursor-dot" />
     </div>

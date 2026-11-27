@@ -1,8 +1,8 @@
-import { ArchiveProjectItem, ProjectCard } from "../../_components/ProjectCards"
+import { ArchiveProjectItem, ProjectGallerySlide } from "../../_components/ProjectCards"
+import HorizontalGallery from "../../_components/motion/scenes/HorizontalGallery"
 import { Container, Reveal, SectionHeader } from "../../_components/ui"
 import { getDictionary } from "../../../lib/i18n"
 import { getProjects } from "../../../lib/db/projects"
-import { projectGridSlot } from "../../../lib/projects"
 import HoverImagePreview from "../../_components/motion/interactions/HoverImagePreview"
 import { buildMetadata } from "../../../lib/seo"
 
@@ -34,31 +34,35 @@ export default async function WorkPage({ params }) {
         </Container>
       )}
 
+      {/* V2: featured projects in a horizontal gallery driven by the scroll
+          (pinned on wide screens, native swipe / scroll-snap elsewhere). */}
       {featured.length > 0 && (
-        <section aria-labelledby="featured-work" className="py-10 sm:py-14">
-          <Container>
-            <h2 id="featured-work" className="mb-8 text-xs font-semibold tracking-[0.18em] text-accent-light uppercase">
-              {work.featuredTitle}
-            </h2>
-            <ul className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-              {featured.map((project, index) => {
-                const slot = projectGridSlot(index, featured.length)
-                return (
-                  <Reveal as="li" key={project.slug} index={index % 2} className={slot.className}>
-                    <ProjectCard
-                      project={project}
-                      locale={locale}
-                      work={work}
-                      layout={slot.layout}
-                      sketchLabel={dict.hero.showcase.sketchNote}
-                      priority={index < 2 && Boolean(project.images?.[0])}
-                    />
-                  </Reveal>
-                )
-              })}
-            </ul>
-          </Container>
-        </section>
+        <HorizontalGallery
+          label={work.featuredTitle}
+          className="work-gallery py-10 sm:py-14"
+          trackClassName="px-4 sm:px-6 lg:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+          header={
+            <Container className="mb-8 flex items-end justify-between gap-6">
+              <h2 className="text-xs font-semibold tracking-[0.18em] text-accent-light uppercase">{work.featuredTitle}</h2>
+              <span aria-hidden="true" className="gallery-progress relative hidden h-px w-40 overflow-hidden bg-white/15 lg:block">
+                <span className="absolute inset-0 origin-left bg-accent-light" />
+              </span>
+            </Container>
+          }
+        >
+          {featured.map((project, index) => (
+            <ProjectGallerySlide
+              key={project.slug}
+              project={project}
+              locale={locale}
+              work={work}
+              sketchLabel={dict.hero.showcase.sketchNote}
+              index={index}
+              total={featured.length}
+              cursorLabel={dict.cursor.view}
+            />
+          ))}
+        </HorizontalGallery>
       )}
 
       {others.length > 0 && (
