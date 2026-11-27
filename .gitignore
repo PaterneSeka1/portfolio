@@ -50,3 +50,6 @@ next-env.d.ts
 # storage-server (deployed separately on the VPS)
 /storage-server/node_modules
 /storage-server/uploads
+test-results/
+playwright-report/
+docs/motion/captures/tmp/
