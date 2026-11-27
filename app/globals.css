@@ -377,20 +377,20 @@ body.site select:focus-visible {
 .hero-name .pm-line:nth-child(2) {
   padding-left: clamp(1.5rem, 14vw, 14rem);
 }
-:root[data-motion-active] .hero-name .pm-line {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line {
   transition: translate 80ms linear;
 }
-:root[data-motion-active] .hero-name .pm-line:nth-child(1) {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line:nth-child(1) {
   translate: calc(var(--progress, 0) * -16vw) 0;
 }
-:root[data-motion-active] .hero-name .pm-line:nth-child(2) {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line:nth-child(2) {
   translate: calc(var(--progress, 0) * 16vw) 0;
 }
 
 .hero-portrait {
   rotate: 3deg;
 }
-:root[data-motion-active] .hero-portrait {
+:root[data-motion-active]:not([data-pin]) .hero-portrait {
   /* Leaves with the second name line, never over the calls to action. */
   translate: calc(var(--progress, 0) * 24vw) calc(var(--progress, 0) * -8vh);
   rotate: calc(3deg + var(--progress, 0) * 6deg);
@@ -448,21 +448,62 @@ body.site select:focus-visible {
     --plane-tilt: 26deg;
   }
 }
-:root[data-motion-active] .showcase-scene {
+:root[data-motion-active]:not([data-pin]) .showcase-scene {
   --_e: clamp(0, calc(var(--progress, 0.5) * 2.3 - 0.05), 1);
 }
-:root[data-motion-active] .showcase-plane {
+:root[data-motion-active]:not([data-pin]) .showcase-plane {
   transform: perspective(1400px) rotateX(calc((1 - var(--_e)) * var(--plane-tilt)))
     scale(calc(0.86 + 0.14 * var(--_e)));
   transform-origin: 50% 0%;
 }
-:root[data-motion-active] .showcase-layer {
+:root[data-motion-active]:not([data-pin]) .showcase-layer {
   translate: 0 calc((1 - var(--_e)) * (40px + var(--layer, 0) * 56px));
   opacity: calc(0.35 + 0.65 * var(--_e));
 }
-:root[data-motion-active] .showcase-chip {
+:root[data-motion-active]:not([data-pin]) .showcase-chip {
   opacity: clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1);
   scale: calc(0.85 + 0.15 * clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1));
+}
+
+/* --------------------------------------------------------------------------
+   V2 — pinned hero scene (docs/motion/V2_SCENE_CATALOG.md). The stage becomes
+   a layer of the sticky scene; the timeline (seq() in Hero.jsx) moves it.
+   -------------------------------------------------------------------------- */
+.hero-sticky {
+  position: relative;
+  isolation: isolate;
+}
+.hero-shader {
+  z-index: -1;
+}
+/* CSS fallback of the shader (no WebGL, lightweight tier, reduced motion). */
+.hero-shader-fallback {
+  background:
+    radial-gradient(60% 55% at 72% 30%, rgb(37 99 235 / 0.2), transparent 70%),
+    radial-gradient(45% 40% at 15% 85%, rgb(19 58 124 / 0.35), transparent 70%),
+    var(--color-ink);
+}
+:root[data-pin][data-motion-active] .hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 5rem 0 2rem;
+  pointer-events: none;
+}
+:root[data-pin][data-motion-active] .hero-stage-figure {
+  will-change: transform, opacity;
+}
+:root[data-pin][data-motion-active] .hero-stage-figure > p {
+  display: none;
+}
+/* Letters may leave their mask once the scene runs (after the load rise). */
+:root[data-pin] .hero-seq[data-seq-active] .hero-name :is(.pm-line, .pm-word) {
+  overflow: visible;
+}
+:root[data-pin][data-motion-active] .hero-seq .hero-grid {
+  opacity: 0.5;
 }
 
 /* ==========================================================================
