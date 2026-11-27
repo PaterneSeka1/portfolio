@@ -200,6 +200,28 @@ test("parcours 7 — hero administrable avec repli", async ({ page, request }) =
   expect((after.match(/<figcaption class="sr-only">([\s\S]*?)<\/figcaption>/)?.[1] ?? "").replace(/<!-- -->/g, "")).not.toContain(rows[0].title)
 })
 
+test("sauvegarde JSON — associations et exclusions restaurées, aucun secret exporté", async ({ page }) => {
+  await login(page)
+  const before = await sql(`SELECT p."id", count(r."id")::int AS links FROM "Project" p LEFT JOIN "ProjectRepository" r ON r."projectId" = p."id" WHERE p."slug" LIKE '${PREFIX}%' GROUP BY p."id"`)
+  const total = (await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n
+  await page.goto("/admin/parametres")
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Télécharger l.export/ }).click()])
+  const text = await (await import("node:fs/promises")).readFile((await download.path())!, "utf8")
+  const data = JSON.parse(text)
+  expect(data.format).toBe(2)
+  expect(data.github.repositoryLinks.some((link: { repository: { fullName: string } }) => link.repository.fullName === `e2e-owner/${PREFIX}-crm`)).toBe(true)
+  for (const secret of ["accessTokenEnc", "refreshTokenEnc", "github_pat_", "GitHubAccount"]) expect(text).not.toContain(secret)
+
+  await page.locator('input[type="file"][name="file"]').setInputFiles({ name: "export.json", mimeType: "application/json", buffer: Buffer.from(text) })
+  await page.getByRole("button", { name: "Importer" }).click()
+  await page.getByRole("button", { name: "Remplacer le contenu" }).click()
+  await expect(page.getByText(/Import terminé/).first()).toBeVisible({ timeout: 30_000 })
+
+  const after = await sql(`SELECT p."id", count(r."id")::int AS links FROM "Project" p LEFT JOIN "ProjectRepository" r ON r."projectId" = p."id" WHERE p."slug" LIKE '${PREFIX}%' GROUP BY p."id"`)
+  expect(after.rows).toEqual(before.rows)
+  expect((await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n).toBe(total)
+})
+
 test("accessibilité (axe) — centre de découverte et intégration GitHub", async ({ page }) => {
   await login(page)
   for (const path of ["/admin/projets?vue=detectes", "/admin/parametres", "/admin/projets"]) {
