@@ -1029,3 +1029,10 @@ body.site select:focus-visible {
   color: rgb(255 255 255 / 0.45);
   opacity: 1;
 }
+
+/* Motion Lab: pause every keyframe animation of the preview. */
+.lab-preview[data-paused] *,
+.lab-preview[data-paused] *::before,
+.lab-preview[data-paused] *::after {
+  animation-play-state: paused !important;
+}

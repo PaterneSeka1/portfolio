@@ -27,3 +27,13 @@ test("bentoSpans follows the editorial pattern", () => {
   assert.deepEqual(bentoSpans(1), [6])
   assert.deepEqual(bentoSpans(4), [4, 2, 3, 3])
 })
+
+test("Motion Lab is closed in production unless flagged and signed in", async () => {
+  const { isMotionLabEnabled } = await import("../lib/motion-lab.js")
+  assert.equal(isMotionLabEnabled({ nodeEnv: "development" }), true)
+  assert.equal(isMotionLabEnabled({ nodeEnv: "production" }), false)
+  assert.equal(isMotionLabEnabled({ nodeEnv: "production", flag: "1" }), false, "flag alone is not enough")
+  assert.equal(isMotionLabEnabled({ nodeEnv: "production", hasSession: true }), false, "session alone is not enough")
+  assert.equal(isMotionLabEnabled({ nodeEnv: "production", flag: "1", hasSession: true }), true)
+  assert.equal(isMotionLabEnabled({ nodeEnv: "production", flag: "true", hasSession: true }), false)
+})
