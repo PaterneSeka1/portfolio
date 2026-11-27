@@ -8,6 +8,9 @@ import StickyStory from "./motion/scroll/StickyStory"
  * - Mobile: a vertical list along a line.
  * Content never depends on the scroll position: every step is in the list,
  * readable and reachable with the keyboard; the panel only emphasises.
+ * V2: a geometric figure in the panel recomposes itself at every step
+ * (scattered → wireframe → built → scanned → stacked and shipped → loop),
+ * driven by data-story-index (CSS transitions, reversible, static if reduced).
  */
 export default function MethodTimeline({ steps, indexLabel }) {
   const number = (index) => String(index + 1).padStart(2, "0")
@@ -15,6 +18,15 @@ export default function MethodTimeline({ steps, indexLabel }) {
     <StickyStory className="method-story relative mt-14 grid gap-10 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
       <div aria-hidden="true" className="hidden lg:block">
         <div className="sticky top-28">
+          <svg viewBox="0 0 240 150" className="method-figure mb-8 w-full max-w-sm" fill="none">
+            <circle className="mf-ring" cx="120" cy="75" r="58" />
+            <path className="mf-scan" d="M20 0V150" />
+            <rect className="mf-b mf-b1" x="40" y="40" width="70" height="30" rx="6" />
+            <rect className="mf-b mf-b2" x="130" y="40" width="70" height="30" rx="6" />
+            <rect className="mf-b mf-b3" x="40" y="80" width="70" height="30" rx="6" />
+            <rect className="mf-b mf-b4" x="130" y="80" width="70" height="30" rx="6" />
+            <path className="mf-arrow" d="M120 140V112M110 122l10-10 10 10" />
+          </svg>
           <div data-story-panel="" className="method-panel">
             {steps.map((step, index) => (
               <div key={step.title} {...(index === 0 ? { "data-active": "" } : {})}>
@@ -45,7 +57,7 @@ export default function MethodTimeline({ steps, indexLabel }) {
             ))}
           </nav>
         )}
-        <ol className="method-list relative">
+        <ol className="method-list relative lg:pb-[22vh]">
           {steps.map((step, index) => (
             <li
               key={step.title}

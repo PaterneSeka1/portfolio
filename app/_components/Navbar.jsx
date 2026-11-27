@@ -81,6 +81,8 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
     let lastY = window.scrollY
     return onScrollFrame(() => {
       const y = window.scrollY
+      // V2: past the first screen the bar morphs into a floating pill (desktop CSS).
+      header.toggleAttribute("data-floating", y > window.innerHeight * 0.9)
       const delta = y - lastY
       if (Math.abs(delta) < 6) return
       const hide = delta > 0 && y > HIDE_AFTER && !header.contains(document.activeElement)

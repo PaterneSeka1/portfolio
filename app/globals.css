@@ -219,6 +219,32 @@ body.site select:focus-visible {
   }
 }
 
+/* V2 — floating pill navigation once the first screen is passed (desktop). */
+@media (min-width: 48rem) {
+  :root[data-motion-active] .site-header.site-header {
+    transition:
+      translate 500ms var(--pm-ease-mask),
+      inset 600ms var(--pm-ease-enter),
+      top 600ms var(--pm-ease-enter),
+      border-radius 600ms var(--pm-ease-enter);
+  }
+  .site-header[data-floating]:not([data-menu-open]) {
+    top: 0.75rem;
+    inset-inline: max(1rem, calc((100% - 62rem) / 2));
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    background-color: rgb(9 19 30 / 0.72);
+    box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.85);
+    animation: none;
+  }
+  .site-header[data-floating][data-hidden]:not([data-menu-open]) {
+    translate: 0 calc(-100% - 1rem);
+  }
+  .site-header[data-floating] > nav {
+    padding-inline: 1rem 0.5rem;
+  }
+}
+
 /* ==========================================================================
    Paper tone section + method story (MethodTimeline.jsx).
    ========================================================================== */
@@ -1264,4 +1290,100 @@ body.site select:focus-visible {
   to {
     transform: none;
   }
+}
+
+/* V2 — method figure: one composition, six states (MethodTimeline). */
+.method-figure {
+  overflow: visible;
+}
+.method-figure .mf-b {
+  stroke: var(--color-institutional);
+  stroke-width: 1.5;
+  fill: rgb(19 58 124 / 0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.method-figure .mf-ring {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 365;
+  stroke-dashoffset: 365;
+  opacity: 0;
+}
+.method-figure .mf-scan {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  opacity: 0;
+}
+.method-figure .mf-arrow {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+:root[data-motion-active] .method-figure :is(.mf-b, .mf-ring, .mf-scan, .mf-arrow) {
+  transition:
+    transform 900ms var(--pm-ease-enter),
+    fill 700ms ease,
+    opacity 500ms ease,
+    stroke-dashoffset 1200ms var(--pm-ease-enter),
+    stroke-dasharray 700ms ease;
+}
+/* 01 understand: scattered, tiny ideas */
+.method-story[data-story-index="0"] .mf-b {
+  transform: scale(0.25) rotate(35deg);
+  fill: var(--color-institutional);
+}
+.method-story[data-story-index="0"] .mf-b1 { translate: -18px -14px; }
+.method-story[data-story-index="0"] .mf-b2 { translate: 22px -22px; }
+.method-story[data-story-index="0"] .mf-b3 { translate: 8px 18px; }
+.method-story[data-story-index="0"] .mf-b4 { translate: -30px 10px; }
+/* 02 design: dashed wireframe */
+.method-story[data-story-index="1"] .mf-b {
+  stroke-dasharray: 5 5;
+}
+/* 03 build: blocks filled */
+.method-story[data-story-index="2"] .mf-b,
+.method-story[data-story-index="3"] .mf-b {
+  fill: rgb(19 58 124 / 0.85);
+}
+/* 04 test: a scan line sweeps across */
+.method-story[data-story-index="3"] .mf-scan {
+  opacity: 1;
+}
+:root[data-motion-active] .method-story[data-story-index="3"] .mf-scan {
+  animation: mf-scan 1.8s var(--pm-ease-mask) infinite;
+}
+@keyframes mf-scan {
+  from { translate: 0 0; }
+  to { translate: 200px 0; }
+}
+/* 05 deploy: stacked into one server and shipped */
+.method-story[data-story-index="4"] .mf-b {
+  fill: var(--color-institutional);
+  transform: scaleX(1.9) scaleY(0.45);
+}
+.method-story[data-story-index="4"] .mf-b1 { translate: 45px -16px; }
+.method-story[data-story-index="4"] .mf-b2 { translate: -45px -4px; }
+.method-story[data-story-index="4"] .mf-b3 { translate: 45px -16px; }
+.method-story[data-story-index="4"] .mf-b4 { translate: -45px -4px; }
+.method-story[data-story-index="4"] .mf-arrow { opacity: 1; }
+/* 06 improve: orbiting in a loop */
+.method-story[data-story-index="5"] .mf-ring {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.method-story[data-story-index="5"] .mf-b {
+  fill: var(--color-accent);
+  transform: scale(0.3);
+}
+.method-story[data-story-index="5"] .mf-b1 { translate: 50px 2px; }
+.method-story[data-story-index="5"] .mf-b2 { translate: -18px 52px; }
+.method-story[data-story-index="5"] .mf-b3 { translate: 18px -52px; }
+.method-story[data-story-index="5"] .mf-b4 { translate: -50px -2px; }
+:root[data-motion-active] .method-story[data-story-index="5"] .method-figure {
+  animation: mf-orbit 9s linear infinite;
+}
+@keyframes mf-orbit {
+  to { rotate: 360deg; }
 }
