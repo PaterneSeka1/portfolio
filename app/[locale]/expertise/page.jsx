@@ -1,11 +1,9 @@
-import CtaBanner from "../../_components/CtaBanner"
 import ExpertiseIllustration from "../../_components/ExpertiseIllustration"
 import { Container, Icon, Reveal, SectionHeader, Tag } from "../../_components/ui"
 import SpotlightCard from "../../_components/motion/interactions/SpotlightCard"
 import InfiniteMarquee from "../../_components/motion/visuals/InfiniteMarquee"
 import { BENTO_CLASS, bentoSpans } from "../../../lib/layout"
 import { getDictionary } from "../../../lib/i18n"
-import { localePath } from "../../../lib/i18n/config"
 import { getExpertises } from "../../../lib/db/expertises"
 import { getSkillsGroupedByCategory } from "../../../lib/db/skills"
 import { buildMetadata } from "../../../lib/seo"
@@ -124,12 +122,6 @@ export default async function ExpertisePage({ params }) {
         </section>
       )}
 
-      <CtaBanner
-        title={dict.cta.title}
-        text={dict.cta.text}
-        href={localePath(locale, "/contact")}
-        button={dict.cta.button}
-      />
     </>
   )
 }

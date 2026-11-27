@@ -1,34 +1,76 @@
 import Link from "next/link"
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
-import Logo, { Monogram } from "./Logo"
+import { ArrowRight, ArrowUp, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
+import Logo, { MonogramShapes } from "./Logo"
+import { Eyebrow } from "./ui"
+import SplitText from "./motion/text/SplitText"
+import RollingText from "./motion/text/RollingText"
+import MagneticButton from "./motion/interactions/MagneticButton"
+import MotionPreferences from "./motion/core/MotionPreferences"
+import AnimatedSVG from "./motion/visuals/AnimatedSVG"
 import { localePath } from "../../lib/i18n/config"
 
 const NAV = ["work", "expertise", "about", "contact"]
 
-const footerLink = "inline-flex min-h-10 items-center gap-2 text-white/65 transition-surface hover:text-white"
+const footerLink = "group inline-flex min-h-10 items-center gap-2 text-white/65 transition-surface hover:text-white"
 
+/**
+ * Closing of every page (R2 "Parlons de votre projet."):
+ * a large statement revealed by mask (S1), a round magnetic call to action
+ * (S6), the PS monogram drawing itself (S2), then the useful links, the motion
+ * preference and a way back to the top.
+ */
 export default function Footer({ locale, dict, profile }) {
   const year = new Date().getFullYear()
   if (!profile) return null
 
   const socials = [
     profile.github && { href: profile.github, label: "GitHub", icon: Github, external: true, track: "github_click" },
-    profile.linkedin && {
-      href: profile.linkedin,
-      label: "LinkedIn",
-      icon: Linkedin,
-      external: true,
-      track: "linkedin_click",
-    },
+    profile.linkedin && { href: profile.linkedin, label: "LinkedIn", icon: Linkedin, external: true, track: "linkedin_click" },
     profile.email && { href: `mailto:${profile.email}`, label: profile.email, icon: Mail, external: false },
   ].filter(Boolean)
 
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-ink">
-      {/* PS signature, cropped at the bottom-right corner. */}
-      <Monogram className="pointer-events-none absolute -right-8 -bottom-24 h-80 text-white/[0.025] sm:h-96" />
+    <footer className="site-footer relative overflow-hidden border-t border-line bg-ink">
+      {/* Closing statement */}
+      <div className="relative mx-auto max-w-page px-4 pt-20 pb-16 sm:px-6 sm:pt-28 sm:pb-20">
+        <AnimatedSVG
+          viewBox="0 0 618 768"
+          className="pointer-events-none absolute top-16 right-4 hidden h-72 text-accent/25 sm:right-6 lg:block"
+          stroke={3}
+        >
+          <MonogramShapes />
+        </AnimatedSVG>
 
-      <div className="relative mx-auto grid max-w-page gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <Eyebrow className="mb-6">{dict.footer.closingEyebrow}</Eyebrow>
+        <SplitText
+          as="p"
+          text={dict.cta.title}
+          className="max-w-4xl font-heading text-[2.6rem] leading-[0.98] font-bold tracking-[-0.035em] text-balance text-white xs:text-5xl sm:text-7xl lg:text-[5.5rem]"
+        />
+        <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
+          <MagneticButton strength={0.35} radius={200}>
+            <Link
+              href={localePath(locale, "/contact")}
+              data-track="contact_click"
+              data-track-from="footer"
+              className="footer-cta group relative inline-flex h-36 w-36 flex-col items-center justify-center gap-2 rounded-full bg-accent text-center text-sm font-semibold text-white shadow-[0_20px_60px_-20px_rgb(37_99_235/0.9)] transition-surface hover:bg-[#1d4fd8] sm:h-40 sm:w-40"
+            >
+              <span data-magnetic-inner="" className="flex flex-col items-center gap-2 px-4">
+                <ArrowRight size={22} aria-hidden="true" className="arrow-nudge" />
+                {dict.cta.button}
+              </span>
+            </Link>
+          </MagneticButton>
+          {profile.email && (
+            <a href={`mailto:${profile.email}`} className="group inline-flex items-center gap-2 font-heading text-lg font-semibold break-all text-white/80 transition-surface hover:text-white sm:text-xl">
+              <RollingText>{profile.email}</RollingText>
+              <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div className="relative mx-auto grid max-w-page gap-10 border-t border-line px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <div className="flex items-center gap-3">
             <Logo className="h-10 w-10" />
@@ -49,7 +91,7 @@ export default function Footer({ locale, dict, profile }) {
             {NAV.map((key) => (
               <li key={key}>
                 <Link href={localePath(locale, `/${key}`)} className={footerLink}>
-                  {dict.nav[key]}
+                  <RollingText>{dict.nav[key]}</RollingText>
                 </Link>
               </li>
             ))}
@@ -59,38 +101,36 @@ export default function Footer({ locale, dict, profile }) {
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-white/45 uppercase">{dict.footer.contactTitle}</p>
           <ul className="mt-3 text-sm">
-            {socials.map(({ href, label, icon: Icon, external, track }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  {...(track ? { "data-track": track, "data-track-from": "footer" } : {})}
-                  className={`group break-all ${footerLink}`}
-                >
-                  <Icon size={16} aria-hidden="true" className="shrink-0" />
-                  <span>{label}</span>
-                  {external && (
-                    <>
-                      <ArrowUpRight
-                        size={13}
-                        aria-hidden="true"
-                        className="opacity-0 transition-surface group-hover:opacity-100"
-                      />
-                      <span className="sr-only">{dict.a11y.newTab}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
+            {socials
+              .filter((social) => social.external)
+              .map(({ href, label, icon: Icon, track }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" data-track={track} data-track-from="footer" className={footerLink}>
+                    <Icon size={16} aria-hidden="true" className="shrink-0" />
+                    <RollingText>{label}</RollingText>
+                    <ArrowUpRight size={13} aria-hidden="true" className="opacity-0 transition-surface group-hover:opacity-100" />
+                    <span className="sr-only">{dict.a11y.newTab}</span>
+                  </a>
+                </li>
+              ))}
           </ul>
+        </div>
+
+        <div className="flex flex-col items-start gap-6">
+          <MotionPreferences labels={dict.footer.motion} className="text-white" />
+          <a href="#main" className="group inline-flex min-h-10 items-center gap-2 text-sm font-medium text-white/65 transition-surface hover:text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white/15 transition-surface group-hover:border-accent-light/60">
+              <ArrowUp size={15} aria-hidden="true" className="footer-top-arrow" />
+            </span>
+            <RollingText>{dict.footer.backToTop}</RollingText>
+          </a>
         </div>
       </div>
 
       <div className="relative border-t border-line">
         <div className="mx-auto flex max-w-page flex-col gap-2 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            © {year} {profile.name}. {dict.footer.rights}{" "}
-            <span className="hidden md:inline">{dict.footer.signature}</span>
+            © {year} {profile.name}. {dict.footer.rights} <span className="hidden md:inline">{dict.footer.signature}</span>
           </p>
           <nav aria-label={dict.a11y.footerNav} className="flex gap-5">
             <Link href={localePath(locale, "/legal")} className="inline-flex min-h-10 items-center hover:text-white">

@@ -37,7 +37,7 @@ export default async function ContactPage({ params, searchParams }) {
   return (
     <Container className="grid gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1fr_320px] lg:gap-16">
       <div>
-        <SectionHeader as="h1" title={contact.title} intro={contact.intro} />
+        <SectionHeader as="h1" size="display" trigger="load" title={contact.title} intro={contact.intro} />
 
         {project && (
           <p className="mt-6 inline-block rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-white/85">

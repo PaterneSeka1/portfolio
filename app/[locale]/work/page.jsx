@@ -1,8 +1,6 @@
-import CtaBanner from "../../_components/CtaBanner"
 import { ArchiveProjectItem, ProjectCard } from "../../_components/ProjectCards"
 import { Container, Reveal, SectionHeader } from "../../_components/ui"
 import { getDictionary } from "../../../lib/i18n"
-import { localePath } from "../../../lib/i18n/config"
 import { getProjects } from "../../../lib/db/projects"
 import { projectGridSlot } from "../../../lib/projects"
 import HoverImagePreview from "../../_components/motion/interactions/HoverImagePreview"
@@ -83,12 +81,6 @@ export default async function WorkPage({ params }) {
         </section>
       )}
 
-      <CtaBanner
-        title={dict.cta.title}
-        text={dict.cta.text}
-        href={localePath(locale, "/contact")}
-        button={dict.cta.button}
-      />
     </>
   )
 }

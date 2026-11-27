@@ -8,6 +8,16 @@ const P_SHAPE = "0,177 290,0 519,137 519,187 234,361 234,502 165,462 165,322 420
 const S_SHAPE =
   "314,388 618,201 618,282 383,426 383,509 618,366 618,609 355,768 165,653 165,570 355,684 548,568 548,490 359,604 314,578"
 
+/** The two letters as bare shapes (for animated SVGs: --pi staggers the drawing). */
+export function MonogramShapes() {
+  return (
+    <>
+      <polygon points={P_SHAPE} style={{ "--pi": 0 }} />
+      <polygon points={S_SHAPE} style={{ "--pi": 1 }} />
+    </>
+  )
+}
+
 export function Monogram({ className = "", title }) {
   return (
     <svg

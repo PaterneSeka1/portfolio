@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { AlertCircle, ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react"
+import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react"
+import SuccessCheck from "../../_components/motion/feedback/SuccessCheck"
 import { createContactSchema, projectTypeKeys } from "../../../lib/validation/contact"
 import { trackEvent } from "../../../lib/analytics"
 
@@ -14,7 +15,7 @@ const labelClass = "mb-2 block text-sm font-medium text-white/85"
 function FieldError({ id, message }) {
   if (!message) return null
   return (
-    <p id={id} role="alert" className="mt-1.5 text-sm text-red-300">
+    <p id={id} role="alert" data-presence="" className="mt-1.5 text-sm text-red-300">
       {message}
     </p>
   )
@@ -187,13 +188,14 @@ export default function ContactForm({ locale, labels, projectTypes, validation, 
 
       <div role="status" aria-live="polite">
         {status === "success" && (
-          <p className="flex items-start gap-3 rounded-card border border-success/30 bg-success/10 p-4 text-[15px] text-white/90">
-            <CheckCircle2 size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />
+          // Shown only after a successful server response (status === "success").
+          <p data-presence="pop" className="flex items-start gap-3 rounded-card border border-success/30 bg-success/10 p-4 text-[15px] text-white/90">
+            <SuccessCheck size={22} className="shrink-0 text-success" />
             {labels.success}
           </p>
         )}
         {status === "error" && (
-          <p className="flex items-start gap-3 rounded-card border border-red-400/30 bg-red-400/10 p-4 text-[15px] text-white/90">
+          <p data-presence="shake" className="flex items-start gap-3 rounded-card border border-red-400/30 bg-red-400/10 p-4 text-[15px] text-white/90">
             <AlertCircle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-red-300" />
             {labels.error}
           </p>

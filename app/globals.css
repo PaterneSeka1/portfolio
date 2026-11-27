@@ -938,3 +938,94 @@ body.site select:focus-visible {
   background-color: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.3);
 }
+
+/* ==========================================================================
+   About page (editorial chapters).
+   ========================================================================== */
+.chapter-numeral {
+  font-size: clamp(4.5rem, 9vw, 8rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(124 178 255 / 0.55);
+}
+@supports not (-webkit-text-stroke: 1px) {
+  .chapter-numeral {
+    color: rgb(124 178 255 / 0.5);
+  }
+}
+:root[data-motion-active] .about-portrait {
+  animation: hero-portrait 1200ms var(--pm-ease-mask) 200ms both;
+}
+:root[data-motion-active] .about-portrait-img {
+  animation: hero-portrait-zoom 1800ms var(--pm-ease-enter) 200ms both;
+}
+/* Evolution line: drawn behind the steps once revealed (lg). */
+@media (min-width: 64rem) {
+  .about-path::before {
+    content: "";
+    position: absolute;
+    top: -1.25rem;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent-light), rgb(124 178 255 / 0.1));
+    transform-origin: left center;
+  }
+  :root[data-motion-active] .about-path::before {
+    transition: scale 1600ms var(--pm-ease-enter) 200ms;
+  }
+  :root[data-motion-active] .about-path:not([data-revealed])::before {
+    scale: 0 1;
+  }
+  .about-path > li::before {
+    content: "";
+    position: absolute;
+    top: calc(-1.25rem - 3px);
+    left: 1rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-accent-light);
+  }
+}
+
+/* ==========================================================================
+   Footer closing.
+   ========================================================================== */
+.footer-cta::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  border: 1px solid rgb(124 178 255 / 0.35);
+  scale: 0.9;
+  opacity: 0;
+  transition:
+    scale 600ms var(--pm-ease-enter),
+    opacity 400ms var(--pm-ease-standard);
+}
+.footer-cta:hover::before,
+.footer-cta:focus-visible::before {
+  scale: 1;
+  opacity: 1;
+}
+@media (hover: hover) {
+  :root[data-motion-active] .group:hover .footer-top-arrow {
+    animation: arrow-up-loop 500ms var(--pm-ease-enter);
+  }
+}
+@keyframes arrow-up-loop {
+  45% {
+    translate: 0 -150%;
+  }
+  46% {
+    translate: 0 150%;
+  }
+}
+.site-footer .pm-prefs-legend {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+  opacity: 1;
+}
