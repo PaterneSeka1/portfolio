@@ -4,6 +4,28 @@ Toutes les évolutions notables du kit sont consignées ici.
 
 Format : [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/). Versionnement : [SemVer](https://semver.org/lang/fr/), règles détaillées dans [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md#versionnement).
 
+## [2.0.0] — 2026-11-27 (phase 2 « Creative Showcase », non publié)
+
+### Ajouté
+- Profil `showcase` (7e profil) et capacités par profil (`pin`, `scrub`, `velocity`, `webgl`, `smoothScroll`, `depth`).
+- Niveaux graphiques `high / balanced / lightweight / reduced` (`core/motion.quality.ts`), estimation avant la première peinture (`motionBootScript({ pin })`).
+- Vélocité de scroll partagée (`core/motion.velocity.ts`).
+- Moteurs optionnels chargés à la demande : GSAP + ScrollTrigger (`engines/gsap-adapter.ts`), Lenis (`engines/smooth-scroll.tsx`) ; moteur WebGL minimal (`engines/webgl-adapter.ts`).
+- Scènes : `ScrollSequence` + timelines déclaratives `seq()`, `StackedCards`, `HorizontalGallery`.
+- Texte : `VelocityMarquee`, `ScrollTextFill`, `CharacterDisplacement`, `TextWave`.
+- Images : `ImageTrail`, `LiquidImage`, `ImageSliceReveal`. Fonds : `ShaderBackground` (4 shaders), `ParticleField`, `AuroraBackground`, `FlowField`.
+- Interactions : `HolographicCard`, `Pin3D`, `BorderBeam`, curseur contextuel (`data-cursor`), `ToneShift`.
+- Variantes `IntroSequence variant="layers"` et `PageTransition variant="circle"`.
+- Registre `registry/motion.registry.ts` (47 entrées) et Motion Lab généré depuis le registre, Timeline Inspector.
+
+### Modifié
+- `onScrollFrame` : phases lecture → écriture (un abonné peut renvoyer une fonction d'écriture) ; compatible avec les abonnés V1.
+- Le test d'indépendance vérifie aussi les `import()` dynamiques et limite `gsap` / `lenis` à leurs adaptateurs.
+
+### Rompu (majeur)
+- `MotionProfileName` inclut `showcase` et `MotionProfile` exige `capabilities` : les profils personnalisés doivent déclarer leurs capacités.
+- `MotionContextValue` expose `quality`.
+
 ## [Non publié / à venir]
 
 Manques relevés dans le code ; aucun n'est encore traité.
@@ -12,9 +34,9 @@ Manques relevés dans le code ; aucun n'est encore traité.
 - `MotionObserver` pour React sans routeur Next (aujourd'hui seul l'adaptateur Next existe).
 - Prise en compte des champs de profil `intro`, `ambient` et `ease` côté JS : aujourd'hui `IntroSequence` et les boucles (`InfiniteMarquee`, `data-ambient`) ignorent le profil, contrairement au tableau de MOTION_SYSTEM.md § 6.
 - Application de `--pm-pointer` à `MagneticButton`, `CustomCursor` et `SpotlightCard` (le type `MotionProfile.pointer` annonce le contraire).
-- Composant pour le motif `effect="scrub"` de `SplitText` (le CSS cite un `ScrollTextReveal` inexistant), et pour `.pm-stack`, `.pm-press`, `.pm-marquee[data-paused]`, aujourd'hui sans usage.
+- Composant pour le motif `effect="scrub"` de `SplitText` (en partie couvert par `ScrollTextFill` en 2.0.0), et pour `.pm-press`, `.pm-marquee[data-paused]`, aujourd'hui sans usage (`.pm-stack` remplacé par `StackedCards`).
 - Pause de `RotatingText` au focus clavier (annoncée dans son commentaire, non implémentée).
-- Tests de rendu des composants React et de `motion.loop.ts` ; vérification CSS ↔ TS des distances et décalages ; prise en compte des `import "…"` et `import()` par le test d'indépendance.
+- Tests de rendu des composants React et de `motion.loop.ts` ; vérification CSS ↔ TS des distances et décalages ; prise en compte des `import "…"` par le test d'indépendance (les `import()` le sont depuis 2.0.0).
 - Types TypeScript pour `PointerTilt.jsx`, `PageTransition.jsx` et `MotionObserver.jsx`.
 - Fichier de licence du kit.
 - Mesures de performance : voir PERFORMANCE_REPORT.md (rédigé séparément).

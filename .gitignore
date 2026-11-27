@@ -53,3 +53,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 docs/motion/captures/tmp/
+docs/motion/captures/**/*.webm
+docs/motion/captures/references/

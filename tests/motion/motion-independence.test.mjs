@@ -6,7 +6,13 @@ import { join, relative } from "node:path"
 const ROOT = new URL("../../app/_components/motion/", import.meta.url).pathname
 const ALLOWED_PACKAGES = new Set(["react", "next/navigation"])
 // Router-aware adapters (future @paterne/motion-next) may import next/*.
-const NEXT_ADAPTERS = new Set(["core/MotionObserver.jsx", "transitions/PageTransition.jsx"])
+const NEXT_ADAPTERS = new Set(["core/MotionObserver.jsx", "transitions/PageTransition.jsx", "scroll/ToneShift.tsx"])
+// Optional engines (V2): only their adapter may import them, always lazily,
+// so an app using only buttons never loads GSAP or Lenis.
+const OPTIONAL_ENGINES = new Map([
+  ["engines/gsap-adapter.ts", new Set(["gsap", "gsap/ScrollTrigger"])],
+  ["engines/smooth-scroll.tsx", new Set(["lenis"])],
+])
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -27,6 +33,10 @@ test("the Motion Kit never imports application code, data or libraries", () => {
       }
       if (spec.startsWith("next/")) {
         assert.ok(NEXT_ADAPTERS.has(rel), `${rel} imports ${spec}: only the Next adapters may`)
+        continue
+      }
+      if (OPTIONAL_ENGINES.get(rel)?.has(spec)) {
+        assert.match(source, new RegExp(`import\\(\\s*["']${spec.replace("/", "\\/")}["']`), `${rel} must load ${spec} lazily (dynamic import)`)
         continue
       }
       assert.ok(ALLOWED_PACKAGES.has(spec), `${rel} imports a dependency: ${spec}`)

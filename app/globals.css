@@ -219,6 +219,32 @@ body.site select:focus-visible {
   }
 }
 
+/* V2 — floating pill navigation once the first screen is passed (desktop). */
+@media (min-width: 48rem) {
+  :root[data-motion-active] .site-header.site-header {
+    transition:
+      translate 500ms var(--pm-ease-mask),
+      inset 600ms var(--pm-ease-enter),
+      top 600ms var(--pm-ease-enter),
+      border-radius 600ms var(--pm-ease-enter);
+  }
+  .site-header[data-floating]:not([data-menu-open]) {
+    top: 0.75rem;
+    inset-inline: max(1rem, calc((100% - 62rem) / 2));
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    background-color: rgb(9 19 30 / 0.72);
+    box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.85);
+    animation: none;
+  }
+  .site-header[data-floating][data-hidden]:not([data-menu-open]) {
+    translate: 0 calc(-100% - 1rem);
+  }
+  .site-header[data-floating] > nav {
+    padding-inline: 1rem 0.5rem;
+  }
+}
+
 /* ==========================================================================
    Paper tone section + method story (MethodTimeline.jsx).
    ========================================================================== */
@@ -377,20 +403,20 @@ body.site select:focus-visible {
 .hero-name .pm-line:nth-child(2) {
   padding-left: clamp(1.5rem, 14vw, 14rem);
 }
-:root[data-motion-active] .hero-name .pm-line {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line {
   transition: translate 80ms linear;
 }
-:root[data-motion-active] .hero-name .pm-line:nth-child(1) {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line:nth-child(1) {
   translate: calc(var(--progress, 0) * -16vw) 0;
 }
-:root[data-motion-active] .hero-name .pm-line:nth-child(2) {
+:root[data-motion-active]:not([data-pin]) .hero-name .pm-line:nth-child(2) {
   translate: calc(var(--progress, 0) * 16vw) 0;
 }
 
 .hero-portrait {
   rotate: 3deg;
 }
-:root[data-motion-active] .hero-portrait {
+:root[data-motion-active]:not([data-pin]) .hero-portrait {
   /* Leaves with the second name line, never over the calls to action. */
   translate: calc(var(--progress, 0) * 24vw) calc(var(--progress, 0) * -8vh);
   rotate: calc(3deg + var(--progress, 0) * 6deg);
@@ -448,21 +474,62 @@ body.site select:focus-visible {
     --plane-tilt: 26deg;
   }
 }
-:root[data-motion-active] .showcase-scene {
+:root[data-motion-active]:not([data-pin]) .showcase-scene {
   --_e: clamp(0, calc(var(--progress, 0.5) * 2.3 - 0.05), 1);
 }
-:root[data-motion-active] .showcase-plane {
+:root[data-motion-active]:not([data-pin]) .showcase-plane {
   transform: perspective(1400px) rotateX(calc((1 - var(--_e)) * var(--plane-tilt)))
     scale(calc(0.86 + 0.14 * var(--_e)));
   transform-origin: 50% 0%;
 }
-:root[data-motion-active] .showcase-layer {
+:root[data-motion-active]:not([data-pin]) .showcase-layer {
   translate: 0 calc((1 - var(--_e)) * (40px + var(--layer, 0) * 56px));
   opacity: calc(0.35 + 0.65 * var(--_e));
 }
-:root[data-motion-active] .showcase-chip {
+:root[data-motion-active]:not([data-pin]) .showcase-chip {
   opacity: clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1);
   scale: calc(0.85 + 0.15 * clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1));
+}
+
+/* --------------------------------------------------------------------------
+   V2 — pinned hero scene (docs/motion/V2_SCENE_CATALOG.md). The stage becomes
+   a layer of the sticky scene; the timeline (seq() in Hero.jsx) moves it.
+   -------------------------------------------------------------------------- */
+.hero-sticky {
+  position: relative;
+  isolation: isolate;
+}
+.hero-shader {
+  z-index: -1;
+}
+/* CSS fallback of the shader (no WebGL, lightweight tier, reduced motion). */
+.hero-shader-fallback {
+  background:
+    radial-gradient(60% 55% at 72% 30%, rgb(37 99 235 / 0.2), transparent 70%),
+    radial-gradient(45% 40% at 15% 85%, rgb(19 58 124 / 0.35), transparent 70%),
+    var(--color-ink);
+}
+:root[data-pin][data-motion-active] .hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 5rem 0 2rem;
+  pointer-events: none;
+}
+:root[data-pin][data-motion-active] .hero-stage-figure {
+  will-change: transform, opacity;
+}
+:root[data-pin][data-motion-active] .hero-stage-figure > p {
+  display: none;
+}
+/* Letters may leave their mask once the scene runs (after the load rise). */
+:root[data-pin] .hero-seq[data-seq-active] .hero-name :is(.pm-line, .pm-word) {
+  overflow: visible;
+}
+:root[data-pin][data-motion-active] .hero-seq .hero-grid {
+  opacity: 0.5;
 }
 
 /* ==========================================================================
@@ -569,6 +636,87 @@ body.site select:focus-visible {
 }
 .featured-step[data-active]::before {
   scale: 1 1;
+}
+
+/* V2 — the featured visual changes composition with the active step. */
+.featured-visual {
+  perspective: 1400px;
+}
+.featured-visual-frame {
+  transform-origin: 50% 60%;
+}
+.featured-blueprint {
+  fill: none;
+  stroke: rgb(124 178 255 / 0.55);
+  stroke-width: 0.25;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+.featured-blueprint * {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+:root[data-motion-active] .featured-visual-frame {
+  transition:
+    transform 1100ms var(--pm-ease-enter),
+    filter 900ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .featured-blueprint,
+:root[data-motion-active] .featured-blueprint * {
+  transition:
+    opacity 700ms var(--pm-ease-enter),
+    stroke-dashoffset 1400ms var(--pm-ease-enter);
+}
+@media (min-width: 64rem) {
+  /* 01 problem: a raw, desaturated plan seen in perspective. */
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-visual-frame {
+    transform: rotateX(18deg) rotateY(-16deg) scale(0.86);
+    filter: grayscale(0.85) brightness(0.65);
+  }
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-blueprint {
+    opacity: 1;
+  }
+  :root[data-motion-active] .featured-story[data-story-index="0"] .featured-blueprint * {
+    stroke-dashoffset: 0;
+  }
+  /* 02 solution: straight, in colour. */
+  :root[data-motion-active] .featured-story[data-story-index="1"] .featured-visual-frame {
+    transform: none;
+    filter: none;
+  }
+  /* 03 key points: the camera moves closer. */
+  :root[data-motion-active] .featured-story[data-story-index="2"] .featured-visual-frame {
+    transform: scale(1.12) translate(4%, 3%) rotateY(8deg);
+  }
+  /* 04 result: lifted, as a finished product. */
+  :root[data-motion-active] .featured-story[data-story-index="3"] .featured-visual-frame {
+    transform: translateY(-3%) rotateX(-6deg) rotateY(10deg) scale(0.96);
+    filter: drop-shadow(0 40px 50px rgb(37 99 235 / 0.35));
+  }
+}
+
+/* Second velocity band: outlined only. */
+.focus-band-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(124 178 255 / 0.35);
+}
+
+/* V2 — page tonality (ToneShift): the page background follows the section in view. */
+:root[data-motion-active] body.site {
+  transition: background-color 900ms var(--pm-ease-enter);
+}
+:root[data-tone="deep"] body.site {
+  background-color: #060d16;
+}
+:root[data-tone="surface"] body.site {
+  background-color: #0c1a2a;
+}
+:root[data-tone="paper"] body.site {
+  background-color: #0b1d3d;
+}
+:root[data-tone="paper"] .site-header {
+  box-shadow: 0 14px 40px -18px rgb(9 19 30 / 0.7);
 }
 
 /* Card arrow: the arrow leaves to the right and a copy comes from the left. */
@@ -990,11 +1138,9 @@ body.site select:focus-visible {
     background: linear-gradient(90deg, var(--color-accent-light), rgb(124 178 255 / 0.1));
     transform-origin: left center;
   }
+  /* V2: the line follows the scroll progress (ScrollScene), both directions. */
   :root[data-motion-active] .about-path::before {
-    transition: scale 1600ms var(--pm-ease-enter) 200ms;
-  }
-  :root[data-motion-active] .about-path:not([data-revealed])::before {
-    scale: 0 1;
+    scale: clamp(0, calc((var(--progress, 1) - 0.22) * 2.6), 1) 1;
   }
   .about-path > li::before {
     content: "";
@@ -1006,6 +1152,22 @@ body.site select:focus-visible {
     border-radius: 999px;
     background: var(--color-accent-light);
   }
+}
+
+/* V2: each step lights up when the line reaches it. */
+.about-path > li {
+  --_on: clamp(0, calc((var(--progress, 1) - 0.22) * 2.6 * var(--steps, 6) - var(--i, 0) + 0.6), 1);
+}
+:root[data-motion-active] .about-path > li {
+  opacity: calc(0.25 + 0.75 * var(--_on));
+  translate: 0 calc((1 - var(--_on)) * 28px);
+  border-color: color-mix(in srgb, var(--color-accent-light) calc(var(--_on) * 45%), var(--color-line));
+}
+/* V2: the chapter numeral fills while its chapter is read. */
+:root[data-motion-active] .chapter .chapter-numeral {
+  --_fill: clamp(0, calc((var(--progress, 0.5) - 0.25) * 3), 1);
+  color: color-mix(in srgb, var(--color-accent-light) calc(var(--_fill) * 100%), transparent);
+  translate: 0 calc((0.5 - var(--progress, 0.5)) * 40px);
 }
 
 /* ==========================================================================
@@ -1067,4 +1229,187 @@ body.site select:focus-visible {
 .lab-preview[data-paused] *::before,
 .lab-preview[data-paused] *::after {
   animation-play-state: paused !important;
+}
+
+/* V2 — immersive footer: content rises from behind the page edge, the
+   monogram turns, the giant outlined name fills in (ScrollTextFill). */
+:root[data-motion-active] .footer-reveal > * {
+  translate: 0 calc((1 - min(1, var(--progress, 1) * 2.2)) * -14vh);
+}
+:root[data-motion-active] .footer-monogram {
+  rotate: calc((var(--progress, 0.5) - 0.5) * 24deg);
+}
+.footer-giant {
+  font-size: clamp(2.5rem, 10.4vw, 11rem);
+  line-height: 0.9;
+  padding-bottom: 0.08em;
+}
+
+/* V2 — /work horizontal gallery. */
+.work-gallery .pm-gallery-track {
+  list-style: none;
+  margin: 0;
+}
+.gallery-number {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(124 178 255 / 0.5);
+}
+.gallery-progress > span {
+  scale: var(--gallery-progress, 0) 1;
+}
+:root[data-motion-active] .gallery-slide {
+  transition: opacity 500ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .pm-gallery[data-gallery-pinned] .gallery-slide .gallery-number {
+  transition: color 600ms var(--pm-ease-enter);
+}
+:root[data-motion-active] .pm-gallery[data-gallery-index="0"] .gallery-slide:nth-child(1) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="1"] .gallery-slide:nth-child(2) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="2"] .gallery-slide:nth-child(3) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="3"] .gallery-slide:nth-child(4) .gallery-number,
+:root[data-motion-active] .pm-gallery[data-gallery-index="4"] .gallery-slide:nth-child(5) .gallery-number {
+  color: var(--color-accent-light);
+}
+
+/* V2 — expertise Bento: cards rise from a tilted plane as they enter and
+   flatten (scroll-driven, reversible). Static where unsupported. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 48rem) {
+    :root[data-motion-active] .bento-3d {
+      animation: bento-3d linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+@keyframes bento-3d {
+  from {
+    transform: perspective(1200px) rotateX(28deg) translateY(60px) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* V2 — method figure: one composition, six states (MethodTimeline). */
+.method-figure {
+  overflow: visible;
+}
+.method-figure .mf-b {
+  stroke: var(--color-institutional);
+  stroke-width: 1.5;
+  fill: rgb(19 58 124 / 0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.method-figure .mf-ring {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 365;
+  stroke-dashoffset: 365;
+  opacity: 0;
+}
+.method-figure .mf-scan {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  opacity: 0;
+}
+.method-figure .mf-arrow {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+:root[data-motion-active] .method-figure :is(.mf-b, .mf-ring, .mf-scan, .mf-arrow) {
+  transition:
+    transform 900ms var(--pm-ease-enter),
+    fill 700ms ease,
+    opacity 500ms ease,
+    stroke-dashoffset 1200ms var(--pm-ease-enter),
+    stroke-dasharray 700ms ease;
+}
+/* 01 understand: scattered, tiny ideas */
+.method-story[data-story-index="0"] .mf-b {
+  transform: scale(0.25) rotate(35deg);
+  fill: var(--color-institutional);
+}
+.method-story[data-story-index="0"] .mf-b1 { translate: -18px -14px; }
+.method-story[data-story-index="0"] .mf-b2 { translate: 22px -22px; }
+.method-story[data-story-index="0"] .mf-b3 { translate: 8px 18px; }
+.method-story[data-story-index="0"] .mf-b4 { translate: -30px 10px; }
+/* 02 design: dashed wireframe */
+.method-story[data-story-index="1"] .mf-b {
+  stroke-dasharray: 5 5;
+}
+/* 03 build: blocks filled */
+.method-story[data-story-index="2"] .mf-b,
+.method-story[data-story-index="3"] .mf-b {
+  fill: rgb(19 58 124 / 0.85);
+}
+/* 04 test: a scan line sweeps across */
+.method-story[data-story-index="3"] .mf-scan {
+  opacity: 1;
+}
+:root[data-motion-active] .method-story[data-story-index="3"] .mf-scan {
+  animation: mf-scan 1.8s var(--pm-ease-mask) infinite;
+}
+@keyframes mf-scan {
+  from { translate: 0 0; }
+  to { translate: 200px 0; }
+}
+/* 05 deploy: stacked into one server and shipped */
+.method-story[data-story-index="4"] .mf-b {
+  fill: var(--color-institutional);
+  transform: scaleX(1.9) scaleY(0.45);
+}
+.method-story[data-story-index="4"] .mf-b1 { translate: 45px -16px; }
+.method-story[data-story-index="4"] .mf-b2 { translate: -45px -4px; }
+.method-story[data-story-index="4"] .mf-b3 { translate: 45px -16px; }
+.method-story[data-story-index="4"] .mf-b4 { translate: -45px -4px; }
+.method-story[data-story-index="4"] .mf-arrow { opacity: 1; }
+/* 06 improve: orbiting in a loop */
+.method-story[data-story-index="5"] .mf-ring {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+.method-story[data-story-index="5"] .mf-b {
+  fill: var(--color-accent);
+  transform: scale(0.3);
+}
+.method-story[data-story-index="5"] .mf-b1 { translate: 50px 2px; }
+.method-story[data-story-index="5"] .mf-b2 { translate: -18px 52px; }
+.method-story[data-story-index="5"] .mf-b3 { translate: 18px -52px; }
+.method-story[data-story-index="5"] .mf-b4 { translate: -50px -2px; }
+:root[data-motion-active] .method-story[data-story-index="5"] .method-figure {
+  animation: mf-orbit 9s linear infinite;
+}
+@keyframes mf-orbit {
+  to { rotate: 360deg; }
+}
+
+/* V2 — infrastructure: a new scenario rebuilds the diagram in perspective. */
+:root[data-motion-active] .infra-diagram {
+  animation: infra-rebuild 700ms var(--pm-ease-enter) both;
+  transform-origin: 50% 0;
+}
+:root[data-motion-active] .infra-diagram .infra-node {
+  animation: infra-node-in 600ms var(--pm-ease-enter) both;
+}
+:root[data-motion-active] .infra-diagram li:nth-child(2) .infra-node { animation-delay: 80ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(1) .infra-node { animation-delay: 140ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(2) .infra-node { animation-delay: 200ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(3) .infra-node { animation-delay: 260ms; }
+:root[data-motion-active] .infra-diagram ol li:nth-child(4) .infra-node { animation-delay: 320ms; }
+@keyframes infra-rebuild {
+  from {
+    transform: perspective(1200px) rotateX(18deg) scale(0.96);
+    opacity: 0.2;
+  }
+}
+@keyframes infra-node-in {
+  from {
+    translate: -18px 0;
+    opacity: 0;
+  }
 }

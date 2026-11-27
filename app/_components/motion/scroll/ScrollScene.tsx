@@ -50,8 +50,11 @@ export default function ScrollScene({
       const value = active ? elementProgress(rect.top, rect.height, window.innerHeight, mode) : restValue
       if (Math.abs(value - last) < 0.0005) return
       last = value
-      element.style.setProperty("--progress", value.toFixed(4))
-      element.toggleAttribute("data-scene-active", active)
+      // Write phase: runs after every listener has read layout (motion.loop.ts).
+      return () => {
+        element.style.setProperty("--progress", value.toFixed(4))
+        element.toggleAttribute("data-scene-active", active)
+      }
     })
   }, [mode, restValue, minWidth])
 

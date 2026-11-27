@@ -21,10 +21,15 @@ export default function BackToTop({ label }) {
 
   useEffect(() => {
     let frame = 0
+    // Scrollable distance cached (no layout read per frame).
+    let max = 0
+    const measure = () => (max = document.documentElement.scrollHeight - window.innerHeight)
+    const resize = new ResizeObserver(measure)
+    resize.observe(document.body)
+    measure()
     const update = () => {
       frame = 0
-      const { scrollY, innerHeight } = window
-      const max = document.documentElement.scrollHeight - innerHeight
+      const { scrollY } = window
       setVisible(scrollY > SHOW_AFTER)
       const progress = max > 0 ? Math.min(1, scrollY / max) : 0
       if (ringRef.current) ringRef.current.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress))
@@ -34,11 +39,16 @@ export default function BackToTop({ label }) {
     }
     update()
     window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
+    const onResize = () => {
+      measure()
+      onScroll()
+    }
+    window.addEventListener("resize", onResize)
     return () => {
       cancelAnimationFrame(frame)
+      resize.disconnect()
       window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
+      window.removeEventListener("resize", onResize)
     }
   }, [])
 

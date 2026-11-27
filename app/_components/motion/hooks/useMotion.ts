@@ -3,6 +3,7 @@
 import { useContext, useMemo, useSyncExternalStore } from "react"
 import { MotionContext } from "../core/MotionProvider.tsx"
 import { getProfile } from "../core/motion.utils.ts"
+import { qualitySettings } from "../core/motion.quality.ts"
 
 function mediaStore(query: string) {
   return {
@@ -44,5 +45,17 @@ export function useFinePointer() {
 /** Active profile and preference controls. */
 export function useMotionProfile() {
   const context = useContext(MotionContext)
-  return context ?? { profile: getProfile(), mode: "auto" as const, allowed: true, setMode: () => {} }
+  return context ?? { profile: getProfile(), mode: "auto" as const, allowed: true, setMode: () => {}, quality: FALLBACK_QUALITY }
+}
+
+const FALLBACK_QUALITY = qualitySettings("balanced", getProfile())
+
+/**
+ * Graphics tier measured by the MotionProvider (V2): `settings.webgl`,
+ * `settings.pin`, `settings.dprMax`, `settings.particles`… Without a provider:
+ * "balanced" without pin / WebGL (cinematic profile).
+ */
+export function useMotionQuality() {
+  const context = useContext(MotionContext)
+  return { settings: context?.quality ?? FALLBACK_QUALITY, profile: context?.profile ?? getProfile() }
 }

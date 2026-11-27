@@ -1,7 +1,8 @@
 import ExpertiseIllustration from "../../_components/ExpertiseIllustration"
 import { Container, Icon, Reveal, SectionHeader, Tag } from "../../_components/ui"
 import SpotlightCard from "../../_components/motion/interactions/SpotlightCard"
-import InfiniteMarquee from "../../_components/motion/visuals/InfiniteMarquee"
+import VelocityMarquee from "../../_components/motion/text/VelocityMarquee"
+import BorderBeam from "../../_components/motion/interactions/BorderBeam"
 import { BENTO_CLASS, bentoSpans } from "../../../lib/layout"
 import { getDictionary } from "../../../lib/i18n"
 import { getExpertises } from "../../../lib/db/expertises"
@@ -44,7 +45,8 @@ export default async function ExpertisePage({ params }) {
             {domains.map((item, index) => {
               const large = spans[index] >= 4
               return (
-                <Reveal as="li" key={item.id} index={index % 3} className={BENTO_CLASS[spans[index]]}>
+                <Reveal as="li" key={item.id} index={index % 3} className={`bento-3d ${BENTO_CLASS[spans[index]]}`}>
+                  <BorderBeam variant="beam" active="hover" duration={4200} className="h-full rounded-card">
                   <SpotlightCard
                     className={`group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface/50 transition-surface hover:border-white/20 hover:bg-surface/80 ${
                       large ? "lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center" : ""
@@ -69,6 +71,7 @@ export default async function ExpertisePage({ params }) {
                       )}
                     </div>
                   </SpotlightCard>
+                  </BorderBeam>
                 </Reveal>
               )
             })}
@@ -81,19 +84,20 @@ export default async function ExpertisePage({ params }) {
           <Container>
             <SectionHeader id="technologies" title={expertise.technologiesTitle} intro={expertise.technologiesIntro} />
           </Container>
+          {/* V2: two bands reacting to the scroll velocity and direction. */}
           {skillNames.length > 3 && (
-            <InfiniteMarquee
-              speed={Math.max(30, skillNames.length * 3)}
-              decorative
-              className="mt-12 border-y border-line py-6"
-              gap="2.5rem"
-            >
-              {skillNames.map((name) => (
-                <li key={name} className="tech-marquee-item font-heading text-3xl font-bold tracking-tight whitespace-nowrap sm:text-5xl">
-                  {name}
-                </li>
-              ))}
-            </InfiniteMarquee>
+            <div aria-hidden="true" className="mt-12 border-y border-line py-6">
+              <VelocityMarquee decorative speed={Math.max(40, skillNames.length * 3)} gap="2.5rem" pauseOnHover={false} itemClassName="tech-marquee-item font-heading text-3xl font-bold tracking-tight whitespace-nowrap sm:text-5xl">
+                {skillNames.slice(0, Math.ceil(skillNames.length / 2)).map((name) => (
+                  <span key={name}>{name}</span>
+                ))}
+              </VelocityMarquee>
+              <VelocityMarquee decorative direction={-1} speed={Math.max(34, skillNames.length * 2.5)} gap="2.5rem" pauseOnHover={false} className="mt-3" itemClassName="focus-band-outline font-heading text-3xl font-bold tracking-tight whitespace-nowrap sm:text-5xl">
+                {skillNames.slice(Math.ceil(skillNames.length / 2)).map((name) => (
+                  <span key={name}>{name}</span>
+                ))}
+              </VelocityMarquee>
+            </div>
           )}
           <Container>
             <Reveal stagger className="mt-10 grid gap-px overflow-hidden rounded-card border border-line bg-white/8 sm:grid-cols-2 lg:grid-cols-3">

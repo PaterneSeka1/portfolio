@@ -1,0 +1,142 @@
+{
+  "home-desktop": {
+    "load": 1125,
+    "lcp": 384,
+    "cls": 0,
+    "longTasks": 1,
+    "longTaskMs": 92,
+    "jsKB": 214,
+    "requests": 32,
+    "errors": []
+  },
+  "home-en-desktop": {
+    "load": 1125,
+    "lcp": 268,
+    "cls": 0,
+    "longTasks": 2,
+    "longTaskMs": 175,
+    "jsKB": 214,
+    "requests": 32,
+    "errors": []
+  },
+  "work-desktop": {
+    "load": 1005,
+    "lcp": 152,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 203,
+    "requests": 35,
+    "errors": []
+  },
+  "case-desktop": {
+    "load": 1056,
+    "lcp": 472,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 158,
+    "requests": 29,
+    "errors": []
+  },
+  "expertise-desktop": {
+    "load": 911,
+    "lcp": 196,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 153,
+    "requests": 29,
+    "errors": []
+  },
+  "about-desktop": {
+    "load": 872,
+    "lcp": 132,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 157,
+    "requests": 30,
+    "errors": []
+  },
+  "contact-desktop": {
+    "load": 1067,
+    "lcp": 192,
+    "cls": 0,
+    "longTasks": 1,
+    "longTaskMs": 70,
+    "jsKB": 179,
+    "requests": 31,
+    "errors": []
+  },
+  "home-mobile": {
+    "load": 1139,
+    "lcp": 436,
+    "cls": 0,
+    "longTasks": 1,
+    "longTaskMs": 79,
+    "jsKB": 208,
+    "requests": 25,
+    "errors": []
+  },
+  "home-en-mobile": {
+    "load": 1187,
+    "lcp": 240,
+    "cls": 0,
+    "longTasks": 3,
+    "longTaskMs": 321,
+    "jsKB": 208,
+    "requests": 25,
+    "errors": []
+  },
+  "work-mobile": {
+    "load": 1034,
+    "lcp": 200,
+    "cls": 0,
+    "longTasks": 1,
+    "longTaskMs": 123,
+    "jsKB": 153,
+    "requests": 22,
+    "errors": []
+  },
+  "case-mobile": {
+    "load": 755,
+    "lcp": 248,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 152,
+    "requests": 20,
+    "errors": []
+  },
+  "expertise-mobile": {
+    "load": 728,
+    "lcp": 132,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 147,
+    "requests": 18,
+    "errors": []
+  },
+  "about-mobile": {
+    "load": 819,
+    "lcp": 180,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 151,
+    "requests": 19,
+    "errors": []
+  },
+  "contact-mobile": {
+    "load": 787,
+    "lcp": 184,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "jsKB": 173,
+    "requests": 20,
+    "errors": []
+  }
+}

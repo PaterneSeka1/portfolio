@@ -21,7 +21,8 @@ export default function ScrollProgress({ className = "" }: { className?: string 
     }
     return onScrollFrame(() => {
       const max = document.documentElement.scrollHeight - window.innerHeight
-      element.style.setProperty("--progress", String(max > 0 ? clamp(window.scrollY / max) : 0))
+      const value = String(max > 0 ? clamp(window.scrollY / max) : 0)
+      return () => element.style.setProperty("--progress", value)
     })
   }, [])
 

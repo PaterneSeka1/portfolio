@@ -5,15 +5,17 @@ import MethodTimeline from "../_components/MethodTimeline"
 import PathCards from "../_components/PathCards"
 import ExpertiseIllustration from "../_components/ExpertiseIllustration"
 import SpotlightCard from "../_components/motion/interactions/SpotlightCard"
-import InfiniteMarquee from "../_components/motion/visuals/InfiniteMarquee"
+import VelocityMarquee from "../_components/motion/text/VelocityMarquee"
+import ScrollTextFill from "../_components/motion/text/ScrollTextFill"
+import StackedCards from "../_components/motion/scenes/StackedCards"
 import { BENTO_CLASS, bentoSpans } from "../../lib/layout"
-import { FeaturedProject, ProjectCard } from "../_components/ProjectCards"
+import { FeaturedProject, ProjectStackCard } from "../_components/ProjectCards"
 import { Container, Icon, Reveal, SectionHeader, TextLink } from "../_components/ui"
 import { getDictionary } from "../../lib/i18n"
 import { localePath } from "../../lib/i18n/config"
 import { getLocalizedProfile } from "../../lib/db/profile"
 import { getProjects } from "../../lib/db/projects"
-import { pickShowcaseProjects, projectGridSlot } from "../../lib/projects"
+import { pickShowcaseProjects } from "../../lib/projects"
 import { SITE_URL, absoluteUrl } from "../../lib/seo"
 
 export const dynamic = "force-dynamic"
@@ -66,8 +68,9 @@ export default async function Home({ params }) {
 
       {spotlight && <FeaturedProject project={spotlight} locale={locale} dict={dict} />}
 
+      {/* V2: the selected projects stack on scroll (R2-13); compact cards, details in the case studies. */}
       {cards.length > 0 && (
-        <section aria-labelledby="selected-work" className="border-t border-line py-20 sm:py-28">
+        <section aria-labelledby="selected-work" data-tone="surface" className="border-t border-line py-20 sm:py-28">
           <Container>
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeader
@@ -80,43 +83,53 @@ export default async function Home({ params }) {
                 {home.selectedWork.viewAll}
               </TextLink>
             </div>
-            <ul className="mt-14 grid gap-6 lg:grid-cols-12 lg:gap-8">
-              {cards.map((project, index) => {
-                const slot = projectGridSlot(index, cards.length)
-                return (
-                  <Reveal as="li" key={project.slug} index={index % 2} className={slot.className}>
-                    <ProjectCard
-                      project={project}
-                      locale={locale}
-                      work={dict.work}
-                      layout={slot.layout}
-                      sketchLabel={dict.hero.showcase.sketchNote}
-                    />
-                  </Reveal>
-                )
-              })}
-            </ul>
+            <StackedCards className="mt-14">
+              {cards.map((project, index) => (
+                <li key={project.slug} data-stack-item="" style={{ "--i": index }}>
+                  <ProjectStackCard
+                    project={project}
+                    locale={locale}
+                    work={dict.work}
+                    sketchLabel={dict.hero.showcase.sketchNote}
+                    index={index}
+                    total={cards.length}
+                    cursorLabel={dict.cursor.view}
+                  />
+                </li>
+              ))}
+            </StackedCards>
           </Container>
         </section>
       )}
 
-      {/* Editorial transition (S7): the areas of work as a large typographic band. */}
-      <InfiniteMarquee decorative speed={38} className="border-t border-line py-8 sm:py-10" gap="3rem" pauseOnHover={false}>
-        {dict.hero.focus.map((item) => (
-          <li key={item} className="focus-band-item font-heading text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap uppercase sm:text-7xl lg:text-8xl">
-            {item}
-          </li>
-        ))}
-      </InfiniteMarquee>
+      {/* Editorial transition (S7), V2: two typographic bands driven by the scroll
+          velocity and direction — solid one way, outlined the other way. */}
+      <div aria-hidden="true" data-tone="deep" className="focus-bands overflow-hidden border-t border-line py-10 sm:py-14">
+        <VelocityMarquee decorative speed={70} gap="3rem" pauseOnHover={false} className="focus-band" itemClassName="focus-band-item font-heading text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap uppercase sm:text-7xl lg:text-8xl">
+          {dict.hero.focus.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </VelocityMarquee>
+        <VelocityMarquee decorative speed={55} direction={-1} gap="3rem" pauseOnHover={false} className="focus-band mt-2 sm:mt-4" itemClassName="focus-band-outline font-heading text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap uppercase sm:text-7xl lg:text-8xl">
+          {[...dict.hero.focus].reverse().map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </VelocityMarquee>
+      </div>
 
-      <section aria-labelledby="what-i-build" className="border-y border-line bg-surface/40 py-20 sm:py-28">
+      <section aria-labelledby="what-i-build" data-tone="surface" className="border-y border-line bg-surface/40 py-20 sm:py-28">
         <Container>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeader id="what-i-build" eyebrow={home.build.eyebrow} title={home.build.title} intro={home.build.intro} />
+            <SectionHeader id="what-i-build" eyebrow={home.build.eyebrow} title={home.build.title} />
             <TextLink href={localePath(locale, "/expertise")} className="shrink-0">
               {dict.expertise.title}
             </TextLink>
           </div>
+          {/* The intro becomes a statement that fills in with the scroll (V2). */}
+          <ScrollTextFill
+            text={home.build.intro}
+            className="mt-10 max-w-5xl font-heading text-2xl leading-[1.2] font-semibold tracking-[-0.02em] text-white sm:text-4xl lg:text-[2.9rem]"
+          />
           <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
             {home.build.items.map((item, index) => {
               const proofs = (item.projects ?? []).map((slug) => projectBySlug.get(slug)).filter(Boolean)
@@ -160,7 +173,7 @@ export default async function Home({ params }) {
       </section>
 
       {/* Paper tone (R2 tonal shift): the sheet widens as it enters. */}
-      <section aria-labelledby="how-i-work" className="tone-paper relative isolate py-20 text-navy sm:py-28">
+      <section aria-labelledby="how-i-work" data-tone="paper" className="tone-paper relative isolate py-20 text-navy sm:py-28">
         <div aria-hidden="true" className="tone-paper-bg absolute inset-0 -z-10" />
         <Container>
           <SectionHeader
@@ -174,7 +187,7 @@ export default async function Home({ params }) {
         </Container>
       </section>
 
-      <section aria-labelledby="idea-to-production" className="border-y border-line bg-surface/40 py-20 sm:py-28">
+      <section aria-labelledby="idea-to-production" data-tone="deep" className="border-y border-line bg-surface/40 py-20 sm:py-28">
         <Container className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
           <SectionHeader
             id="idea-to-production"
@@ -191,7 +204,7 @@ export default async function Home({ params }) {
         </Container>
       </section>
 
-      <section aria-labelledby="collaboration" className="py-20 sm:py-28">
+      <section aria-labelledby="collaboration" data-tone="ink" className="py-20 sm:py-28">
         <Container className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
           <SectionHeader
             id="collaboration"

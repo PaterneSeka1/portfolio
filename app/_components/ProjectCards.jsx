@@ -6,6 +6,9 @@ import SplitText from "./motion/text/SplitText"
 import RollingText from "./motion/text/RollingText"
 import SpotlightCard from "./motion/interactions/SpotlightCard"
 import StickyStory from "./motion/scroll/StickyStory"
+import HolographicCard from "./motion/interactions/HolographicCard"
+import BorderBeam from "./motion/interactions/BorderBeam"
+import Pin3D from "./motion/interactions/Pin3D"
 import { SharedElement } from "./motion/transitions/PageTransition"
 import { localePath } from "../../lib/i18n/config"
 import { isPrivateProject, projectHighlights } from "../../lib/projects"
@@ -122,7 +125,7 @@ export function FeaturedProject({ project, locale, dict }) {
   ].filter(Boolean)
 
   return (
-    <section aria-labelledby="featured-project" className="relative py-20 sm:py-28">
+    <section aria-labelledby="featured-project" data-tone="ink" className="relative py-20 sm:py-28">
       <StickyStory className="featured-story mx-auto grid w-full max-w-page items-start gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div className="lg:sticky lg:top-24">
           <Link
@@ -132,9 +135,24 @@ export function FeaturedProject({ project, locale, dict }) {
             data-track="case_study_open"
             data-track-project={project.slug}
             data-track-from="featured_visual"
+            data-cursor="view"
+            data-cursor-label={dict.cursor?.view}
             className="group block"
           >
-            <ProjectVisual project={project} zoomOnHover reveal sketchLabel={dict.hero.showcase.sketchNote} sizes="(max-width: 1024px) 92vw, 620px" />
+            {/* V2: the composition changes with the active step (data-story-index):
+                problem = desaturated blueprint in perspective, solution = straight and
+                in colour, key points = zoomed with a light beam, result = lifted. */}
+            <div className="featured-visual relative">
+              <BorderBeam variant="beam" duration={5200} className="featured-visual-frame rounded-[0.9rem]">
+                <ProjectVisual project={project} zoomOnHover reveal sketchLabel={dict.hero.showcase.sketchNote} sizes="(max-width: 1024px) 92vw, 620px" />
+              </BorderBeam>
+              <svg aria-hidden="true" fill="none" className="featured-blueprint pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 62" preserveAspectRatio="none">
+                <path d="M0 10H100M0 31H100M0 52H100M20 0V62M50 0V62M80 0V62" />
+                <rect x="6" y="6" width="40" height="22" rx="1" />
+                <rect x="54" y="34" width="40" height="22" rx="1" />
+                <path d="M46 17H58V34" />
+              </svg>
+            </div>
           </Link>
           {/* Visual annotation following the active step (desktop). */}
           {steps.length > 1 && (
@@ -271,6 +289,103 @@ export function ProjectCard({ project, locale, work, sketchLabel, headingLevel =
         className="pointer-events-none absolute inset-0 z-3 rounded-card opacity-0 ring-2 ring-accent-light transition-opacity group-has-[a:focus-visible]:opacity-100"
       />
     </SpotlightCard>
+  )
+}
+
+/**
+ * Compact project card for the stacked-cards scene (V2, R2-13): visual and
+ * essentials only — the details live in the case study, so a card always
+ * fits the viewport and is never left half-covered with unread content.
+ * The visual tilts in 3D (HolographicCard); the text block stays flat.
+ */
+export function ProjectStackCard({ project, locale, work, sketchLabel, index, total, cursorLabel }) {
+  const cs = project.caseStudy ?? {}
+  const href = caseStudyHref(locale, project)
+  return (
+    <article
+      data-stack-card=""
+      className="group relative grid overflow-hidden rounded-panel border border-white/10 bg-[linear-gradient(150deg,#12263c_0%,#0b1726_60%,#0a1a33_100%)] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)] lg:grid-cols-[1.25fr_1fr]"
+    >
+      <HolographicCard maxTilt={10} glare={0.3} className="p-4 sm:p-6 lg:p-8" data-cursor="view" data-cursor-label={cursorLabel}>
+        <ProjectVisual project={project} sketchLabel={sketchLabel} sizes="(max-width: 1024px) 92vw, 640px" />
+      </HolographicCard>
+      <div className="flex flex-col gap-4 border-t border-white/8 p-5 sm:p-7 lg:border-t-0 lg:border-l lg:p-10">
+        <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
+          <span className="font-heading text-3xl tracking-[-0.04em] text-accent-light sm:text-4xl">{String(index + 1).padStart(2, "0")}</span>
+          <span aria-hidden="true" className="text-white/30">/ {String(total).padStart(2, "0")}</span>
+          <span className="ml-auto text-right">{work.categories[project.category]}</span>
+        </p>
+        <h3 className="font-heading text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">
+          <Link
+            href={href}
+            data-track="case_study_open"
+            data-track-project={project.slug}
+            data-track-from="stack"
+            className="after:absolute after:inset-0 after:z-4 after:content-[''] focus-visible:outline-none"
+          >
+            {project.title}
+          </Link>
+        </h3>
+        {cs.headline && <p className="text-[15px] leading-snug text-pretty text-white/75 sm:text-base">{cs.headline}</p>}
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-4">
+          <TechLine items={project.technologies} label={work.stackLabel} />
+          <span
+            aria-hidden="true"
+            className="card-arrow inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 text-accent-light transition-surface group-hover:border-accent-light/60 group-hover:bg-accent group-hover:text-white"
+          >
+            <ArrowRight size={16} className="card-arrow-icon" />
+          </span>
+        </div>
+      </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-5 rounded-panel opacity-0 ring-2 ring-accent-light transition-opacity group-has-[a:focus-visible]:opacity-100"
+      />
+    </article>
+  )
+}
+
+/**
+ * Slide of the horizontal gallery (/work, V2): large visual on a 3D pin
+ * (tilts back, floating label on a beam, rings), big animated number, title
+ * and call to action. The visual drifts inside the slide (data-gallery-parallax).
+ */
+export function ProjectGallerySlide({ project, locale, work, sketchLabel, index, total, cursorLabel }) {
+  const cs = project.caseStudy ?? {}
+  const href = caseStudyHref(locale, project)
+  return (
+    <li data-gallery-item="" className="gallery-slide group relative w-[86vw] sm:w-[74vw] lg:w-[min(72vw,68rem)]">
+      <article className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-10">
+        <Link href={href} tabIndex={-1} aria-hidden="true" data-cursor="view" data-cursor-label={cursorLabel} className="block">
+          <Pin3D label={work.readCaseStudy} tilt={32} className="rounded-[0.9rem]">
+            <div data-gallery-parallax="40">
+              <ProjectVisual project={project} sketchLabel={sketchLabel} sizes="(max-width: 1024px) 86vw, 620px" />
+            </div>
+          </Pin3D>
+        </Link>
+        <div className="relative">
+          <p aria-hidden="true" className="gallery-number font-heading text-[5.5rem] leading-none font-extrabold tracking-[-0.06em] sm:text-[8rem]">
+            {String(index + 1).padStart(2, "0")}
+          </p>
+          <p className="mt-2 text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
+            {work.categories[project.category]} · {String(index + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
+          </p>
+          <h3 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-white sm:text-4xl">{project.title}</h3>
+          {cs.headline && <p className="mt-3 text-base leading-snug text-pretty text-white/70">{cs.headline}</p>}
+          <ButtonLink
+            href={href}
+            arrow
+            className="mt-6"
+            data-track="case_study_open"
+            data-track-project={project.slug}
+            data-track-from="gallery"
+          >
+            {work.readCaseStudy}
+            <span className="sr-only"> — {project.title}</span>
+          </ButtonLink>
+        </div>
+      </article>
+    </li>
   )
 }
 

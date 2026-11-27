@@ -2,6 +2,7 @@ import Image from "next/image"
 import { Download } from "lucide-react"
 import { ButtonLink, Container, Reveal, SectionHeader } from "../../_components/ui"
 import SplitText from "../../_components/motion/text/SplitText"
+import ScrollScene from "../../_components/motion/scroll/ScrollScene"
 import Parallax from "../../_components/motion/scroll/Parallax"
 import { getDictionary } from "../../../lib/i18n"
 import { getLocalizedProfile } from "../../../lib/db/profile"
@@ -74,10 +75,11 @@ export default async function AboutPage({ params }) {
       </Container>
 
       {/* Evolution: steps placed along a line that draws itself. */}
-      <section aria-labelledby="path" className="border-y border-white/6 bg-surface/40 py-16 sm:py-24">
+      <section aria-labelledby="path" data-tone="surface" className="border-y border-white/6 bg-surface/40 py-16 sm:py-24">
         <Container>
           <SectionHeader id="path" title={about.pathTitle} />
-          <Reveal as="ol" stagger className="about-path relative mt-12 grid gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+          {/* V2: the line draws and each step lights up with the scroll (both directions). */}
+          <ScrollScene as="ol" className="about-path relative mt-12 grid gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3" style={{ "--steps": about.path.length }}>
             {about.path.map((step, index) => (
               <li key={step} style={{ "--i": index }} className="relative rounded-card border border-line bg-ink p-4 pt-5 transition-surface hover:border-accent-light/40">
                 <span className="font-heading text-sm font-bold text-accent-light" aria-hidden="true">
@@ -86,19 +88,19 @@ export default async function AboutPage({ params }) {
                 <p className="mt-2 text-sm font-medium text-white">{step}</p>
               </li>
             ))}
-          </Reveal>
+          </ScrollScene>
         </Container>
       </section>
 
       {experiences.length > 0 && (
-        <section id="experience" aria-labelledby="experience-title" className="py-16 sm:py-24">
+        <section id="experience" aria-labelledby="experience-title" data-tone="deep" className="py-16 sm:py-24">
           <Container>
             <SectionHeader id="experience-title" title={about.experienceTitle} />
             <ol className="mt-14">
               {experiences.map((exp, index) => {
                 const period = formatExperiencePeriod(exp, locale, about.present)
                 return (
-                  <li key={exp.id} className="chapter grid gap-6 border-t border-line py-12 lg:grid-cols-[260px_1fr] lg:gap-16 lg:py-16">
+                  <ScrollScene as="li" key={exp.id} className="chapter grid gap-6 border-t border-line py-12 lg:grid-cols-[260px_1fr] lg:gap-16 lg:py-16">
                     <div className="lg:sticky lg:top-28 lg:self-start">
                       <p aria-hidden="true" className="chapter-numeral font-heading leading-none font-extrabold tracking-[-0.05em]">
                         {toRoman(experiences.length - index)}
@@ -131,7 +133,7 @@ export default async function AboutPage({ params }) {
                         {exp.technologies?.length > 0 && <p className="mt-5 text-sm text-white/50">{exp.technologies.join(" · ")}</p>}
                       </Reveal>
                     </div>
-                  </li>
+                  </ScrollScene>
                 )
               })}
             </ol>

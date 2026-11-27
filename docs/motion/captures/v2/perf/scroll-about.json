@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:3100/about",
+  "mobile": false,
+  "scrollMs": 6559,
+  "frames": 231,
+  "over20ms": 43,
+  "over33ms": 43,
+  "p50": 16.7,
+  "p95": 49.9,
+  "max": 66.7,
+  "longTasks": 3,
+  "longTasksMs": 156,
+  "heapMB": 4.2,
+  "heapAfterNavMB": 7.4,
+  "errors": []
+}

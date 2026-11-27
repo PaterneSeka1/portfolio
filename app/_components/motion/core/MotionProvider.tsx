@@ -3,7 +3,10 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { MOTION_STORAGE_KEY, DEFAULT_PROFILE } from "./motion.config.ts"
 import { getProfile, isMotionAllowed, isMotionMode } from "./motion.utils.ts"
+import { detectQuality, qualitySettings, readDeviceSignals, type QualitySettings } from "./motion.quality.ts"
 import type { MotionMode, MotionProfile, MotionProfileName } from "./motion.types.ts"
+
+const REDUCED_SETTINGS: QualitySettings = qualitySettings("reduced", getProfile("reduced"))
 
 export interface MotionContextValue {
   profile: MotionProfile
@@ -12,6 +15,8 @@ export interface MotionContextValue {
   /** Whether animations may run right now (choice + OS setting + profile). */
   allowed: boolean
   setMode: (mode: MotionMode) => void
+  /** Graphics tier and the effects it allows (V2). "reduced" until measured on the client. */
+  quality: QualitySettings
 }
 
 export const MotionContext = createContext<MotionContextValue | null>(null)
@@ -69,13 +74,35 @@ export default function MotionProvider({
   }, [])
 
   const allowed = isMotionAllowed(mode, systemReduced, profile)
+  const [quality, setQuality] = useState<QualitySettings>(REDUCED_SETTINGS)
 
   useEffect(() => {
     if (!synced) return
     const root = document.documentElement
     root.setAttribute("data-motion", mode)
     root.toggleAttribute("data-motion-active", allowed)
-  }, [mode, allowed, synced])
+    // Graphics tier from observed capabilities (never stored, never sent).
+    const measure = () => {
+      const signals = { ...readDeviceSignals(), motionAllowed: allowed }
+      const resolved = getProfile(profile)
+      const next = qualitySettings(detectQuality(signals, resolved), resolved, signals)
+      setQuality((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next))
+      if (next.quality === "reduced") root.removeAttribute("data-motion-quality")
+      else root.setAttribute("data-motion-quality", next.quality)
+      root.toggleAttribute("data-pin", next.pin)
+    }
+    measure()
+    let timer = 0
+    const onResize = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(measure, 200)
+    }
+    window.addEventListener("resize", onResize)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("resize", onResize)
+    }
+  }, [mode, allowed, synced, profile])
 
   const setMode = useCallback((next: MotionMode) => {
     try {
@@ -88,8 +115,8 @@ export default function MotionProvider({
   }, [])
 
   const value = useMemo(
-    () => ({ profile: getProfile(profile), mode, allowed, setMode }),
-    [profile, mode, allowed, setMode],
+    () => ({ profile: getProfile(profile), mode, allowed, setMode, quality }),
+    [profile, mode, allowed, setMode, quality],
   )
 
   return (

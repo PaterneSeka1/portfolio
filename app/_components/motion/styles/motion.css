@@ -53,6 +53,15 @@
 }
 
 /* Profiles: one attribute switches every intensity (see core/motion.config.ts). */
+/* showcase (V2): longer, wider movements; its real difference is the
+   capabilities it unlocks (pinned scenes, WebGL, velocity, smooth scroll). */
+[data-motion-profile="showcase"] {
+  --pm-scale-duration: 1.1;
+  --pm-scale-distance: 1.4;
+  --pm-scale-stagger: 1;
+  --pm-parallax: 1;
+  --pm-pointer: 1;
+}
 [data-motion-profile="immersive"] {
   --pm-scale-duration: 0.85;
   --pm-scale-distance: 0.8;
