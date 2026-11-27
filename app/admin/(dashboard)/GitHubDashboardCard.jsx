@@ -74,6 +74,14 @@ export default function GitHubDashboardCard({ data }) {
           ))}
         </ul>
       )}
+      {data.skillSuggestions?.length > 0 && (
+        <p className="border-t border-gray-100 px-5 py-3 text-sm text-navy/70 sm:px-6">
+          Utilisées dans vos projets mais absentes de la page Technologies : {data.skillSuggestions.map((s) => s.name).join(", ")}.{" "}
+          <Link href="/admin/competences" className="font-medium text-accent hover:text-navy">
+            Les ajouter si vous les maîtrisez
+          </Link>
+        </p>
+      )}
       {data.newCount > 0 && (
         <div className="border-t border-gray-100 px-5 py-3 sm:px-6">
           <Link href="/admin/projets?vue=detectes" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-navy">
