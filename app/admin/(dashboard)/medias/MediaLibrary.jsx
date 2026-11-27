@@ -47,7 +47,7 @@ function UploadForm() {
       }}
       className="grid gap-4 px-5 py-5 sm:grid-cols-[180px_1fr] sm:px-6"
     >
-      <label className="relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 text-center text-xs text-navy/55 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+      <label className="relative flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 text-center text-xs text-navy/55 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -162,7 +162,7 @@ export default function MediaLibrary({ files, captures }) {
               <ul className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
                 {files.map((item) => (
                   <li key={item.id} className="overflow-hidden rounded-lg border border-gray-200">
-                    <div className="relative aspect-[4/3] bg-gray-100">
+                    <div className="relative aspect-4/3 bg-gray-100">
                       {item.type.startsWith("image/") ? (
                         <Image src={item.url} alt={item.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 300px" className="object-cover" />
                       ) : (
@@ -225,7 +225,7 @@ export default function MediaLibrary({ files, captures }) {
               {captures.map((image) => (
                 <li key={image.id}>
                   <Link href={`/admin/projets/${image.project.id}#media`} className="block overflow-hidden rounded-lg border border-gray-200 hover:border-gray-300">
-                    <div className="relative aspect-[16/10] bg-gray-100">
+                    <div className="relative aspect-16/10 bg-gray-100">
                       <Image src={image.url} alt={image.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 300px" className="object-cover object-top" />
                     </div>
                     <div className="flex items-center justify-between gap-2 p-3 text-sm">

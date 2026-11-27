@@ -97,7 +97,7 @@ export default function ProjectMedia({ projectId, images }) {
         <ul className="grid gap-4 sm:grid-cols-2">
           {images.map((image, index) => (
             <li key={image.id} className="overflow-hidden rounded-lg border border-gray-200">
-              <div className="relative aspect-[16/10] bg-gray-100">
+              <div className="relative aspect-16/10 bg-gray-100">
                 <Image src={image.url} alt={image.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 360px" className="object-cover object-top" />
                 {index === 0 && (
                   <span className="absolute left-2 top-2">
@@ -167,7 +167,7 @@ export default function ProjectMedia({ projectId, images }) {
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <label
             htmlFor="new-capture"
-            className="relative flex aspect-[16/10] cursor-pointer items-center justify-center overflow-hidden rounded-md border border-gray-300 bg-white text-center text-xs text-navy/55 hover:border-accent"
+            className="relative flex aspect-16/10 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-gray-300 bg-white text-center text-xs text-navy/55 hover:border-accent"
           >
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element

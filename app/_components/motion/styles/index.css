@@ -1,0 +1,6 @@
+/* Paterne Motion Kit styles (plain CSS, framework-agnostic). */
+@import "./motion.css";
+@import "./text.css";
+@import "./interactions.css";
+@import "./scroll.css";
+@import "./transitions.css";

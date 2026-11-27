@@ -60,7 +60,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Suppri
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-70 flex items-end justify-center p-4 sm:items-center">
       <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onCancel} aria-hidden="true" />
       <div
         ref={panelRef}
@@ -99,7 +99,7 @@ export function Sheet({ open, onClose, title, description, children, footer }) {
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex justify-end">
+    <div className="fixed inset-0 z-60 flex justify-end">
       <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}

@@ -1,13 +1,14 @@
 import Image from "next/image"
 import { Download } from "lucide-react"
-import CtaBanner from "../../_components/CtaBanner"
 import { ButtonLink, Container, Reveal, SectionHeader } from "../../_components/ui"
+import SplitText from "../../_components/motion/text/SplitText"
+import Parallax from "../../_components/motion/scroll/Parallax"
 import { getDictionary } from "../../../lib/i18n"
-import { localePath } from "../../../lib/i18n/config"
 import { getLocalizedProfile } from "../../../lib/db/profile"
 import { getExperiences } from "../../../lib/db/experiences"
 import { buildMetadata } from "../../../lib/seo"
 import { formatExperiencePeriod } from "../../../lib/format"
+import { toRoman } from "../../_components/motion/core/motion.utils"
 
 export const dynamic = "force-dynamic"
 
@@ -17,6 +18,12 @@ export async function generateMetadata({ params }) {
   return buildMetadata({ locale, path: "/about", title: about.metaTitle, description: about.metaDescription })
 }
 
+/**
+ * Editorial "About" page (R2 storytelling): display title, lead revealed word
+ * by word, portrait curtain, an evolution path drawn along a line, and the
+ * experiences as numbered chapters whose roman numeral (and real period, when
+ * entered in the admin) stays sticky while the chapter is read.
+ */
 export default async function AboutPage({ params }) {
   const { locale } = await params
   const dict = getDictionary(locale)
@@ -25,57 +32,55 @@ export default async function AboutPage({ params }) {
 
   return (
     <>
-      <Container className="grid gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_320px] lg:gap-16">
+      <Container className="grid gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1fr_340px] lg:gap-20">
         <div>
-          <SectionHeader as="h1" title={about.title} />
-          <p className="mt-6 max-w-2xl font-heading text-xl leading-snug text-white sm:text-2xl">{about.lead}</p>
-          <div className="mt-8 max-w-2xl space-y-5 text-base leading-relaxed text-white/75 sm:text-[17px]">
-            {about.story.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+          <SectionHeader as="h1" size="display" trigger="load" title={about.title} />
+          <SplitText
+            as="p"
+            text={about.lead}
+            trigger="load"
+            effect="rise"
+            from="45%"
+            delay={380}
+            stagger={28}
+            duration={700}
+            className="mt-8 max-w-2xl font-heading text-xl leading-snug text-white sm:text-[1.65rem]"
+          />
+          <div className="mt-10 max-w-2xl space-y-5 text-base leading-relaxed text-white/75 sm:text-[17px]">
+            {about.story.map((paragraph, index) => (
+              <p key={paragraph.slice(0, 32)} className="load-in" style={{ "--d": `${450 + index * 90}ms` }}>
+                {paragraph}
+              </p>
             ))}
           </div>
           {profile.cvUrl && (
-            <div className="mt-10">
-              <ButtonLink
-                href={profile.cvUrl}
-                variant="secondary"
-                download
-                data-track="cv_download"
-                data-track-from="about"
-              >
+            <Reveal className="mt-10">
+              <ButtonLink href={profile.cvUrl} variant="secondary" download data-track="cv_download" data-track-from="about">
                 <Download size={18} aria-hidden="true" />
                 {about.resumeCta}
               </ButtonLink>
-            </div>
+            </Reveal>
           )}
         </div>
 
         {profile.heroPhoto && (
-          <div className="enter relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-[1.75rem] border border-white/10 bg-surface lg:mx-0 lg:mt-16">
-            <Image
-              src={profile.heroPhoto}
-              alt={dict.hero.photoAlt}
-              fill
-              sizes="(max-width: 1024px) 320px, 320px"
-              className="object-cover object-top"
-            />
-          </div>
+          <Parallax range={60} className="relative mx-auto w-full max-w-xs self-start lg:mx-0 lg:mt-24">
+            <div className="about-portrait relative aspect-4/5 overflow-hidden rounded-[1.75rem] border border-white/10 bg-white shadow-window">
+              <Image src={profile.heroPhoto} alt={dict.hero.photoAlt} fill priority sizes="(max-width: 1024px) 320px, 340px" className="about-portrait-img object-cover object-top" />
+            </div>
+            <span aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 h-full w-full rounded-[1.75rem] border border-accent-light/25" />
+          </Parallax>
         )}
       </Container>
 
-      <section aria-labelledby="path" className="border-y border-white/[0.06] bg-surface/40 py-16 sm:py-20">
+      {/* Evolution: steps placed along a line that draws itself. */}
+      <section aria-labelledby="path" className="border-y border-white/6 bg-surface/40 py-16 sm:py-24">
         <Container>
-          <h2 id="path" className="font-heading text-xl font-semibold text-white sm:text-2xl">
-            {about.pathTitle}
-          </h2>
-          <Reveal as="ol" stagger className="mt-8 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <SectionHeader id="path" title={about.pathTitle} />
+          <Reveal as="ol" stagger className="about-path relative mt-12 grid gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
             {about.path.map((step, index) => (
-              <li
-                key={step}
-                style={{ "--i": index }}
-                className="rounded-card border border-line bg-ink p-4 transition-surface hover:border-white/20"
-              >
-                <span className="font-heading text-xs font-bold text-accent-light" aria-hidden="true">
+              <li key={step} style={{ "--i": index }} className="relative rounded-card border border-line bg-ink p-4 pt-5 transition-surface hover:border-accent-light/40">
+                <span className="font-heading text-sm font-bold text-accent-light" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <p className="mt-2 text-sm font-medium text-white">{step}</p>
@@ -85,83 +90,68 @@ export default async function AboutPage({ params }) {
         </Container>
       </section>
 
-      <section aria-labelledby="collaboration" className="py-16 sm:py-20">
-        <Container className="grid gap-8 lg:grid-cols-2">
-          <SectionHeader id="collaboration" title={about.collaborationTitle} intro={home.collaboration.text} />
-          <ul className="flex flex-wrap content-start gap-3 lg:justify-end lg:pt-2">
-            {home.collaboration.partners.map((partner) => (
-              <li key={partner} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/75">
-                {partner}
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
       {experiences.length > 0 && (
-        <section
-          id="experience"
-          aria-labelledby="experience-title"
-          className="border-t border-white/[0.06] py-16 sm:py-20"
-        >
+        <section id="experience" aria-labelledby="experience-title" className="py-16 sm:py-24">
           <Container>
-            <h2 id="experience-title" className="font-heading text-2xl font-bold text-white sm:text-3xl">
-              {about.experienceTitle}
-            </h2>
-            <ol className="mt-10 space-y-6">
-              {experiences.map((exp) => (
-                <Reveal
-                  as="li"
-                  key={exp.id}
-                  className="grid gap-4 rounded-panel border border-line p-6 sm:p-8 md:grid-cols-[240px_1fr] md:gap-10"
-                >
-                  <div>
-                    <h3 className="font-heading text-lg font-semibold text-white">{exp.company}</h3>
-                    {formatExperiencePeriod(exp, locale, about.present) && (
-                      <p className="mt-1 text-sm text-white/60">{formatExperiencePeriod(exp, locale, about.present)}</p>
-                    )}
-                    {exp.location && <p className="mt-0.5 text-sm text-white/50">{exp.location}</p>}
-                    {exp.current && (
-                      <p className="mt-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                        {about.currentRole}
+            <SectionHeader id="experience-title" title={about.experienceTitle} />
+            <ol className="mt-14">
+              {experiences.map((exp, index) => {
+                const period = formatExperiencePeriod(exp, locale, about.present)
+                return (
+                  <li key={exp.id} className="chapter grid gap-6 border-t border-line py-12 lg:grid-cols-[260px_1fr] lg:gap-16 lg:py-16">
+                    <div className="lg:sticky lg:top-28 lg:self-start">
+                      <p aria-hidden="true" className="chapter-numeral font-heading leading-none font-extrabold tracking-[-0.05em]">
+                        {toRoman(experiences.length - index)}
                       </p>
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium text-accent-light">{exp.role}</p>
-                    {exp.description && (
-                      <p className="mt-3 text-[15px] leading-relaxed text-white/75">{exp.description}</p>
-                    )}
-                    {exp.missions?.length > 0 && (
-                      <ul className="mt-4 space-y-2 text-[15px] text-white/70">
-                        {exp.missions.map((mission) => (
-                          <li key={mission} className="flex gap-3 leading-relaxed">
-                            <span
-                              aria-hidden="true"
-                              className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-white/30"
-                            />
-                            <span>{mission}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {exp.technologies?.length > 0 && (
-                      <p className="mt-4 text-sm text-white/50">{exp.technologies.join(" · ")}</p>
-                    )}
-                  </div>
-                </Reveal>
-              ))}
+                      {period && <p className="mt-3 font-heading text-lg font-semibold text-white">{period}</p>}
+                      {exp.location && <p className="mt-1 text-sm text-white/50">{exp.location}</p>}
+                      {exp.current && (
+                        <p className="mt-4 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                          {about.currentRole}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <SplitText as="h3" text={exp.company} className="font-heading text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl" />
+                      <Reveal as="p" delay={150} className="mt-2 text-lg font-medium text-accent-light">
+                        {exp.role}
+                      </Reveal>
+                      <Reveal delay={260}>
+                        {exp.description && <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-[17px]">{exp.description}</p>}
+                        {exp.missions?.length > 0 && (
+                          <ul className="mt-5 max-w-2xl space-y-2.5 text-[15px] text-white/70 sm:text-base">
+                            {exp.missions.map((mission) => (
+                              <li key={mission} className="flex gap-3 leading-relaxed">
+                                <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent-light/70" />
+                                <span>{mission}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {exp.technologies?.length > 0 && <p className="mt-5 text-sm text-white/50">{exp.technologies.join(" · ")}</p>}
+                      </Reveal>
+                    </div>
+                  </li>
+                )
+              })}
             </ol>
           </Container>
         </section>
       )}
 
-      <CtaBanner
-        title={dict.cta.title}
-        text={dict.cta.text}
-        href={localePath(locale, "/contact")}
-        button={dict.cta.button}
-      />
+      <section aria-labelledby="collaboration" className="border-t border-white/6 py-16 sm:py-20">
+        <Container className="grid gap-8 lg:grid-cols-2">
+          <SectionHeader id="collaboration" title={about.collaborationTitle} intro={home.collaboration.text} />
+          <Reveal as="ul" stagger className="flex flex-wrap content-start gap-3 lg:justify-end lg:pt-2">
+            {home.collaboration.partners.map((partner, index) => (
+              <li key={partner} style={{ "--i": index }} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/75">
+                {partner}
+              </li>
+            ))}
+          </Reveal>
+        </Container>
+      </section>
+
     </>
   )
 }

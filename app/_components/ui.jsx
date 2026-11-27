@@ -1,16 +1,20 @@
 import Link from "next/link"
+import SplitText from "./motion/text/SplitText"
 import {
   ArrowRight,
   ArrowUpRight,
   Boxes,
   Building2,
   Database,
+  GitBranch,
+  Hammer,
   Handshake,
   Layers,
   LayoutDashboard,
   LayoutTemplate,
   MonitorSmartphone,
   Network,
+  Package,
   Plug,
   Radio,
   Rocket,
@@ -23,12 +27,15 @@ const ICONS = {
   Boxes,
   Building2,
   Database,
+  GitBranch,
+  Hammer,
   Handshake,
   Layers,
   LayoutDashboard,
   LayoutTemplate,
   MonitorSmartphone,
   Network,
+  Package,
   Plug,
   Radio,
   Rocket,
@@ -47,19 +54,18 @@ export function Container({ children, className = "" }) {
 }
 
 /**
- * Scroll-reveal wrapper (see MotionObserver). `index` staggers siblings;
- * `stagger` reveals the direct children one after the other instead.
- * Never put it on an element that has its own hover transform.
+ * Scroll-reveal wrapper (see MotionObserver and motion/styles/motion.css).
+ * `variant`: fade, fade-up (default), fade-down, fade-left, fade-right, scale,
+ * blur, mask, clip, image. `index` staggers siblings; `stagger` reveals the
+ * direct children one after the other instead. Reveals animate translate /
+ * scale / clip-path, so a hover `transform` on the same element is safe, but
+ * never a hover `translate` utility: wrap the element instead.
  */
-export function Reveal({ as: Tag = "div", index, stagger = false, className = "", style, children, ...props }) {
-  const attributes = stagger ? { "data-reveal-children": "" } : { "data-reveal": "" }
+export function Reveal({ as: Tag = "div", index, stagger = false, variant, delay, className = "", style, children, ...props }) {
+  const attributes = stagger ? { "data-reveal-children": "" } : { "data-reveal": variant ?? "" }
+  const vars = { ...(index !== undefined ? { "--i": index } : {}), ...(delay !== undefined ? { "--reveal-delay-base": `${delay}ms` } : {}) }
   return (
-    <Tag
-      {...attributes}
-      className={className}
-      style={index !== undefined ? { "--i": index, ...style } : style}
-      {...props}
-    >
+    <Tag {...attributes} className={className} style={{ ...vars, ...style }} {...props}>
       {children}
     </Tag>
   )
@@ -68,33 +74,75 @@ export function Reveal({ as: Tag = "div", index, stagger = false, className = ""
 export function Eyebrow({ children, className = "" }) {
   return (
     <p
-      className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent-light ${className}`}
+      className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] ${className.includes("text-") ? "" : "text-accent-light"} ${className}`}
     >
-      <span aria-hidden="true" className="h-px w-5 bg-accent-light/60" />
+      <span aria-hidden="true" className="eyebrow-line h-px w-5 bg-current opacity-60" />
       {children}
     </p>
   )
 }
 
-export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true }) {
-  const Wrapper = reveal ? Reveal : "div"
+/**
+ * Section heading with the signature reveal (S1): the title's words rise from
+ * a baseline mask, then the intro follows. `size` "display" is the large
+ * editorial scale used for page titles and key sections.
+ */
+export function SectionHeader({ eyebrow, title, intro, as: Heading = "h2", id, className = "", reveal = true, size = "section", trigger = "view", tone = "ink" }) {
+  const paper = tone === "paper"
+  const titleColor = paper ? "text-navy" : "text-white"
+  const introColor = paper ? "text-navy/70" : "text-white/70"
+  const titleClass =
+    size === "display"
+      ? `font-heading text-[2.5rem] font-bold leading-[0.98] tracking-[-0.03em] text-balance ${titleColor} xs:text-5xl sm:text-6xl lg:text-[4.75rem]`
+      : `font-heading text-[2rem] font-bold leading-[1.04] tracking-[-0.025em] text-balance ${titleColor} sm:text-[2.6rem] lg:text-[3.25rem]`
   return (
-    <Wrapper className={`max-w-2xl ${className}`}>
-      {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-      <Heading
-        id={id}
-        className="font-heading text-[1.65rem] font-bold leading-tight tracking-tight text-balance text-white sm:text-3xl md:text-[2.25rem]"
-      >
-        {title}
-      </Heading>
-      {intro && <p className="mt-4 text-base leading-relaxed text-pretty text-white/70 sm:text-lg">{intro}</p>}
-    </Wrapper>
+    <div className={`max-w-3xl ${className}`}>
+      {eyebrow &&
+        (reveal ? (
+          <Reveal variant="fade" className="mb-5">
+            <Eyebrow className={paper ? "text-institutional" : ""}>{eyebrow}</Eyebrow>
+          </Reveal>
+        ) : (
+          <Eyebrow className={`mb-5 ${paper ? "text-institutional" : ""}`}>{eyebrow}</Eyebrow>
+        ))}
+      {reveal ? (
+        <SplitText
+          as={Heading}
+          id={id}
+          text={title}
+          trigger={trigger}
+          className={titleClass}
+          delay={trigger === "load" ? 80 : 60}
+          // On load the title is the LCP candidate: starting partly visible
+          // (R2: 40 %) lets it count at first paint instead of after the rise.
+          from={trigger === "load" ? "45%" : undefined}
+        />
+      ) : (
+        <Heading id={id} className={titleClass}>
+          {title}
+        </Heading>
+      )}
+      {intro &&
+        (reveal ? (
+          trigger === "load" ? (
+            <p className={`load-in mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`} style={{ "--d": "300ms" }}>
+              {intro}
+            </p>
+          ) : (
+            <Reveal as="p" delay={260} className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>
+              {intro}
+            </Reveal>
+          )
+        ) : (
+          <p className={`mt-5 max-w-2xl text-base leading-relaxed text-pretty ${introColor} sm:text-lg`}>{intro}</p>
+        ))}
+    </div>
   )
 }
 
 export function Tag({ children, tone = "default" }) {
   const tones = {
-    default: "border-white/10 bg-white/[0.04] text-white/75",
+    default: "border-white/10 bg-white/4 text-white/75",
     accent: "border-accent/40 bg-accent/10 text-accent-light",
     muted: "border-white/10 bg-transparent text-white/60",
   }
@@ -134,8 +182,8 @@ export function TechLine({ items, label, className = "" }) {
 const BUTTON_VARIANTS = {
   primary:
     "bg-accent text-white shadow-[0_10px_30px_-12px_rgb(37_99_235/0.7)] hover:bg-[#1d4fd8] hover:shadow-[0_14px_34px_-12px_rgb(37_99_235/0.85)]",
-  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/[0.06]",
-  ghost: "text-white/75 hover:bg-white/[0.06] hover:text-white",
+  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/6",
+  ghost: "text-white/75 hover:bg-white/6 hover:text-white",
 }
 
 const BUTTON_BASE =
@@ -187,7 +235,7 @@ export function TextLink({ href, children, className = "" }) {
 
 /** Placeholder block for loading states; the pulse is dropped under reduced motion. */
 export function Skeleton({ className = "" }) {
-  return <div aria-hidden="true" className={`rounded-control bg-white/[0.06] motion-safe:animate-pulse ${className}`} />
+  return <div aria-hidden="true" className={`rounded-control bg-white/6 motion-safe:animate-pulse ${className}`} />
 }
 
 /** Accessible wrapper of a loading state: announced once, hidden blocks below. */

@@ -39,12 +39,12 @@ export function ProductWindow({
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
-        <span className="ml-2 flex h-4 min-w-0 flex-1 items-center gap-1.5 rounded-md bg-white/[0.06] px-2 text-[9px] font-medium leading-none text-white/45 sm:text-[10px]">
+        <span className="ml-2 flex h-4 min-w-0 flex-1 items-center gap-1.5 rounded-md bg-white/6 px-2 text-[9px] font-medium leading-none text-white/75 sm:text-[10px]">
           {isPrivate && <Lock size={8} className="shrink-0" />}
           {label && <span className="truncate">{label}</span>}
         </span>
       </div>
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className="relative aspect-16/10 overflow-hidden">
         <div
           className={`absolute inset-0 ${
             zoomOnHover ? "transition-transform duration-700 ease-enter group-hover:scale-[1.035]" : ""
@@ -74,7 +74,7 @@ export function PhoneFrame({ image, alt = "", sizes = "160px", className = "" })
     <div
       className={`overflow-hidden rounded-[1.4rem] border border-white/15 bg-surface p-1.5 shadow-window ${className}`}
     >
-      <div className="relative aspect-[9/19] overflow-hidden rounded-[1rem] bg-ink">
+      <div className="relative aspect-9/19 overflow-hidden rounded-[1rem] bg-ink">
         {image ? (
           <Image src={image.url} alt={image.alt || alt} fill sizes={sizes} className="object-cover object-top" />
         ) : (
@@ -95,7 +95,7 @@ const bar = "rounded-full bg-white/15"
 
 function Sidebar({ rows = 5, active = 1 }) {
   return (
-    <div className="hidden w-[22%] shrink-0 flex-col gap-2 border-r border-white/[0.06] p-3 sm:flex">
+    <div className="hidden w-[22%] shrink-0 flex-col gap-2 border-r border-white/6 p-3 sm:flex">
       <div className="mb-1.5 h-2.5 w-3/4 rounded bg-white/25" />
       {Array.from({ length: rows }, (_, row) => (
         <div
@@ -111,7 +111,7 @@ function Sidebar({ rows = 5, active = 1 }) {
 const QR_PATTERN = [1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1]
 function QrGlyph({ className = "" }) {
   return (
-    <div className={`grid grid-cols-5 gap-[1px] rounded-[3px] bg-white p-[2px] ${className}`}>
+    <div className={`grid grid-cols-5 gap-px rounded-[3px] bg-white p-0.5 ${className}`}>
       {QR_PATTERN.map((on, index) => (
         <span key={index} className={`aspect-square ${on ? "bg-navy" : "bg-white"}`} />
       ))}
@@ -131,18 +131,18 @@ function ScoutSketch() {
         </div>
         <div className="grid grid-cols-3 gap-2">
           {["bg-accent/50", "bg-success/45", "bg-white/25"].map((tone) => (
-            <div key={tone} className="rounded-lg bg-white/[0.06] p-2">
+            <div key={tone} className="rounded-lg bg-white/6 p-2">
               <div className="h-1.5 w-1/2 rounded-full bg-white/15" />
               <div className={`mt-1.5 h-2.5 w-3/4 rounded ${tone}`} />
             </div>
           ))}
         </div>
-        <div className="flex-1 space-y-1.5 overflow-hidden rounded-lg bg-white/[0.04] p-2">
+        <div className="flex-1 space-y-1.5 overflow-hidden rounded-lg bg-white/4 p-2">
           {[0, 1, 2, 3, 4].map((row) => (
             <div key={row} className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-white/15" />
               <div className={`h-1.5 w-1/4 ${bar}`} />
-              <div className="h-1.5 flex-1 rounded-full bg-white/[0.08]" />
+              <div className="h-1.5 flex-1 rounded-full bg-white/8" />
               <QrGlyph className="w-3.5 shrink-0 opacity-80" />
               <div
                 className={`h-2.5 w-8 shrink-0 rounded-full ${row % 3 === 1 ? "bg-amber-300/40" : "bg-success/40"}`}
@@ -158,7 +158,7 @@ function ScoutSketch() {
 /** Intranet VEDEM: weekly attendance planning and a live messaging panel. */
 function IntranetSketch() {
   const cells = [3, 3, 2, 3, 1, 3, 2, 3, 3, 0, 3, 3, 1, 3, 2]
-  const tone = ["bg-white/[0.05]", "bg-amber-300/35", "bg-accent/45", "bg-success/40"]
+  const tone = ["bg-white/5", "bg-amber-300/35", "bg-accent/45", "bg-success/40"]
   return (
     <div className="absolute inset-0 flex">
       <Sidebar rows={5} active={0} />
@@ -171,23 +171,23 @@ function IntranetSketch() {
             ))}
           </div>
           <div className="flex gap-1.5">
-            <div className="h-5 flex-1 rounded-md bg-white/[0.06]" />
+            <div className="h-5 flex-1 rounded-md bg-white/6" />
             <div className="h-5 w-1/4 rounded-md bg-accent/50" />
           </div>
         </div>
-        <div className="flex w-[34%] shrink-0 flex-col gap-1.5 rounded-lg bg-white/[0.05] p-2">
+        <div className="flex w-[34%] shrink-0 flex-col gap-1.5 rounded-lg bg-white/5 p-2">
           <div className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-success" />
             <div className={`h-1.5 w-1/2 ${bar}`} />
           </div>
-          <div className="mt-1 w-4/5 rounded-lg rounded-bl-sm bg-white/[0.09] p-1.5">
+          <div className="mt-1 w-4/5 rounded-lg rounded-bl-sm bg-white/9 p-1.5">
             <div className="h-1 w-full rounded-full bg-white/25" />
             <div className="mt-1 h-1 w-2/3 rounded-full bg-white/15" />
           </div>
           <div className="ml-auto w-3/4 rounded-lg rounded-br-sm bg-accent/40 p-1.5">
             <div className="h-1 w-full rounded-full bg-white/50" />
           </div>
-          <div className="w-2/3 rounded-lg rounded-bl-sm bg-white/[0.09] p-1.5">
+          <div className="w-2/3 rounded-lg rounded-bl-sm bg-white/9 p-1.5">
             <div className="h-1 w-full rounded-full bg-white/25" />
           </div>
           <div className="mt-auto h-3.5 rounded-md border border-white/10" />
@@ -213,17 +213,17 @@ function HrSketch() {
         <div className="flex items-center justify-between">
           <div className="h-2.5 w-2/5 rounded bg-white/25" />
           <div className="flex gap-1">
-            <div className="h-4 w-10 rounded-md bg-white/[0.08]" />
+            <div className="h-4 w-10 rounded-md bg-white/8" />
             <div className="h-4 w-12 rounded-md bg-accent/60" />
           </div>
         </div>
-        <div className="flex-1 space-y-2 rounded-lg bg-white/[0.04] p-2.5">
+        <div className="flex-1 space-y-2 rounded-lg bg-white/4 p-2.5">
           {steps.map((row, index) => (
             <div key={index} className="flex items-center gap-2.5">
               <span className="h-4 w-4 shrink-0 rounded-md bg-white/10" />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className={`h-1.5 w-3/5 ${bar}`} />
-                <div className="h-1 w-2/5 rounded-full bg-white/[0.08]" />
+                <div className="h-1 w-2/5 rounded-full bg-white/8" />
               </div>
               <div className="flex shrink-0 items-center">
                 {row.map((state, step) => (
@@ -249,20 +249,20 @@ function TicketAdminSketch() {
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3 sm:p-4">
         <div className="grid grid-cols-3 gap-2">
           {["bg-accent/55", "bg-amber-300/45", "bg-success/45"].map((tone) => (
-            <div key={tone} className="rounded-lg bg-white/[0.06] p-2">
+            <div key={tone} className="rounded-lg bg-white/6 p-2">
               <div className={`h-1.5 w-1/3 rounded-full ${tone}`} />
-              <div className="mt-1.5 h-1 w-full rounded-full bg-white/[0.08]">
+              <div className="mt-1.5 h-1 w-full rounded-full bg-white/8">
                 <div className={`h-1 w-2/3 rounded-full ${tone}`} />
               </div>
             </div>
           ))}
         </div>
-        <div className="flex-1 space-y-1.5 rounded-lg bg-white/[0.04] p-2">
+        <div className="flex-1 space-y-1.5 rounded-lg bg-white/4 p-2">
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className="flex items-center gap-2">
               <div className={`h-1.5 w-1/4 ${bar}`} />
-              <div className="h-1.5 flex-1 rounded-full bg-white/[0.08]" />
-              <span className="h-3 w-5 shrink-0 rounded-sm border border-white/15 bg-white/[0.06]" />
+              <div className="h-1.5 flex-1 rounded-full bg-white/8" />
+              <span className="h-3 w-5 shrink-0 rounded-sm border border-white/15 bg-white/6" />
               <span className={`h-3 w-10 shrink-0 rounded-md ${row === 0 ? "bg-accent/60" : "bg-success/35"}`} />
             </div>
           ))}
@@ -277,12 +277,12 @@ function TicketSketch() {
   return (
     <div className="absolute inset-0 flex flex-col gap-2 p-2.5">
       <div className="h-1.5 w-1/2 rounded-full bg-white/25" />
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-institutional/60 to-surface-2 p-2">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-linear-to-b from-institutional/60 to-surface-2 p-2">
         <QrGlyph className="w-3/4" />
         <div className="h-1 w-1/2 rounded-full bg-white/30" />
       </div>
       <div className="flex gap-1">
-        <span className="h-3 flex-1 rounded-md bg-white/[0.08]" />
+        <span className="h-3 flex-1 rounded-md bg-white/8" />
         <span className="h-3 flex-1 rounded-md bg-success/45" />
       </div>
     </div>
@@ -304,7 +304,7 @@ function AiSketch() {
         <div className="mt-2 h-2 w-4/5 rounded bg-white/15" />
         <div className="mt-2 h-2 w-2/5 rounded bg-white/15" />
       </div>
-      <div className="mt-1 h-8 rounded-lg border border-white/10 bg-white/[0.03]" />
+      <div className="mt-1 h-8 rounded-lg border border-white/10 bg-white/3" />
     </div>
   )
 }
@@ -324,9 +324,9 @@ function WebsiteSketch() {
       <div className="h-2.5 w-2/5 rounded bg-white/15" />
       <div className="h-6 w-24 rounded-md bg-accent/50" />
       <div className="mt-auto grid grid-cols-3 gap-3">
-        <div className="h-12 rounded-lg bg-white/[0.06]" />
-        <div className="h-12 rounded-lg bg-white/[0.06]" />
-        <div className="h-12 rounded-lg bg-white/[0.06]" />
+        <div className="h-12 rounded-lg bg-white/6" />
+        <div className="h-12 rounded-lg bg-white/6" />
+        <div className="h-12 rounded-lg bg-white/6" />
       </div>
     </div>
   )
@@ -339,13 +339,13 @@ function DashboardSketch() {
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="grid grid-cols-3 gap-3">
           {[0, 1, 2].map((tile) => (
-            <div key={tile} className="rounded-lg bg-white/[0.06] p-3">
+            <div key={tile} className="rounded-lg bg-white/6 p-3">
               <div className="h-2 w-1/2 rounded bg-white/15" />
               <div className="mt-2 h-3 w-3/4 rounded bg-white/25" />
             </div>
           ))}
         </div>
-        <div className="flex-1 space-y-2.5 rounded-lg bg-white/[0.04] p-3">
+        <div className="flex-1 space-y-2.5 rounded-lg bg-white/4 p-3">
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className="flex items-center gap-3">
               <div className="h-2 w-1/4 rounded bg-white/20" />

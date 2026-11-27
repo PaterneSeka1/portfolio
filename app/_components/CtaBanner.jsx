@@ -5,8 +5,8 @@ export default function CtaBanner({ title, text, href, button, secondary }) {
   return (
     <section aria-labelledby="cta-title" className="py-16 sm:py-24">
       <Container>
-        <Reveal className="relative overflow-hidden rounded-panel border border-accent/25 bg-gradient-to-br from-institutional/60 via-surface to-surface px-6 py-12 shadow-raised sm:px-12 sm:py-16">
-          <Monogram className="pointer-events-none absolute -top-10 -right-6 h-72 text-white/[0.04] sm:h-80" />
+        <Reveal className="relative overflow-hidden rounded-panel border border-accent/25 bg-linear-to-br from-institutional/60 via-surface to-surface px-6 py-12 shadow-raised sm:px-12 sm:py-16">
+          <Monogram className="pointer-events-none absolute -top-10 -right-6 h-72 text-white/4 sm:h-80" />
           <div className="relative max-w-2xl">
             <h2
               id="cta-title"

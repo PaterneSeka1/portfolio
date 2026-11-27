@@ -6,6 +6,9 @@ import ArchitectureDiagram from "../../../_components/ArchitectureDiagram"
 import CtaBanner from "../../../_components/CtaBanner"
 import { NextProjectCard, ProjectBadges, ProjectVisual } from "../../../_components/ProjectCards"
 import { Container, Reveal, TechLine } from "../../../_components/ui"
+import SplitText from "../../../_components/motion/text/SplitText"
+import ScrollProgress from "../../../_components/motion/scroll/ScrollProgress"
+import ScrollSpy from "../../../_components/motion/scroll/ScrollSpy"
 import { getDictionary } from "../../../../lib/i18n"
 import { localePath } from "../../../../lib/i18n/config"
 import { getProjectBySlug, getProjects } from "../../../../lib/db/projects"
@@ -40,14 +43,18 @@ export async function generateMetadata({ params, searchParams }) {
 
 const hasContent = (value) => (Array.isArray(value) ? value.length > 0 : Boolean(value && String(value).trim()))
 
-function Section({ id, title, children }) {
+/** Chapter of the case study: numbered, title revealed by mask (S1), content after. */
+function Section({ id, title, number, children }) {
   return (
-    <Reveal as="section" aria-labelledby={id} className="border-t border-line py-10 first:border-t-0 first:pt-0">
-      <h2 id={id} className="font-heading text-xl font-semibold text-white sm:text-2xl">
-        {title}
-      </h2>
-      <div className="mt-4">{children}</div>
-    </Reveal>
+    <section aria-labelledby={id} className="cs-section relative border-t border-line py-12 first:border-t-0 first:pt-0 sm:py-14">
+      <p aria-hidden="true" className="mb-3 font-heading text-xs font-semibold tracking-[0.2em] text-accent-light">
+        {String(number).padStart(2, "0")}
+      </p>
+      <SplitText as="h2" id={id} text={title} className="font-heading text-2xl font-bold tracking-[-0.02em] text-white sm:text-[2rem]" />
+      <Reveal delay={180} className="mt-5">
+        {children}
+      </Reveal>
+    </section>
   )
 }
 
@@ -141,6 +148,8 @@ export default async function CaseStudyPage({ params, searchParams }) {
     ...afterArchitecture.filter(([, value]) => hasContent(value)).map(([key]) => key),
   ]
 
+  const chapter = (key) => toc.indexOf(key) + 1
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -172,11 +181,12 @@ export default async function CaseStudyPage({ params, searchParams }) {
         </div>
       )}
 
+      <ScrollProgress />
       <article>
         <header className="relative overflow-hidden border-b border-line">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(60%_70%_at_80%_30%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 bg-grid mask-[radial-gradient(60%_70%_at_80%_30%,black,transparent)]"
           />
           <Container className="relative pt-10 pb-12 sm:pt-14 sm:pb-16">
             <Link
@@ -192,13 +202,20 @@ export default async function CaseStudyPage({ params, searchParams }) {
             </Link>
 
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-              <div className="enter">
-                <ProjectBadges project={project} work={work} />
-                <p className="mt-6 text-sm font-medium text-white/55">{project.title}</p>
-                <h1 className="mt-2 font-heading text-3xl font-bold leading-tight tracking-tight text-balance text-white sm:text-4xl lg:text-[2.75rem]">
-                  {cs.headline || project.title}
-                </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg">
+              <div>
+                <div className="enter">
+                  <ProjectBadges project={project} work={work} />
+                  <p className="mt-6 text-sm font-medium text-white/55">{project.title}</p>
+                </div>
+                <SplitText
+                  as="h1"
+                  trigger="load"
+                  delay={120}
+                  from="45%"
+                  text={cs.headline || project.title}
+                  className="mt-2 font-heading text-[2.25rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance text-white sm:text-5xl lg:text-[3.5rem]"
+                />
+                <p className="load-in mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/70 sm:text-lg" style={{ "--d": "380ms" }}>
                   {project.summary}
                 </p>
 
@@ -236,7 +253,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                 </div>
               </div>
 
-              <div className="enter" style={{ "--i": 2 }}>
+              <div className="cs-hero-visual">
                 <ProjectVisual
                   project={project}
                   priority={Boolean(project.images?.[0])}
@@ -304,6 +321,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
             </dl>
 
             {toc.length > 3 && (
+              <ScrollSpy>
               <nav aria-labelledby="cs-toc" className="mt-6 hidden lg:block">
                 <p id="cs-toc" className="px-1 text-xs font-semibold tracking-[0.14em] text-white/50 uppercase">
                   {labels.toc}
@@ -313,14 +331,18 @@ export default async function CaseStudyPage({ params, searchParams }) {
                     <li key={key}>
                       <a
                         href={`#cs-${key}`}
-                        className="-ml-px block border-l border-transparent py-1.5 pl-4 text-white/55 transition-surface hover:border-accent-light hover:text-white"
+                        className="cs-toc-link -ml-px flex items-baseline gap-3 border-l border-transparent py-1.5 pl-4 text-white/55 transition-surface hover:border-accent-light hover:text-white data-active:border-accent-light data-active:text-white"
                       >
+                        <span aria-hidden="true" className="w-5 font-heading text-[11px] text-white/60">
+                          {String(chapter(key)).padStart(2, "0")}
+                        </span>
                         {labels.sections[key]}
                       </a>
                     </li>
                   ))}
                 </ol>
               </nav>
+              </ScrollSpy>
             )}
 
             {isPrivate && <p className="mt-6 px-1 text-xs leading-relaxed text-white/50">{labels.privateNotice}</p>}
@@ -330,13 +352,13 @@ export default async function CaseStudyPage({ params, searchParams }) {
             {sections
               .filter(([, value]) => hasContent(value))
               .map(([key, value]) => (
-                <Section key={key} id={`cs-${key}`} title={labels.sections[key]}>
+                <Section key={key} id={`cs-${key}`} number={chapter(key)} title={labels.sections[key]}>
                   <Block value={value} />
                 </Section>
               ))}
 
             {hasRole && (
-              <Section id="cs-role" title={labels.sections.role}>
+              <Section id="cs-role" number={chapter("role")} title={labels.sections.role}>
                 {hasContent(cs.role) && <BulletList items={cs.role} />}
                 {hasContent(cs.collaboration) && (
                   <div className="mt-6 flex max-w-prose gap-3 rounded-card border border-accent/30 bg-accent/[0.07] p-4 text-[15px] leading-relaxed text-white/80">
@@ -351,7 +373,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
             )}
 
             {hasArchitecture && (
-              <Section id="cs-architecture" title={labels.sections.architecture}>
+              <Section id="cs-architecture" number={chapter("architecture")} title={labels.sections.architecture}>
                 {hasContent(cs.architecture) && <Prose>{cs.architecture}</Prose>}
                 {hasContent(cs.architectureDiagram) && (
                   <div className="mt-6">
@@ -362,19 +384,23 @@ export default async function CaseStudyPage({ params, searchParams }) {
             )}
 
             {hasContent(cs.decisions) && (
-              <Section id="cs-decisions" title={labels.sections.decisions}>
+              <Section id="cs-decisions" number={chapter("decisions")} title={labels.sections.decisions}>
                 <DecisionList items={cs.decisions} />
               </Section>
             )}
 
             {gallery.length > 0 && (
-              <Section id="cs-gallery" title={labels.sections.gallery}>
+              <Section id="cs-gallery" number={chapter("gallery")} title={labels.sections.gallery}>
                 <ul className="grid gap-4 sm:grid-cols-2">
-                  {gallery.map((image) => (
+                  {gallery.map((image, index) => (
                     <li
                       key={image.id}
-                      className="group relative aspect-[16/10] overflow-hidden rounded-card border border-white/10 bg-surface"
+                      data-reveal="image"
+                      style={{ "--i": index % 2, "--reveal-radius": "1rem", "--reveal-ease": "var(--pm-ease-mask)" }}
+                      className="group relative aspect-16/10 overflow-hidden rounded-card border border-white/10 bg-surface"
                     >
+                      {/* Reveal zoom on this wrapper (scale), hover zoom on the image: distinct elements (D-04). */}
+                      <div className="absolute inset-0">
                       <Image
                         src={image.url}
                         alt={image.alt || project.title}
@@ -382,6 +408,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                         sizes="(max-width: 640px) 92vw, 380px"
                         className="object-cover object-top transition-transform duration-700 ease-enter group-hover:scale-[1.03]"
                       />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -392,7 +419,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
             {afterArchitecture
               .filter(([, value]) => hasContent(value))
               .map(([key, value]) => (
-                <Section key={key} id={`cs-${key}`} title={labels.sections[key]}>
+                <Section key={key} id={`cs-${key}`} number={chapter(key)} title={labels.sections[key]}>
                   <Block value={value} />
                 </Section>
               ))}
@@ -435,7 +462,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                         data-track="case_study_open"
                         data-track-project={item.slug}
                         data-track-from="related"
-                        className="group flex h-full flex-col rounded-card border border-line p-5 transition-surface hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.02]"
+                        className="group flex h-full flex-col rounded-card border border-line p-5 transition-surface hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/2"
                       >
                         <span className="text-xs font-medium text-white/50">{item.title}</span>
                         <span className="mt-1 font-heading font-semibold text-white">

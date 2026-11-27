@@ -80,7 +80,7 @@ function SidebarContent({ pathname, email, unread, logoutAction, onNavigate }) {
                       aria-current={active ? "page" : undefined}
                       className={cx(
                         "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                        active ? "bg-white/[0.1] text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white"
+                        active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/6 hover:text-white"
                       )}
                     >
                       <Icon
@@ -109,7 +109,7 @@ function SidebarContent({ pathname, email, unread, logoutAction, onNavigate }) {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/65 hover:bg-white/[0.06] hover:text-white"
+          className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/65 hover:bg-white/6 hover:text-white"
         >
           <ExternalLink size={18} aria-hidden="true" className="text-white/50" />
           Voir le portfolio
@@ -166,7 +166,7 @@ export default function AdminShell({ children, email, unread, logoutAction }) {
     <div className="min-h-screen bg-[#f5f6f8]">
       <a
         href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-80 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-white"
       >
         Aller au contenu
       </a>

@@ -37,7 +37,7 @@ export default async function ContactPage({ params, searchParams }) {
   return (
     <Container className="grid gap-12 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1fr_320px] lg:gap-16">
       <div>
-        <SectionHeader as="h1" title={contact.title} intro={contact.intro} />
+        <SectionHeader as="h1" size="display" trigger="load" title={contact.title} intro={contact.intro} />
 
         {project && (
           <p className="mt-6 inline-block rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-white/85">
@@ -67,7 +67,7 @@ export default async function ContactPage({ params, searchParams }) {
                 href={href}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 {...(track ? { "data-track": track, "data-track-from": "contact" } : {})}
-                className="-mx-2 flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 break-all text-white/75 transition-surface hover:bg-white/[0.04] hover:text-white"
+                className="-mx-2 flex min-h-11 items-center gap-3 rounded-control px-2 py-1.5 break-all text-white/75 transition-surface hover:bg-white/4 hover:text-white"
               >
                 <Icon size={18} className="shrink-0 text-accent-light" aria-hidden="true" />
                 {label}

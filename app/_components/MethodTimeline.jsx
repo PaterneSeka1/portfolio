@@ -1,35 +1,71 @@
-import { Reveal } from "./ui"
+import StickyStory from "./motion/scroll/StickyStory"
 
 /**
- * "How I work" as a timeline: horizontal from lg, vertical below. The progress
- * line is drawn by a CSS scroll-driven animation (.timeline-progress): no
- * JavaScript and no scroll-jacking; it is simply fully drawn where the feature
- * is unsupported or motion is reduced.
+ * "How I work" as a narrative (paper tone section).
+ * - Desktop: a sticky panel shows the active step in large type with a
+ *   progress line and an index to jump to any step; the steps scroll by on the
+ *   right and the one crossing the middle becomes active (StickyStory).
+ * - Mobile: a vertical list along a line.
+ * Content never depends on the scroll position: every step is in the list,
+ * readable and reachable with the keyboard; the panel only emphasises.
  */
-export default function MethodTimeline({ steps }) {
+export default function MethodTimeline({ steps, indexLabel }) {
+  const number = (index) => String(index + 1).padStart(2, "0")
   return (
-    <div className="timeline relative mt-14">
-      <div
-        aria-hidden="true"
-        className="absolute top-2 bottom-2 left-[17px] w-px overflow-hidden bg-white/10 lg:top-[17px] lg:right-[calc(100%/6-33px)] lg:bottom-auto lg:left-0 lg:h-px lg:w-auto"
-      >
-        <div className="timeline-progress h-full w-full bg-gradient-to-b from-accent-light via-accent to-accent/40 lg:bg-gradient-to-r" />
+    <StickyStory className="method-story relative mt-14 grid gap-10 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
+      <div aria-hidden="true" className="hidden lg:block">
+        <div className="sticky top-28">
+          <div data-story-panel="" className="method-panel">
+            {steps.map((step, index) => (
+              <div key={step.title} {...(index === 0 ? { "data-active": "" } : {})}>
+                <p className="method-number font-heading leading-none font-extrabold tracking-[-0.06em] text-institutional">
+                  {number(index)}
+                </p>
+                <p className="mt-2 font-heading text-3xl font-bold tracking-tight text-navy">{step.title}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 h-px w-full max-w-sm overflow-hidden bg-navy/15">
+            <span className="method-progress block h-full origin-left bg-accent" />
+          </div>
+        </div>
       </div>
 
-      <ol className="relative grid gap-9 lg:grid-cols-6 lg:gap-5">
-        {steps.map((step, index) => (
-          <Reveal as="li" key={step.title} index={index} className="relative pl-14 lg:pt-14 lg:pl-0">
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 flex h-[35px] w-[35px] items-center justify-center rounded-full border border-accent-light/40 bg-ink font-heading text-xs font-bold text-accent-light shadow-[0_0_0_6px_var(--color-ink)]"
+      <div>
+        {indexLabel && (
+          <nav aria-label={indexLabel} className="mb-8 hidden flex-wrap gap-2 lg:flex">
+            {steps.map((step, index) => (
+              <a
+                key={step.title}
+                href={`#method-step-${index + 1}`}
+                className="inline-flex min-h-9 items-center rounded-full border border-navy/15 px-3 text-xs font-semibold text-navy/70 transition-surface hover:border-accent hover:text-accent"
+              >
+                {number(index)} · {step.title}
+              </a>
+            ))}
+          </nav>
+        )}
+        <ol className="method-list relative">
+          {steps.map((step, index) => (
+            <li
+              key={step.title}
+              id={`method-step-${index + 1}`}
+              data-story-step=""
+              tabIndex={-1}
+              className="method-step relative border-t border-navy/10 py-8 pl-14 outline-none lg:min-h-[30vh] lg:py-10 lg:pl-0"
             >
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 className="font-heading text-lg font-semibold text-white">{step.title}</h3>
-            <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-white/65 lg:text-sm">{step.text}</p>
-          </Reveal>
-        ))}
-      </ol>
-    </div>
+              <span
+                aria-hidden="true"
+                className="absolute top-8 left-0 flex h-9 w-9 items-center justify-center rounded-full border border-institutional/30 bg-gray-light font-heading text-xs font-bold text-institutional lg:static lg:mb-5"
+              >
+                {number(index)}
+              </span>
+              <h3 className="font-heading text-xl font-semibold text-navy sm:text-2xl">{step.title}</h3>
+              <p className="mt-3 max-w-md text-base leading-relaxed text-navy/70 sm:text-[17px]">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </StickyStory>
   )
 }

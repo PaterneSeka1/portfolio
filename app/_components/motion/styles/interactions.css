@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Paterne Motion Kit — pointer interactions. All values come from CSS
+   variables written by small client islands (no React render per frame).
+   Pointer effects only exist on fine pointers with motion allowed.
+   ========================================================================== */
+
+/* ---- PointerTilt: --tilt-x / --tilt-y in [-1, 1] ------------------------ */
+.tilt-stage {
+  perspective: var(--tilt-perspective, 1600px);
+}
+.tilt-scene {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  transform: rotateX(calc(var(--tilt-y) * var(--tilt-max-x, 3deg) * -1 * var(--pm-pointer)))
+    rotateY(calc(var(--tilt-x) * var(--tilt-max-y, 4deg) * var(--pm-pointer)));
+  transform-style: preserve-3d;
+}
+.tilt-layer {
+  transform: translate3d(
+    calc(var(--tilt-x, 0) * var(--depth, 0) * 1px * var(--pm-pointer)),
+    calc(var(--tilt-y, 0) * var(--depth, 0) * 1px * var(--pm-pointer)),
+    0
+  );
+}
+/* Lerped in JS, so only a short smoothing transition (none while tracking). */
+.tilt-scene,
+.tilt-layer {
+  transition: transform var(--pm-duration-component) var(--pm-ease-standard);
+}
+.tilt-scene[data-tracking],
+.tilt-scene[data-tracking] .tilt-layer {
+  transition: none;
+}
+
+/* ---- Magnetic: --mag-x / --mag-y in px ---------------------------------- */
+.pm-magnetic {
+  display: inline-flex;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 400ms var(--pm-ease-emphasized);
+}
+.pm-magnetic[data-tracking] {
+  transition: transform 120ms linear;
+}
+/* Inner label follows a little further: a sense of depth (R2). */
+.pm-magnetic [data-magnetic-inner] {
+  display: inline-flex;
+  transform: translate3d(calc(var(--mag-x, 0px) * 0.35), calc(var(--mag-y, 0px) * 0.35), 0);
+  transition: inherit;
+}
+
+/* ---- Spotlight: --spot-x / --spot-y in px, --spot-o opacity ------------- */
+.pm-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.pm-spotlight::before,
+.pm-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--spot-o, 0) * var(--pm-pointer, 1));
+  transition: opacity var(--pm-duration-component) var(--pm-ease-standard);
+}
+/* Surface light. */
+.pm-spotlight::before {
+  z-index: -1;
+  background: radial-gradient(
+    var(--spot-size, 420px) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, rgb(124 178 255 / 0.1)),
+    transparent 70%
+  );
+}
+/* Border glow following the pointer (masked to the 1 px border). */
+.pm-spotlight::after {
+  z-index: 1;
+  padding: 1px;
+  background: radial-gradient(
+    calc(var(--spot-size, 420px) * 0.6) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-border, rgb(124 178 255 / 0.55)),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* ---- Custom cursor (R2: 6 px dot + 44 px ring, ring grows on targets) --- */
+.pm-cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--pm-duration-component) var(--pm-ease-standard);
+}
+.pm-cursor[data-visible] {
+  opacity: 1;
+}
+.pm-cursor-dot,
+.pm-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  will-change: transform;
+}
+.pm-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--pm-accent);
+}
+.pm-cursor-ring {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 1px solid color-mix(in srgb, var(--pm-accent) 55%, transparent);
+}
+.pm-cursor-ring > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transition:
+    scale var(--pm-duration-component) var(--pm-ease-enter),
+    background-color var(--pm-duration-component) var(--pm-ease-standard);
+}
+.pm-cursor[data-target] .pm-cursor-ring {
+  border-color: transparent;
+}
+.pm-cursor[data-target] .pm-cursor-ring > span {
+  scale: 2;
+  background: color-mix(in srgb, var(--pm-accent) 14%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--pm-accent) 45%, transparent);
+  outline-offset: -1px;
+}
+.pm-cursor[data-pressed] .pm-cursor-ring > span {
+  scale: 0.8;
+}
+
+/* ---- Hover image preview (secondary projects list) ---------------------- */
+.pm-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  width: var(--preview-width, 320px);
+  aspect-ratio: 16 / 10;
+  opacity: 0;
+  scale: 0.85;
+  rotate: -3deg;
+  transition:
+    opacity var(--pm-duration-component) var(--pm-ease-enter),
+    scale var(--pm-duration-component) var(--pm-ease-enter),
+    rotate var(--pm-duration-editorial) var(--pm-ease-enter);
+}
+.pm-preview[data-visible] {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+}
+
+/* ---- Press feedback ------------------------------------------------------ */
+:root[data-motion-active] .pm-press {
+  transition: scale var(--pm-duration-feedback) var(--pm-ease-standard);
+}
+:root[data-motion-active] .pm-press:active {
+  scale: 0.97;
+}
+
+/* Text fields keep the native caret / cursor only. */
+.pm-cursor[data-hidden-native] {
+  opacity: 0;
+}

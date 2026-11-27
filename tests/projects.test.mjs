@@ -37,3 +37,11 @@ test("isPrivateProject", () => {
   assert.equal(isPrivateProject(project("a")), true)
   assert.equal(isPrivateProject(project("a", { visibility: "public" })), false)
 })
+
+test("projectGridSlot alternates large, offset and wide cards", async () => {
+  const { projectGridSlot } = await import("../lib/projects.js")
+  assert.deepEqual([0, 1, 2].map((i) => projectGridSlot(i, 3).layout), ["tall", "tall", "wide"])
+  assert.equal(projectGridSlot(0, 1).layout, "wide", "a lone card is wide")
+  assert.equal(projectGridSlot(3, 4).layout, "wide", "a lone last card is wide")
+  assert.match(projectGridSlot(1, 2).className, /col-span-5/)
+})

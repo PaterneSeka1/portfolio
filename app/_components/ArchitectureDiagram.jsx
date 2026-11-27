@@ -31,7 +31,7 @@ function Node({ label, detail, highlight }) {
   return (
     <div
       className={`rounded-card border px-4 py-3 text-center transition-surface hover:border-white/25 ${
-        highlight ? "border-accent/50 bg-accent/10" : "border-white/10 bg-white/[0.04]"
+        highlight ? "border-accent/50 bg-accent/10" : "border-white/10 bg-white/4"
       }`}
     >
       <p className="font-heading text-sm font-semibold text-white sm:text-[15px]">{label}</p>
@@ -42,10 +42,14 @@ function Node({ label, detail, highlight }) {
 
 const BRANCH_COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }
 
+/** Connector: a line with a packet travelling down once revealed, then an arrowhead. */
 function Arrow() {
   return (
-    <div className="flex justify-center py-1.5 text-white/30" aria-hidden="true">
-      <ArrowDown size={18} />
+    <div className="flex flex-col items-center py-1 text-white/30" aria-hidden="true">
+      <span className="diagram-connector relative block h-6 w-px overflow-hidden bg-white/15">
+        <span className="diagram-packet absolute inset-x-0 top-0 h-full bg-linear-to-b from-transparent via-accent-light to-transparent" />
+      </span>
+      <ArrowDown size={14} className="-mt-1" />
     </div>
   )
 }

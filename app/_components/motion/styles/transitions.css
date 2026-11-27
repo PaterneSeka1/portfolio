@@ -1,0 +1,303 @@
+/* ==========================================================================
+   Paterne Motion Kit — intro, page transitions, menus, presence.
+   ========================================================================== */
+
+/* ---- Intro sequence (first visit of the tab only) ----------------------- */
+/* Hero timelines start after this offset (0 on repeat visits). */
+:root {
+  --intro-offset: 0ms;
+}
+:root[data-motion-active][data-intro="full"] {
+  --intro-offset: 1050ms;
+}
+
+.pm-intro {
+  display: none;
+}
+:root[data-motion-active][data-intro="full"] .pm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: var(--intro-bg, var(--pm-surface));
+  color: var(--intro-fg, var(--pm-accent));
+  /* Self-terminating: the curtain lifts and hides itself even if JS fails. */
+  animation:
+    pm-curtain-up 900ms var(--pm-ease-mask) 1000ms both,
+    pm-hide 1ms linear 1950ms forwards;
+}
+.pm-intro-mark {
+  width: clamp(3.5rem, 9vw, 6rem);
+  height: auto;
+  overflow: visible;
+}
+.pm-intro-mark :is(polygon, path) {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--path-length, 2400);
+  stroke-dashoffset: var(--path-length, 2400);
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-mark :is(polygon, path) {
+  animation:
+    pm-draw 800ms var(--pm-ease-enter) both,
+    pm-fill 400ms var(--pm-ease-standard) 600ms both;
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-mark :is(polygon, path):nth-child(2) {
+  animation-delay: 120ms, 700ms;
+}
+:root[data-motion-active][data-intro="full"] .pm-intro-mark {
+  animation: pm-mark-out 700ms var(--pm-ease-mask) 1000ms both;
+}
+
+@keyframes pm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pm-fill {
+  to {
+    fill-opacity: 1;
+    stroke-width: 0;
+  }
+}
+@keyframes pm-curtain-up {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes pm-mark-out {
+  to {
+    translate: 0 -40px;
+    opacity: 0;
+  }
+}
+/* Constant keyframes: the result never depends on the exact end progress
+   (a 1 ms animation can finish at 1 − ε, which keeps a discrete property such
+   as visibility at its start value). `forwards` only: no effect during the delay. */
+@keyframes pm-hide {
+  from,
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---- AnimatedSVG: polygons / paths draw then fill when revealed --------- */
+.pm-monogram :is(polygon, path) {
+  stroke: currentColor;
+  stroke-width: var(--monogram-stroke, 4);
+  stroke-linejoin: round;
+}
+:root[data-motion-active] .pm-monogram[data-reveal] :is(polygon, path) {
+  stroke-dasharray: var(--path-length, 2400);
+  transition:
+    stroke-dashoffset 1400ms var(--pm-ease-enter) calc(var(--pi, 0) * 160ms),
+    fill-opacity 700ms var(--pm-ease-standard) calc(900ms + var(--pi, 0) * 160ms);
+}
+:root[data-motion-active] .pm-monogram[data-reveal]:not([data-revealed]) {
+  opacity: 1;
+  translate: none;
+}
+:root[data-motion-active] .pm-monogram[data-reveal]:not([data-revealed]) :is(polygon, path) {
+  stroke-dashoffset: var(--path-length, 2400);
+  fill-opacity: 0;
+}
+
+/* ---- Page transitions (View Transitions API, progressive) --------------- */
+/* Old page sinks and dims; new page rises behind a mask (R2 curtain, no wait). */
+::view-transition-old(.pm-page) {
+  animation: pm-page-out 520ms var(--pm-ease-mask) both;
+}
+::view-transition-new(.pm-page) {
+  animation: pm-page-in 760ms var(--pm-ease-mask) both;
+}
+::view-transition-group(.pm-morph) {
+  animation-duration: 720ms;
+  animation-timing-function: var(--pm-ease-mask);
+}
+@keyframes pm-page-out {
+  to {
+    opacity: 0;
+    translate: 0 -48px;
+    scale: 0.98;
+  }
+}
+@keyframes pm-page-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+    translate: 0 64px;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"])::view-transition-group(*),
+  :root:not([data-motion="full"])::view-transition-old(*),
+  :root:not([data-motion="full"])::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root[data-motion="reduced"]::view-transition-group(*),
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* ---- Fullscreen menu: circle mask from the toggle (R2) ------------------ */
+.pm-menu {
+  --menu-x: calc(100% - 2.5rem);
+  --menu-y: 2rem;
+}
+:root[data-motion-active] .pm-menu {
+  transition:
+    clip-path 800ms var(--pm-ease-mask),
+    visibility 0s linear 800ms;
+}
+.pm-menu:not([data-open]) {
+  visibility: hidden;
+  clip-path: circle(0 at var(--menu-x) var(--menu-y));
+}
+.pm-menu[data-open] {
+  visibility: visible;
+  clip-path: circle(160% at var(--menu-x) var(--menu-y));
+}
+:root[data-motion-active] .pm-menu[data-open] {
+  transition: clip-path 800ms var(--pm-ease-mask);
+}
+:root[data-motion-active] .pm-menu [data-menu-item] {
+  transition:
+    translate 600ms var(--pm-ease-enter) calc(220ms + var(--i, 0) * 60ms),
+    opacity 600ms var(--pm-ease-enter) calc(220ms + var(--i, 0) * 60ms);
+}
+:root[data-motion-active] .pm-menu:not([data-open]) [data-menu-item] {
+  translate: 0 110%;
+  opacity: 0;
+  transition-duration: 250ms;
+  transition-delay: 0ms;
+}
+
+/* ---- Hamburger morph ----------------------------------------------------- */
+.pm-burger {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 14px;
+}
+.pm-burger > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    translate var(--pm-duration-component) var(--pm-ease-mask),
+    rotate var(--pm-duration-component) var(--pm-ease-mask),
+    scale var(--pm-duration-component) var(--pm-ease-mask),
+    opacity var(--pm-duration-micro) var(--pm-ease-standard);
+}
+.pm-burger > span:nth-child(1) {
+  top: 0;
+}
+.pm-burger > span:nth-child(2) {
+  top: 6px;
+  transform-origin: right;
+}
+.pm-burger > span:nth-child(3) {
+  top: 12px;
+}
+[aria-expanded="true"] .pm-burger > span:nth-child(1) {
+  translate: 0 6px;
+  rotate: 45deg;
+}
+[aria-expanded="true"] .pm-burger > span:nth-child(2) {
+  scale: 0 1;
+  opacity: 0;
+}
+[aria-expanded="true"] .pm-burger > span:nth-child(3) {
+  translate: 0 -6px;
+  rotate: -45deg;
+}
+
+/* ---- Presence: enter / exit of conditionally shown blocks --------------- */
+:root[data-motion-active] [data-presence] {
+  animation: pm-presence-in var(--pm-duration-component) var(--pm-ease-enter) both;
+}
+:root[data-motion-active] [data-presence="pop"] {
+  animation-name: pm-presence-pop;
+  animation-timing-function: var(--pm-ease-emphasized);
+}
+:root[data-motion-active] [data-presence="shake"] {
+  animation: pm-shake 420ms var(--pm-ease-standard) both;
+}
+@keyframes pm-presence-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--pm-distance-sm);
+  }
+}
+@keyframes pm-presence-pop {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@keyframes pm-shake {
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+  40%,
+  80% {
+    translate: 6px 0;
+  }
+}
+
+/* ---- Success check (SVG stroke draw) ------------------------------------ */
+.pm-check :is(circle, path) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-motion-active] .pm-check circle {
+  stroke-dasharray: 76;
+  animation: pm-check-draw 600ms var(--pm-ease-enter) both;
+  --_from: 76;
+}
+:root[data-motion-active] .pm-check path {
+  stroke-dasharray: 20;
+  animation: pm-check-draw 420ms var(--pm-ease-enter) 380ms both;
+  --_from: 20;
+}
+@keyframes pm-check-draw {
+  from {
+    stroke-dashoffset: var(--_from);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pm-intro-inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+.pm-intro-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}

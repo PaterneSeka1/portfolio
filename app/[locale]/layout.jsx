@@ -3,7 +3,11 @@ import { sora, inter } from "../fonts";
 import "../globals.css";
 import Navbar from "../_components/Navbar";
 import Footer from "../_components/Footer";
-import MotionObserver from "../_components/motion/MotionObserver";
+import MotionObserver from "../_components/motion/core/MotionObserver"
+import MotionProvider from "../_components/motion/core/MotionProvider"
+import PageTransition from "../_components/motion/transitions/PageTransition"
+import CustomCursor from "../_components/motion/interactions/CustomCursor"
+import { motionBootScript } from "../_components/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
 import { getDictionary } from "../../lib/i18n";
 import { isLocale, locales } from "../../lib/i18n/config";
@@ -50,21 +54,27 @@ export default async function LocaleLayout({ children, params }) {
   const profile = await getLocalizedProfile(locale);
 
   return (
-    <html lang={locale}>
+    // suppressHydrationWarning: the boot script sets data-motion* on <html> before hydration.
+    <html lang={locale} suppressHydrationWarning>
       <body className={`${sora.variable} ${inter.variable} site antialiased`}>
+        {/* Before first paint: motion preference, reduced motion and first-visit intro. */}
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript() }} />
+        <MotionProvider profile="cinematic">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-control focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
         >
           {dict.a11y.skipToContent}
         </a>
         <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
         <Footer locale={locale} dict={dict} profile={profile} />
         <MotionObserver />
+        <CustomCursor />
         <AnalyticsListener />
+        </MotionProvider>
       </body>
     </html>
   );

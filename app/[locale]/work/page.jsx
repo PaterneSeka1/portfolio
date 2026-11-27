@@ -1,9 +1,9 @@
-import CtaBanner from "../../_components/CtaBanner"
 import { ArchiveProjectItem, ProjectCard } from "../../_components/ProjectCards"
 import { Container, Reveal, SectionHeader } from "../../_components/ui"
 import { getDictionary } from "../../../lib/i18n"
-import { localePath } from "../../../lib/i18n/config"
 import { getProjects } from "../../../lib/db/projects"
+import { projectGridSlot } from "../../../lib/projects"
+import HoverImagePreview from "../../_components/motion/interactions/HoverImagePreview"
 import { buildMetadata } from "../../../lib/seo"
 
 export const dynamic = "force-dynamic"
@@ -25,7 +25,7 @@ export default async function WorkPage({ params }) {
   return (
     <>
       <Container className="pt-14 pb-6 sm:pt-20">
-        <SectionHeader as="h1" title={work.title} intro={work.intro} />
+        <SectionHeader as="h1" size="display" trigger="load" title={work.title} intro={work.intro} />
       </Container>
 
       {projects.length === 0 && (
@@ -40,18 +40,22 @@ export default async function WorkPage({ params }) {
             <h2 id="featured-work" className="mb-8 text-xs font-semibold tracking-[0.18em] text-accent-light uppercase">
               {work.featuredTitle}
             </h2>
-            <ul className="grid gap-6 md:grid-cols-2">
-              {featured.map((project, index) => (
-                <Reveal as="li" key={project.slug} index={index % 2}>
-                  <ProjectCard
-                    project={project}
-                    locale={locale}
-                    work={work}
-                    sketchLabel={dict.hero.showcase.sketchNote}
-                    priority={index < 2 && Boolean(project.images?.[0])}
-                  />
-                </Reveal>
-              ))}
+            <ul className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+              {featured.map((project, index) => {
+                const slot = projectGridSlot(index, featured.length)
+                return (
+                  <Reveal as="li" key={project.slug} index={index % 2} className={slot.className}>
+                    <ProjectCard
+                      project={project}
+                      locale={locale}
+                      work={work}
+                      layout={slot.layout}
+                      sketchLabel={dict.hero.showcase.sketchNote}
+                      priority={index < 2 && Boolean(project.images?.[0])}
+                    />
+                  </Reveal>
+                )
+              })}
             </ul>
           </Container>
         </section>
@@ -66,21 +70,17 @@ export default async function WorkPage({ params }) {
               </h2>
               <p className="mt-2 text-white/60">{work.otherIntro}</p>
             </Reveal>
-            <Reveal as="ul" stagger className="grid gap-4">
-              {others.map((project, index) => (
-                <ArchiveProjectItem key={project.slug} project={project} locale={locale} work={work} index={index} />
-              ))}
-            </Reveal>
+            <HoverImagePreview>
+              <Reveal as="ul" stagger>
+                {others.map((project, index) => (
+                  <ArchiveProjectItem key={project.slug} project={project} locale={locale} work={work} index={index} />
+                ))}
+              </Reveal>
+            </HoverImagePreview>
           </Container>
         </section>
       )}
 
-      <CtaBanner
-        title={dict.cta.title}
-        text={dict.cta.text}
-        href={localePath(locale, "/contact")}
-        button={dict.cta.button}
-      />
     </>
   )
 }
