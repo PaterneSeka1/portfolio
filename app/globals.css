@@ -478,24 +478,44 @@ body.site select:focus-visible {
   animation: none;
 }
 
-.nav-indicator {
+/* Hover halo: soft, borderless, follows the pointer. */
+.nav-hover {
   position: absolute;
   top: 50%;
   left: 0;
-  height: 2.5rem;
-  width: var(--ind-w, 0px);
-  translate: var(--ind-x, 0px) -50%;
-  opacity: var(--ind-o, 0);
+  height: 2.25rem;
+  width: var(--hov-w, 0px);
+  translate: var(--hov-x, 0px) -50%;
+  opacity: var(--hov-o, 0);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.055);
   pointer-events: none;
 }
-:root[data-motion-active] .nav-indicator {
+/* Current page: a thin accent line under the label (S5 technical line). */
+.nav-active {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0;
+  height: 2px;
+  width: var(--act-w, 0px);
+  translate: var(--act-x, 0px) 0;
+  opacity: var(--act-o, 0);
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+  box-shadow: 0 0 12px rgb(124 178 255 / 0.55);
+  pointer-events: none;
+}
+:root[data-motion-active] .nav-hover {
   transition:
-    translate 450ms var(--pm-ease-enter),
-    width 450ms var(--pm-ease-enter),
-    opacity var(--pm-duration-micro) var(--pm-ease-standard);
+    translate 420ms var(--pm-ease-enter),
+    width 420ms var(--pm-ease-enter),
+    opacity 250ms var(--pm-ease-standard);
+}
+:root[data-motion-active] .nav-active {
+  transition:
+    translate 650ms var(--pm-ease-mask),
+    width 650ms var(--pm-ease-mask),
+    opacity 250ms var(--pm-ease-standard);
 }
 
 /* Logo: the tile turns a quarter of a degree, the mark pops (micro-interaction). */

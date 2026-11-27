@@ -89,22 +89,31 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
     })
   }, [])
 
-  // Sliding indicator: follows the hovered / focused link, rests on the current page.
+  // Two indicators, measured against the list (each link sits in a positioned
+  // <li>, so offsetLeft would always be 0):
+  // - hover halo: follows the hovered / focused link, fades out on leave;
+  // - active line: under the current page's label, slides between pages.
   const moveIndicator = useCallback((target) => {
     const list = listRef.current
     if (!list) return
-    const link = target ?? list.querySelector('[aria-current="page"]')
-    if (!link) {
-      list.style.setProperty("--ind-o", "0")
+    const listRect = list.getBoundingClientRect()
+    if (target) {
+      const rect = target.getBoundingClientRect()
+      list.style.setProperty("--hov-x", `${rect.left - listRect.left}px`)
+      list.style.setProperty("--hov-w", `${rect.width}px`)
+      list.style.setProperty("--hov-o", "1")
       return
     }
-    // Measured against the list: each link sits in a positioned <li>, so its
-    // offsetLeft would always be 0 (the indicator stayed on the first item).
-    const listRect = list.getBoundingClientRect()
-    const linkRect = link.getBoundingClientRect()
-    list.style.setProperty("--ind-x", `${linkRect.left - listRect.left}px`)
-    list.style.setProperty("--ind-w", `${linkRect.width}px`)
-    list.style.setProperty("--ind-o", "1")
+    list.style.setProperty("--hov-o", "0")
+    const label = list.querySelector('[aria-current="page"] .pm-roll')
+    if (!label) {
+      list.style.setProperty("--act-o", "0")
+      return
+    }
+    const rect = label.getBoundingClientRect()
+    list.style.setProperty("--act-x", `${rect.left - listRect.left}px`)
+    list.style.setProperty("--act-w", `${rect.width}px`)
+    list.style.setProperty("--act-o", "1")
   }, [])
 
   useLayoutEffect(() => {
@@ -159,7 +168,8 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
               if (!event.currentTarget.contains(event.relatedTarget)) moveIndicator()
             }}
           >
-            <span aria-hidden="true" className="nav-indicator" />
+            <span aria-hidden="true" className="nav-hover" />
+            <span aria-hidden="true" className="nav-active" />
             {ITEMS.map((item) => {
               const active = isActive(current, item.path)
               return (
@@ -170,7 +180,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
                     onPointerEnter={(event) => moveIndicator(event.currentTarget)}
                     onFocus={(event) => moveIndicator(event.currentTarget)}
                     className={`relative inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition-surface ${
-                      active ? "text-white" : "text-white/65 hover:text-white"
+                      active ? "text-white" : "text-white/60 hover:text-white"
                     }`}
                   >
                     <RollingText>{nav[item.key]}</RollingText>

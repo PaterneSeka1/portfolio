@@ -146,10 +146,11 @@ test("navigation indicator rests on the current page", async ({ page, isMobile }
     await page.waitForLoadState("networkidle")
     const link = page.locator(".nav-list a[aria-current='page']")
     await expect(link).toContainText(label)
+    const labelBox = link.locator(".pm-roll")
     const [linkBox, listBox, x] = await Promise.all([
-      link.boundingBox(),
+      labelBox.boundingBox(),
       page.locator(".nav-list").boundingBox(),
-      page.locator(".nav-list").evaluate((list) => Number.parseFloat(list.style.getPropertyValue("--ind-x"))),
+      page.locator(".nav-list").evaluate((list) => Number.parseFloat(list.style.getPropertyValue("--act-x"))),
     ])
     expect(Math.abs(listBox!.x + x - linkBox!.x), path).toBeLessThan(2)
   }
