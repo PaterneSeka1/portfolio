@@ -14,6 +14,8 @@
   --color-institutional: #133a7c;
   --color-accent: #2563eb;
   --color-gray-light: #f1f3f6;
+  /* Light section on the dark site: dimmed blue-grey, not white (no glare). */
+  --color-paper: #d6dde7;
 
   /* Public site (dark theme) surfaces, from deepest to most raised. */
   --color-ink: #09131e;
@@ -230,10 +232,11 @@ body.site select:focus-visible {
 .tone-paper :is(a, button):focus-visible {
   outline-color: var(--color-accent);
 }
+/* Dimmed paper rather than near-white: the tonal shift stays, the glare goes. */
 .tone-paper-bg {
   background:
-    radial-gradient(60% 40% at 85% 0%, rgb(37 99 235 / 0.1), transparent 70%),
-    var(--color-gray-light);
+    radial-gradient(60% 40% at 85% 0%, rgb(37 99 235 / 0.12), transparent 70%),
+    var(--color-paper);
 }
 /* The sheet widens from an inset card to full width while it enters. */
 @supports (animation-timeline: view()) {
@@ -1025,8 +1028,28 @@ body.site select:focus-visible {
   scale: 1;
   opacity: 1;
 }
+/* Floating back-to-top button: hidden until the page is scrolled. */
+.back-to-top {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 12px;
+  transition:
+    opacity 250ms ease,
+    translate 250ms ease,
+    visibility 0s linear 250ms,
+    background-color 200ms ease;
+}
+.back-to-top[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+:root:not([data-motion-active]) .back-to-top {
+  translate: none;
+}
 @media (hover: hover) {
-  :root[data-motion-active] .group:hover .footer-top-arrow {
+  :root[data-motion-active] .back-to-top:hover .back-to-top-arrow {
     animation: arrow-up-loop 500ms var(--pm-ease-enter);
   }
 }
@@ -1037,14 +1060,6 @@ body.site select:focus-visible {
   46% {
     translate: 0 150%;
   }
-}
-.site-footer .pm-prefs-legend {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
-  opacity: 1;
 }
 
 /* Motion Lab: pause every keyframe animation of the preview. */

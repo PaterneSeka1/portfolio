@@ -5,6 +5,7 @@ import Navbar from "../_components/Navbar";
 import Footer from "../_components/Footer";
 import MotionObserver from "../_components/motion/core/MotionObserver"
 import MotionProvider from "../_components/motion/core/MotionProvider"
+import BackToTop from "../_components/BackToTop"
 import PageTransition from "../_components/motion/transitions/PageTransition"
 import CustomCursor from "../_components/motion/interactions/CustomCursor"
 import { motionBootScript } from "../_components/motion/core/motion.utils";
@@ -71,6 +72,7 @@ export default async function LocaleLayout({ children, params }) {
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer locale={locale} dict={dict} profile={profile} />
+        <BackToTop label={dict.footer.backToTop} />
         <MotionObserver />
         <CustomCursor />
         <AnalyticsListener />

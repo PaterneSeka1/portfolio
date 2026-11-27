@@ -1,11 +1,10 @@
 import Link from "next/link"
-import { ArrowRight, ArrowUp, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
 import Logo, { MonogramShapes } from "./Logo"
 import { Eyebrow } from "./ui"
 import SplitText from "./motion/text/SplitText"
 import RollingText from "./motion/text/RollingText"
 import MagneticButton from "./motion/interactions/MagneticButton"
-import MotionPreferences from "./motion/core/MotionPreferences"
 import AnimatedSVG from "./motion/visuals/AnimatedSVG"
 import { localePath } from "../../lib/i18n/config"
 
@@ -16,8 +15,8 @@ const footerLink = "group inline-flex min-h-10 items-center gap-2 text-white/65 
 /**
  * Closing of every page (R2 "Parlons de votre projet."):
  * a large statement revealed by mask (S1), a round magnetic call to action
- * (S6), the PS monogram drawing itself (S2), then the useful links, the motion
- * preference and a way back to the top.
+ * (S6), the PS monogram drawing itself (S2), then the useful links.
+ * Motion follows the OS setting only; the way back to the top is <BackToTop>.
  */
 export default function Footer({ locale, dict, profile }) {
   const year = new Date().getFullYear()
@@ -70,7 +69,7 @@ export default function Footer({ locale, dict, profile }) {
         </div>
       </div>
 
-      <div className="relative mx-auto grid max-w-page gap-10 border-t border-line px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid max-w-page gap-10 border-t border-line px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <Logo className="h-10 w-10" />
@@ -116,15 +115,6 @@ export default function Footer({ locale, dict, profile }) {
           </ul>
         </div>
 
-        <div className="flex flex-col items-start gap-6">
-          <MotionPreferences labels={dict.footer.motion} className="text-white" />
-          <a href="#main" className="group inline-flex min-h-10 items-center gap-2 text-sm font-medium text-white/65 transition-surface hover:text-white">
-            <span className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white/15 transition-surface group-hover:border-accent-light/60">
-              <ArrowUp size={15} aria-hidden="true" className="footer-top-arrow" />
-            </span>
-            <RollingText>{dict.footer.backToTop}</RollingText>
-          </a>
-        </div>
       </div>
 
       <div className="relative border-t border-line">

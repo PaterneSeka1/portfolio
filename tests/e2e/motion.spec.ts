@@ -32,31 +32,34 @@ test.describe("intro and hero", () => {
 })
 
 test.describe("motion preference", () => {
-  test("choosing Réduites reveals everything live, Auto restores motion", async ({ page }) => {
+  test("no visitor-facing motion selector: animations follow the OS only", async ({ page }) => {
     await page.goto("/")
-    await page.getByRole("radio", { name: "Réduites" }).check()
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced")
-    await expect(page.locator("html")).not.toHaveAttribute("data-motion-active", "")
-    const hidden = await page.evaluate(
-      () => Array.from(document.querySelectorAll("[data-reveal]")).filter((n) => !n.hasAttribute("data-revealed")).length,
-    )
-    expect(hidden).toBe(0)
-    await page.reload()
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced")
-    await page.getByRole("radio", { name: "Auto" }).check()
+    await expect(page.locator(".pm-prefs")).toHaveCount(0)
     await expect(page.locator("html")).toHaveAttribute("data-motion-active", "")
   })
 
   test.describe("with the OS reduced-motion setting", () => {
     test.use({ reducedMotion: "reduce" })
-    test("no intro, no hidden content, explicit full choice is honoured", async ({ page }) => {
+    test("no intro, no hidden content", async ({ page }) => {
       await page.goto("/")
       await expect(page.locator("html")).not.toHaveAttribute("data-motion-active", "")
       expect(await page.locator(".pm-intro").evaluate((node) => getComputedStyle(node).display)).toBe("none")
       expect(await opacity(page, "#hero-title .pm-char")).toBe(1)
-      await page.getByRole("radio", { name: "Complètes" }).check()
-      await expect(page.locator("html")).toHaveAttribute("data-motion-active", "")
     })
+  })
+})
+
+test.describe("back to top", () => {
+  test("round floating button appears on scroll and returns to the very top", async ({ page }) => {
+    await page.goto("/work")
+    const button = page.getByRole("button", { name: "Retour en haut" })
+    await expect(button).toBeHidden()
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(button).toBeVisible()
+    expect(await button.evaluate((node) => getComputedStyle(node).position)).toBe("fixed")
+    await button.click()
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 }).toBe(0)
+    await expect(page.locator("#main")).toBeFocused()
   })
 })
 

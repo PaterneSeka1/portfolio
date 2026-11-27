@@ -56,7 +56,7 @@ export default function MethodTimeline({ steps, indexLabel }) {
             >
               <span
                 aria-hidden="true"
-                className="absolute top-8 left-0 flex h-9 w-9 items-center justify-center rounded-full border border-institutional/30 bg-gray-light font-heading text-xs font-bold text-institutional lg:static lg:mb-5"
+                className="absolute top-8 left-0 flex h-9 w-9 items-center justify-center rounded-full border border-institutional/30 bg-paper font-heading text-xs font-bold text-institutional lg:static lg:mb-5"
               >
                 {number(index)}
               </span>
