@@ -326,3 +326,167 @@ body.site select:focus-visible {
     opacity: 1;
   }
 }
+
+/* ==========================================================================
+   Hero (docs/motion/MOTION_SYSTEM.md §4). Delays start after the intro
+   curtain (--intro-offset); --d is set per element. --progress comes from the
+   <ScrollScene mode="exit"> wrapping the hero (0 at rest → 1 scrolled out).
+   ========================================================================== */
+/* The intro offset only exists on the page that renders the curtain. */
+:root[data-motion-active][data-intro="full"]:not(:has(.pm-intro)) {
+  --intro-offset: 0ms;
+}
+
+:root[data-motion-active] .hero-in {
+  animation: hero-in 900ms var(--pm-ease-enter) calc(var(--intro-offset) + var(--d, 0ms)) both;
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--pm-distance-md);
+  }
+}
+
+/* Name sized from its longest line so any admin value fits the width. */
+.hero-name {
+  /* 0.665 em ≈ average advance of an uppercase Sora 800 letter: the longest
+     line fills ~98 % of the container, whatever the admin value. */
+  font-size: clamp(2.75rem, calc((min(100vw, 72rem) - 2.5rem) / (var(--name-chars, 7) * 0.665)), 16rem);
+  line-height: 0.84;
+}
+.hero-name .pm-line:nth-child(2) {
+  padding-left: clamp(1.5rem, 14vw, 14rem);
+}
+:root[data-motion-active] .hero-name .pm-line {
+  transition: translate 80ms linear;
+}
+:root[data-motion-active] .hero-name .pm-line:nth-child(1) {
+  translate: calc(var(--progress, 0) * -16vw) 0;
+}
+:root[data-motion-active] .hero-name .pm-line:nth-child(2) {
+  translate: calc(var(--progress, 0) * 16vw) 0;
+}
+
+.hero-portrait {
+  rotate: 3deg;
+}
+:root[data-motion-active] .hero-portrait {
+  translate: 0 calc(var(--progress, 0) * 28vh);
+  rotate: calc(3deg - var(--progress, 0) * 6deg);
+}
+:root[data-motion-active] .hero-portrait-frame {
+  animation: hero-portrait 1100ms var(--pm-ease-mask) calc(var(--intro-offset) + 280ms) both;
+}
+:root[data-motion-active] .hero-portrait-img {
+  animation: hero-portrait-zoom 1800ms var(--pm-ease-enter) calc(var(--intro-offset) + 280ms) both;
+}
+@keyframes hero-portrait {
+  from {
+    clip-path: inset(100% 0 0 0 round 1.25rem);
+  }
+  to {
+    clip-path: inset(0 round 1.25rem);
+  }
+}
+@keyframes hero-portrait-zoom {
+  from {
+    scale: 1.25;
+  }
+}
+
+:root[data-motion-active] .hero-watermark {
+  translate: 0 calc(var(--progress, 0) * 18vh);
+  rotate: calc(var(--progress, 0) * 6deg);
+}
+
+/* Scroll hint: a light that keeps travelling down the line. */
+:root[data-motion-active] .hero-scroll-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--color-accent-light));
+  animation: hero-scroll-line 2.2s var(--pm-ease-mask) calc(var(--intro-offset) + 1.4s) infinite both;
+}
+@keyframes hero-scroll-line {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+
+/* Product stage: a tilted plane that straightens while it enters (R1 3D card,
+   softened), layers separated in depth. Flat and static without motion. */
+.showcase-scene {
+  --_e: 1;
+  --plane-tilt: 16deg;
+}
+@media (min-width: 64rem) {
+  .showcase-scene {
+    --plane-tilt: 26deg;
+  }
+}
+:root[data-motion-active] .showcase-scene {
+  --_e: clamp(0, calc(var(--progress, 0.5) * 2.3 - 0.05), 1);
+}
+:root[data-motion-active] .showcase-plane {
+  transform: perspective(1400px) rotateX(calc((1 - var(--_e)) * var(--plane-tilt)))
+    scale(calc(0.86 + 0.14 * var(--_e)));
+  transform-origin: 50% 0%;
+}
+:root[data-motion-active] .showcase-layer {
+  translate: 0 calc((1 - var(--_e)) * (40px + var(--layer, 0) * 56px));
+  opacity: calc(0.35 + 0.65 * var(--_e));
+}
+:root[data-motion-active] .showcase-chip {
+  opacity: clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1);
+  scale: calc(0.85 + 0.15 * clamp(0, calc((var(--_e) - 0.7) * 5 - var(--ci, 0) * 0.35), 1));
+}
+
+/* ==========================================================================
+   Navigation: hide on scroll down / show on scroll up, sliding indicator.
+   ========================================================================== */
+:root[data-motion-active] .site-header {
+  transition: translate 500ms var(--pm-ease-mask);
+}
+.site-header[data-hidden]:not([data-menu-open]) {
+  translate: 0 -100%;
+}
+.site-header[data-menu-open] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 2.5rem;
+  width: var(--ind-w, 0px);
+  translate: var(--ind-x, 0px) -50%;
+  opacity: var(--ind-o, 0);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  pointer-events: none;
+}
+:root[data-motion-active] .nav-indicator {
+  transition:
+    translate 450ms var(--pm-ease-enter),
+    width 450ms var(--pm-ease-enter),
+    opacity var(--pm-duration-micro) var(--pm-ease-standard);
+}
+
+/* Logo: the tile turns a quarter of a degree, the mark pops (micro-interaction). */
+:root[data-motion-active] .nav-logo {
+  transition: rotate 500ms var(--pm-ease-emphasized), scale 500ms var(--pm-ease-emphasized);
+}
+@media (hover: hover) {
+  :root[data-motion-active] a:hover > .nav-logo {
+    rotate: -8deg;
+    scale: 1.06;
+  }
+}

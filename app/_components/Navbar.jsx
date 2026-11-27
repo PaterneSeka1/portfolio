@@ -1,10 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Download, Menu, X } from "lucide-react"
+import { ArrowUpRight, Download } from "lucide-react"
 import Logo from "./Logo"
+import RollingText from "./motion/text/RollingText"
+import { onScrollFrame } from "./motion/core/motion.loop"
 import { localePath, stripLocale } from "../../lib/i18n/config"
 
 const ITEMS = [
@@ -15,49 +17,123 @@ const ITEMS = [
   { key: "contact", path: "/contact" },
 ]
 
+/** Header hides after this scroll depth when going down (R2: 300 px). */
+const HIDE_AFTER = 320
+
 function isActive(current, path) {
   if (path === "/") return current === "/"
   return current === path || current.startsWith(`${path}/`)
 }
 
+/**
+ * Site header.
+ * - Desktop: hides on scroll down, comes back on scroll up (R1, R2); a pill
+ *   indicator slides to the hovered link and back to the current page; labels
+ *   roll on hover (RollingText).
+ * - Mobile: fullscreen menu opening as a circle from the toggle (R2), burger
+ *   morphing into a cross, links rising one after the other. Escape, tap on an
+ *   empty area or a link closes it; focus moves in and back to the toggle; the
+ *   page behind is inert and does not scroll.
+ * Reduced motion: same states, no movement.
+ */
 export default function Navbar({ locale, nav, a11y, cvUrl }) {
   const pathname = usePathname() ?? "/"
   const current = stripLocale(pathname)
   const [open, setOpen] = useState(false)
   const [openedAt, setOpenedAt] = useState(pathname)
+  const headerRef = useRef(null)
   const toggleRef = useRef(null)
   const menuRef = useRef(null)
+  const listRef = useRef(null)
 
   // Close the mobile menu after navigation (state reset during render, no effect needed).
   if (open && openedAt !== pathname) {
     setOpen(false)
   }
 
+  // Mobile menu: focus, Escape, inert background, scroll lock.
   useEffect(() => {
     if (!open) return
-    // Move focus into the menu so keyboard and screen reader users land on the links.
-    menuRef.current?.querySelector("a")?.focus()
-
+    const firstLink = menuRef.current?.querySelector("a")
+    const focusTimer = window.setTimeout(() => firstLink?.focus(), 60)
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return
       setOpen(false)
       toggleRef.current?.focus()
     }
+    const background = [document.getElementById("main"), document.querySelector("footer")].filter(Boolean)
+    background.forEach((element) => element.setAttribute("inert", ""))
+    const { overflow } = document.documentElement.style
+    document.documentElement.style.overflow = "hidden"
     window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener("keydown", onKeyDown)
+      background.forEach((element) => element.removeAttribute("inert"))
+      document.documentElement.style.overflow = overflow
+    }
   }, [open])
+
+  // Hide on scroll down, show on scroll up; never while focus is inside the header.
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    let lastY = window.scrollY
+    return onScrollFrame(() => {
+      const y = window.scrollY
+      const delta = y - lastY
+      if (Math.abs(delta) < 6) return
+      const hide = delta > 0 && y > HIDE_AFTER && !header.contains(document.activeElement)
+      header.toggleAttribute("data-hidden", hide)
+      lastY = y
+    })
+  }, [])
+
+  // Sliding indicator: follows the hovered / focused link, rests on the current page.
+  const moveIndicator = useCallback((target) => {
+    const list = listRef.current
+    if (!list) return
+    const link = target ?? list.querySelector('[aria-current="page"]')
+    if (!link) {
+      list.style.setProperty("--ind-o", "0")
+      return
+    }
+    list.style.setProperty("--ind-x", `${link.offsetLeft}px`)
+    list.style.setProperty("--ind-w", `${link.offsetWidth}px`)
+    list.style.setProperty("--ind-o", "1")
+  }, [])
+
+  useLayoutEffect(() => {
+    moveIndicator()
+  }, [current, moveIndicator])
+
+  useEffect(() => {
+    const onResize = () => moveIndicator()
+    window.addEventListener("resize", onResize)
+    document.fonts?.ready.then(onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [moveIndicator])
 
   const otherLocale = locale === "fr" ? "en" : "fr"
   const switchHref = localePath(otherLocale, current)
 
   const toggle = () => {
     setOpenedAt(pathname)
+    const rect = toggleRef.current?.getBoundingClientRect()
+    if (rect && menuRef.current) {
+      menuRef.current.style.setProperty("--menu-x", `${rect.left + rect.width / 2}px`)
+      menuRef.current.style.setProperty("--menu-y", `${rect.top + rect.height / 2}px`)
+    }
     setOpen((value) => !value)
   }
 
   return (
     <>
-      <header className="site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md">
+      <header
+        ref={headerRef}
+        data-menu-open={open ? "" : undefined}
+        className="site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md"
+      >
         <nav
           aria-label={a11y.mainNav}
           className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4 sm:px-6"
@@ -67,23 +143,33 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
             className="group flex min-h-11 items-center gap-3 rounded-lg"
             aria-label={`Paterne SEKA — ${nav.home}`}
           >
-            <Logo className="h-9 w-9 transition-surface group-hover:scale-105" />
+            <Logo className="nav-logo h-9 w-9" />
             <span className="font-heading text-[15px] font-bold tracking-tight text-white">Paterne SEKA</span>
           </Link>
 
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul
+            ref={listRef}
+            className="nav-list relative hidden items-center gap-1 md:flex"
+            onPointerLeave={() => moveIndicator()}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) moveIndicator()
+            }}
+          >
+            <span aria-hidden="true" className="nav-indicator" />
             {ITEMS.map((item) => {
               const active = isActive(current, item.path)
               return (
-                <li key={item.key}>
+                <li key={item.key} className="relative">
                   <Link
                     href={localePath(locale, item.path)}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition-surface ${
-                      active ? "bg-white/[0.08] text-white" : "text-white/65 hover:bg-white/[0.05] hover:text-white"
+                    onPointerEnter={(event) => moveIndicator(event.currentTarget)}
+                    onFocus={(event) => moveIndicator(event.currentTarget)}
+                    className={`relative inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition-surface ${
+                      active ? "text-white" : "text-white/65 hover:text-white"
                     }`}
                   >
-                    {nav[item.key]}
+                    <RollingText>{nav[item.key]}</RollingText>
                   </Link>
                 </li>
               )
@@ -110,7 +196,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
                 className="group inline-flex min-h-10 items-center gap-2 rounded-control border border-white/15 px-3.5 text-sm font-medium text-white transition-surface hover:border-white/30 hover:bg-white/[0.06]"
               >
                 <Download size={15} aria-hidden="true" className="transition-surface group-hover:translate-y-px" />
-                {nav.resume}
+                <RollingText>{nav.resume}</RollingText>
               </a>
             )}
           </div>
@@ -124,71 +210,78 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
             aria-controls="mobile-menu"
             aria-label={open ? a11y.closeMenu : a11y.openMenu}
           >
-            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            <span className="pm-burger" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
         </nav>
-
-        {open && (
-          <div
-            id="mobile-menu"
-            ref={menuRef}
-            className="menu-panel relative max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink md:hidden"
-          >
-            <ul className="mx-auto flex max-w-page flex-col px-4 py-3 sm:px-6">
-              {ITEMS.map((item) => {
-                const active = isActive(current, item.path)
-                return (
-                  <li key={item.key}>
-                    <Link
-                      href={localePath(locale, item.path)}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setOpen(false)}
-                      className={`flex min-h-12 items-center justify-between rounded-lg px-3 text-base font-medium transition-surface ${
-                        active ? "bg-white/[0.06] text-white" : "text-white/70 hover:bg-white/[0.04] hover:text-white"
-                      }`}
-                    >
-                      {nav[item.key]}
-                      {active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent-light" />}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-            <div className="mx-auto flex max-w-page flex-col gap-3 border-t border-line px-4 py-4 xs:flex-row sm:px-6">
-              {cvUrl && (
-                <a
-                  href={cvUrl}
-                  download
-                  data-track="cv_download"
-                  data-track-from="mobile_menu"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-control border border-white/15 px-4 text-sm font-medium text-white"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  {nav.downloadResume}
-                </a>
-              )}
-              <Link
-                href={switchHref}
-                hrefLang={otherLocale}
-                lang={otherLocale}
-                onClick={() => setOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-control border border-white/15 px-4 text-sm font-medium text-white"
-              >
-                {nav.switchLanguage}
-              </Link>
-            </div>
-          </div>
-        )}
       </header>
-      {open && (
-        // Tapping outside the panel closes the menu. Outside <header>: its backdrop-filter
-        // would otherwise become the containing block of this fixed layer.
-        <div
-          aria-hidden="true"
-          onClick={() => setOpen(false)}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 bg-ink/60 backdrop-blur-[2px] md:hidden"
-        />
-      )}
+
+      {/* Outside <header>: its backdrop-filter would become the containing block of this fixed panel. */}
+      <nav
+        id="mobile-menu"
+        ref={menuRef}
+        data-open={open ? "" : undefined}
+        aria-label={a11y.mainNav}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return
+          setOpen(false)
+          toggleRef.current?.focus()
+        }}
+        className="pm-menu fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[linear-gradient(160deg,#0f1f30_0%,#09131e_55%,#0b2350_100%)] px-5 pt-24 pb-8 md:hidden"
+      >
+        <ul className="flex flex-col">
+          {ITEMS.map((item, index) => {
+            const active = isActive(current, item.path)
+            return (
+              <li key={item.key} className="overflow-clip border-b border-white/[0.07]">
+                <Link
+                  href={localePath(locale, item.path)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  data-menu-item=""
+                  style={{ "--i": index }}
+                  className={`flex min-h-16 items-baseline gap-4 py-3 font-heading text-[2.15rem] leading-none font-bold tracking-tight xs:text-[2.6rem] ${
+                    active ? "text-white" : "text-white/55"
+                  }`}
+                >
+                  <span aria-hidden="true" className="w-7 font-sans text-xs font-semibold tracking-widest text-accent-light">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {nav[item.key]}
+                  {active && <span aria-hidden="true" className="ml-auto h-2 w-2 self-center rounded-full bg-accent-light" />}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="mt-auto flex flex-col gap-3 pt-10 xs:flex-row" data-menu-item="" style={{ "--i": ITEMS.length }}>
+          {cvUrl && (
+            <a
+              href={cvUrl}
+              download
+              data-track="cv_download"
+              data-track-from="mobile_menu"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-white"
+            >
+              <Download size={16} aria-hidden="true" />
+              {nav.downloadResume}
+            </a>
+          )}
+          <Link
+            href={switchHref}
+            hrefLang={otherLocale}
+            lang={otherLocale}
+            onClick={() => setOpen(false)}
+            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-control border border-white/15 px-4 text-sm font-medium text-white"
+          >
+            {nav.switchLanguage}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </nav>
     </>
   )
 }

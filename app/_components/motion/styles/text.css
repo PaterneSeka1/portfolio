@@ -138,7 +138,7 @@
 /* ---- RotatingText ------------------------------------------------------ */
 .pm-rotate {
   display: inline-grid;
-  vertical-align: bottom;
+  vertical-align: baseline;
   overflow: clip;
   padding-block: 0.1em;
   margin-block: -0.1em;

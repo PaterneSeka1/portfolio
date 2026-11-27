@@ -88,7 +88,7 @@ test.describe("reduced motion", () => {
 test("client navigation, back and forward keep the right page", async ({ page, isMobile }) => {
   await page.goto("/")
   if (isMobile) await page.getByRole("button", { name: /menu/i }).click()
-  await page.locator("header").getByRole("link", { name: /^Réalisations/ }).locator("visible=true").first().click()
+  await page.locator("header, #mobile-menu").getByRole("link", { name: /^Réalisations/ }).locator("visible=true").first().click()
   await expect(page).toHaveURL(/\/work$/)
   await expect(page.locator("h1").first()).toBeVisible()
   await page.goBack()

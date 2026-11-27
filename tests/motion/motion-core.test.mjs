@@ -119,6 +119,9 @@ test("elementProgress for elements crossing and sticky scenes", () => {
   assert.equal(elementProgress(-400, 1600, 800, "pin"), 0.5)
   assert.equal(elementProgress(-2000, 1600, 800, "pin"), 1)
   assert.equal(elementProgress(-10, 600, 800, "pin"), 1, "scene shorter than the viewport")
+  assert.equal(elementProgress(64, 900, 800, "exit"), 0, "hero at rest")
+  assert.equal(elementProgress(-450, 900, 800, "exit"), 0.5)
+  assert.equal(elementProgress(-2000, 900, 800, "exit"), 1)
 })
 
 test("magneticOffset pulls inside the radius only", () => {

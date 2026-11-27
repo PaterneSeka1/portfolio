@@ -20,8 +20,15 @@ export function mapRange(value: number, inMin: number, inMax: number, outMin = 0
  * mode "through": 0 when its top reaches the viewport bottom, 1 when its bottom leaves the top.
  * mode "pin": 0 when its top reaches the viewport top, 1 when its bottom reaches the viewport bottom
  *            (progress of a sticky scene taller than the viewport).
+ * mode "exit": 0 while its top is at (or below) the viewport top, 1 once it has fully left upwards.
  */
-export function elementProgress(top: number, height: number, viewport: number, mode: "through" | "pin" = "through") {
+export function elementProgress(
+  top: number,
+  height: number,
+  viewport: number,
+  mode: "through" | "pin" | "exit" = "through",
+) {
+  if (mode === "exit") return height > 0 ? clamp(-top / height) : 0
   if (mode === "pin") {
     const distance = height - viewport
     return distance <= 0 ? (top <= 0 ? 1 : 0) : clamp(-top / distance)

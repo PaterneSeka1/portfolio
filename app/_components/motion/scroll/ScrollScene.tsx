@@ -11,6 +11,7 @@ import { elementProgress } from "../core/motion.utils.ts"
  *
  * - mode "through" (default): 0 when the element enters at the bottom, 1 when it leaves at the top.
  * - mode "pin": progress of a tall wrapper whose child is position: sticky.
+ * - mode "exit": 0 at rest at the top of the page, 1 once scrolled out (hero exit effects).
  * - rest: value used when motion is not allowed (static layout), default 0 for pin, 0.5 otherwise.
  * - minWidth: px under which the scene stays at rest (e.g. no pinned scene on phones).
  */
@@ -25,7 +26,7 @@ export default function ScrollScene({
   ...props
 }: {
   as?: ElementType
-  mode?: "through" | "pin"
+  mode?: "through" | "pin" | "exit"
   rest?: number
   minWidth?: number
   className?: string
@@ -34,7 +35,7 @@ export default function ScrollScene({
   [key: string]: unknown
 }) {
   const ref = useRef<HTMLElement>(null)
-  const restValue = rest ?? (mode === "pin" ? 0 : 0.5)
+  const restValue = rest ?? (mode === "through" ? 0.5 : 0)
 
   useEffect(() => {
     const element = ref.current
