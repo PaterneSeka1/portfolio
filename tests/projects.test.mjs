@@ -16,11 +16,11 @@ test("projectHighlights falls back to at most three features", () => {
   assert.deepEqual(projectHighlights(project("b", { caseStudy: null })), [])
 })
 
-test("pickShowcaseProjects keeps the configured order and fills missing slots", () => {
+test("pickShowcaseProjects follows the hero ranks chosen in the admin", () => {
   const projects = [
-    project("rh-vedem"),
-    project("scout-ascci"),
-    project("intranet"),
+    project("rh-vedem", { heroRank: 3 }),
+    project("scout-ascci", { heroRank: 2 }),
+    project("intranet", { heroRank: 1 }),
     project("other", { featured: false }),
   ]
   assert.deepEqual(
@@ -29,8 +29,16 @@ test("pickShowcaseProjects keeps the configured order and fills missing slots", 
   )
 })
 
+test("pickShowcaseProjects fills empty or unpublished slots with featured projects", () => {
+  // "intranet" (rank 1) is archived: absent from the published list.
+  const projects = [project("b", { heroRank: 2 }), project("c"), project("d"), project("e", { featured: false })]
+  assert.deepEqual(pickShowcaseProjects(projects).map((p) => p.slug), ["b", "c", "d"])
+  assert.deepEqual(pickShowcaseProjects([project("x", { heroRank: 1, featured: false })]).map((p) => p.slug), ["x"], "a hero pick needs no star")
+})
+
 test("pickShowcaseProjects ignores projects that are not featured", () => {
   assert.deepEqual(pickShowcaseProjects([project("intranet", { featured: false })]), [])
+  assert.deepEqual(pickShowcaseProjects([]), [], "no project at all")
 })
 
 test("isPrivateProject", () => {
