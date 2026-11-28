@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "./lib/auth/session";
 import { defaultLocale, locales } from "./lib/i18n/config";
+import { SESSION_FREE_PATHS } from "./lib/auth/logout";
 
 async function guardAdmin(request) {
   const { pathname, search } = request.nextUrl;
+  // Logout and end of a revoked session must work whatever the cookie state.
+  if (SESSION_FREE_PATHS.includes(pathname)) return NextResponse.next();
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
 

@@ -1,13 +1,12 @@
 import { requireAdmin } from "../../../lib/auth/current-user"
-import { logoutAction } from "../../../lib/auth/actions"
-import { countUnreadMessages } from "../../../lib/db/messages"
+import { getAttentionCounts } from "../../../lib/pwa/attention"
 import AdminShell from "./AdminShell"
 
 export default async function AdminLayout({ children }) {
-  const [session, unread] = await Promise.all([requireAdmin(), countUnreadMessages()])
+  const [session, counts] = await Promise.all([requireAdmin(), getAttentionCounts()])
 
   return (
-    <AdminShell email={session.email} unread={unread} logoutAction={logoutAction}>
+    <AdminShell email={session.email} unread={counts.unread} detected={counts.detected}>
       {children}
     </AdminShell>
   )

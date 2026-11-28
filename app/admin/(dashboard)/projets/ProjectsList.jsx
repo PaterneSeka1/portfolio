@@ -38,6 +38,7 @@ const FILTERS = [
   { key: "brouillons", label: "Brouillons", test: (p) => ["new", "to_complete", "ready"].includes(p.state) },
   { key: "publies", label: "Publiées", test: (p) => ["published", "changes"].includes(p.state) },
   { key: "avalider", label: "À valider", test: (p) => p.state === "changes" },
+  { key: "captures", label: "Sans captures", test: (p) => p.imagesCount === 0 && p.state !== "archived" },
   { key: "avant", label: "Mises en avant", test: (p) => p.featured && p.state !== "archived" },
   { key: "archives", label: "Archivées", test: (p) => p.state === "archived" },
 ]
@@ -141,7 +142,7 @@ function ProjectActions({ project, index, total, canReorder, run, ask }) {
         label={`Actions pour « ${project.title} »`}
         items={[
           { key: "edit", label: "Modifier", icon: FileEdit, onSelect: () => (window.location.href = `/admin/projets/${project.id}`) },
-          { key: "preview", label: "Aperçu", icon: Eye, onSelect: () => window.open(`/work/${project.slug}?preview=1`, "_blank", "noopener") },
+          { key: "preview", label: "Aperçu", icon: Eye, onSelect: () => (window.location.href = `/admin/projets/${project.id}/apercu`) },
           ...statusItems,
           project.status !== "archived" && {
             key: "archive",
@@ -256,7 +257,7 @@ export default function ProjectsList({ projects, initialFilter }) {
     )
   }
 
-  const selectClass = cx(inputBase, "mt-1 h-9 py-1.5 text-sm")
+  const selectClass = cx(inputBase, "mt-1 h-9 py-1.5 text-base sm:text-sm")
 
   return (
     <>

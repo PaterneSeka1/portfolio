@@ -5,6 +5,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { FileText, Save, Upload } from "lucide-react"
+import { markBusy } from "../../_pwa/store"
 import { Button, FormSection, TextArea, TextInput, Toggle, cx } from "../../_ui/primitives"
 import { updateProfileAction } from "../../../../lib/actions/profile"
 import { PROFILE_EN_SPEC, translationPairs } from "../../../../lib/admin/form-fields"
@@ -85,6 +86,11 @@ export default function ProfileEditor({ profile }) {
   const errors = state?.fieldErrors ?? {}
   const en = profile.en ?? {}
   const dirty = editedAt > (state?.success ? state.at : 0)
+  // Unsaved changes: the PWA update reload waits.
+  useEffect(() => {
+    markBusy("profile-editor", dirty)
+    return () => markBusy("profile-editor", false)
+  }, [dirty])
 
   useEffect(() => {
     if (!state?.at) return
@@ -138,7 +144,7 @@ export default function ProfileEditor({ profile }) {
         </div>
       </FormSection>
 
-      <FormSection title="Photo & CV">
+      <FormSection id="cv" title="Photo & CV">
         <div className="grid gap-6 sm:grid-cols-2">
           <FilePicker
             name="heroPhotoFile"
@@ -166,7 +172,7 @@ export default function ProfileEditor({ profile }) {
         </div>
       </FormSection>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 backdrop-blur lg:left-64">
+      <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <span className={cx("mr-auto text-sm", dirty ? "text-amber-700" : "text-navy/50")} aria-live="polite">
             {dirty ? "Modifications non enregistrées" : "Tout est enregistré"}

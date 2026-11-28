@@ -289,7 +289,7 @@ export default function DiscoveryCenter({ items, groups, projects, hasAccount })
           <label htmlFor="discovery-owner" className="sr-only">
             Propriétaire ou organisation
           </label>
-          <select id="discovery-owner" value={owner} onChange={(e) => setOwner(e.target.value)} className={cx(inputBase, "h-10 py-2 text-sm sm:w-48")}>
+          <select id="discovery-owner" value={owner} onChange={(e) => setOwner(e.target.value)} className={cx(inputBase, "h-10 py-2 text-base sm:text-sm sm:w-48")}>
             <option value="">Tous les propriétaires</option>
             {owners.map((o) => (
               <option key={o} value={o}>

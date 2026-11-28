@@ -20,7 +20,7 @@ const BUTTON_SIZES = {
 
 export function buttonClass({ variant = "primary", size = "md", className } = {}) {
   return cx(
-    "inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    "admin-press inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60",
     BUTTON_VARIANTS[variant],
     BUTTON_SIZES[size],
     className
@@ -64,7 +64,7 @@ export function IconButton({ label, icon: Icon, className, size = 18, tone = "de
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors disabled:opacity-40",
+        "admin-press inline-flex h-10 w-10 items-center justify-center rounded-lg disabled:opacity-40",
         tones[tone],
         className
       )}
@@ -190,7 +190,7 @@ export function Skeleton({ className }) {
 /* ---------- Form fields ---------- */
 
 export const inputBase =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-[15px] text-navy placeholder:text-navy/35 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
+  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-[15px] text-navy placeholder:text-navy/35 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
 
 export function Field({ id, label, description, error, required, optional, children, className }) {
   return (
@@ -312,7 +312,7 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
 
 export function FormSection({ id, title, description, children, aside }) {
   return (
-    <Card id={id} className="scroll-mt-24">
+    <Card id={id} className="scroll-mt-36 lg:scroll-mt-24">
       <CardHeader title={title} description={description} actions={aside} />
       <div className="space-y-5 px-5 py-5 sm:px-6">{children}</div>
     </Card>

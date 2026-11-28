@@ -8,11 +8,40 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                String             @id @default(cuid())
+  email             String             @unique
+  passwordHash      String
+  /// Sessions (JWT) issued before this instant are refused: "log out every device",
+  /// password change. Checked by requireAdmin / getSession (lib/auth/current-user.js).
+  sessionsRevokedAt DateTime?
+  pushSubscriptions PushSubscription[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+/// Web Push subscription of one device / browser of the PS Admin PWA.
+/// Never used as a session or an identity: the admin session stays the JWT cookie.
+model PushSubscription {
+  id            String    @id @default(cuid())
+  /// Push service URL (allowlisted hosts only, lib/push/endpoint.js).
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  /// Categories received on this device: messages | github | admin.
+  categories    String[]  @default(["messages", "github", "admin"])
+  /// Short label derived from the user agent ("Android · Chrome"), never the full user agent.
+  label         String?
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastSuccessAt DateTime?
+  lastErrorAt   DateTime?
+  lastError     String?
+  /// Consecutive delivery failures (reset on success); the subscription is removed after too many.
+  failures      Int       @default(0)
+
+  @@index([userId])
 }
 
 model Profile {

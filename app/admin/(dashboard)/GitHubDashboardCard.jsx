@@ -17,10 +17,10 @@ function Item({ href, value, label, tone }) {
 }
 
 /** GitHub part of the dashboard: only what calls for an action. */
-export default function GitHubDashboardCard({ data }) {
+export default function GitHubDashboardCard({ data, className = "mt-6" }) {
   if (!data.hasAccount) {
     return (
-      <Card className="mt-6" aria-labelledby="github-dashboard">
+      <Card className={className} aria-labelledby="github-dashboard">
         <CardHeader
           id="github-dashboard"
           title="Projets détectés sur GitHub"
@@ -37,7 +37,7 @@ export default function GitHubDashboardCard({ data }) {
   }
   const issues = [...data.accountIssues.map((a) => `Compte ${a.login} : ${a.lastError ?? "à reconnecter"}`), ...data.flagged.map((p) => p.reason)]
   return (
-    <Card className="mt-6" aria-labelledby="github-dashboard">
+    <Card className={className} aria-labelledby="github-dashboard">
       <CardHeader
         id="github-dashboard"
         title="Réalisations et GitHub"
