@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import nodemailer from "nodemailer";
 import { contactSchema } from "../../../lib/validation/contact";
 import { createContactMessage } from "../../../lib/db/contact";
@@ -44,6 +44,13 @@ export async function POST(req) {
     console.error("Contact message could not be stored:", error);
     return NextResponse.json({ message: "Échec de l'envoi du message" }, { status: 500 });
   }
+
+  // PS Admin push notification, after the response (generic text: no name, no content).
+  after(async () => {
+    const { notifySafely } = await import("../../../lib/push/send.js");
+    const { countUnreadMessages } = await import("../../../lib/db/messages.js");
+    await notifySafely("message.new", { count: await countUnreadMessages().catch(() => 1) });
+  });
 
   if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
     try {
