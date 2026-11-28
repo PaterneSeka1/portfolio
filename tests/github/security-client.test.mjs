@@ -161,3 +161,14 @@ test("GraphQL partial data is kept, rate limit errors are typed", async () => {
   const limited = fakeFetch([response(200, { errors: [{ type: "RATE_LIMITED", message: "x" }] })])
   await assert.rejects(createGitHubClient({ token: "t", fetch: limited, sleep: noSleep }).graphql("query{x}"), RateLimitError)
 })
+
+test("raw README and manifests are returned as text, JSON responses are parsed", async () => {
+  const reply = (body, type) => async () => new Response(body, { status: 200, headers: { "content-type": type } })
+  const readme = await createGitHubClient({ token: "t", fetch: reply("# Nikola Tesla\nAcadémie", "application/vnd.github.raw+json; charset=utf-8") })
+    .request("/repos/a/b/readme", { accept: "application/vnd.github.raw+json" })
+  assert.equal(readme.data, "# Nikola Tesla\nAcadémie")
+  const manifest = await createGitHubClient({ token: "t", fetch: reply('{"name":"x"}', "application/vnd.github.raw+json") }).request("/repos/a/b/contents/package.json")
+  assert.equal(typeof manifest.data, "string", "a raw manifest stays text (parsed later by the stack detector)")
+  const meta = await createGitHubClient({ token: "t", fetch: reply('{"full_name":"a/b"}', "application/json; charset=utf-8") }).request("/repos/a/b")
+  assert.deepEqual(meta.data, { full_name: "a/b" })
+})
