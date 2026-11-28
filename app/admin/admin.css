@@ -93,8 +93,10 @@ html[data-admin-kbd] .admin-bottom-nav {
 .admin-main {
   padding-bottom: var(--admin-bottom-space);
 }
+/* Page change: opacity only. A transform (even finished, with fill-mode "both") would turn the
+   page wrapper into the containing block of fixed descendants (editor action bar, sheets). */
 .admin-page-enter {
-  animation: admin-page-in var(--pm-duration-component) var(--pm-ease-expo) both;
+  animation: admin-fade-in var(--pm-duration-component) var(--pm-ease-standard) backwards;
 }
 @keyframes admin-page-in {
   from {
@@ -105,7 +107,7 @@ html[data-admin-kbd] .admin-bottom-nav {
 
 /* Staggered list entrance (cards, rows). --n is set per item (0, 1, 2…). */
 .admin-stagger > * {
-  animation: admin-page-in var(--pm-duration-component) var(--pm-ease-expo) both;
+  animation: admin-page-in var(--pm-duration-component) var(--pm-ease-expo) backwards;
   animation-delay: calc(min(var(--n, 0), 8) * 40ms);
 }
 
@@ -267,5 +269,22 @@ html[data-admin-kbd] .admin-app .admin-actionbar {
 @media (min-width: 640px) {
   .admin-sheet {
     animation-name: admin-sheet-side;
+  }
+}
+
+/* Touch vs mouse wording (uploads): "glissez / collez" only with a fine pointer. */
+.admin-pointer-coarse {
+  display: none !important;
+}
+@media (pointer: coarse) {
+  .admin-pointer-coarse {
+    display: block !important;
+  }
+  button.admin-pointer-coarse,
+  a.admin-pointer-coarse {
+    display: inline-flex !important;
+  }
+  .admin-pointer-fine {
+    display: none !important;
   }
 }

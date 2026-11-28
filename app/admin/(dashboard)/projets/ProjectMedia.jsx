@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
-import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, ImagePlus, Library, Loader2, RefreshCw, Star, Trash2, Upload, XCircle } from "lucide-react"
+import { ArrowDown, ArrowUp, Camera, CheckCircle2, GripVertical, ImagePlus, Library, Loader2, RefreshCw, RotateCcw, Star, Trash2, Upload, XCircle } from "lucide-react"
 import { Badge, Button, FormSection, IconButton, cx, inputBase } from "../../_ui/primitives"
 import { Sheet, useAction, useConfirm } from "../../_ui/overlays"
 import {
@@ -15,8 +15,10 @@ import {
   replaceProjectImageAction,
   updateProjectImageAction,
 } from "../../../../lib/actions/project-images"
+import { UPLOAD_MAX_BYTES, fileKey, needsPreparation, prepareImage } from "../../../../lib/pwa/image-prep"
+import { markBusy } from "../../_pwa/store"
 
-const MAX_SIZE = 4 * 1024 * 1024
+const MAX_SIZE = UPLOAD_MAX_BYTES
 const TYPES = ["image/png", "image/jpeg", "image/webp"]
 const DEVICES = [
   { value: "", label: "Appareil : auto" },
@@ -25,10 +27,14 @@ const DEVICES = [
 ]
 
 function checkFile(file) {
+  // Heavy phone photos and other image formats are prepared on the device (lib/pwa/image-prep.js).
+  if (needsPreparation(file)) return null
   if (!TYPES.includes(file.type)) return "Format non pris en charge (PNG, JPEG ou WebP)."
   if (file.size > MAX_SIZE) return `Image trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo, 4 Mo maximum).`
   return null
 }
+
+const STATUS_TEXT = { waiting: "En attente", preparing: "Préparation de l'image…", uploading: "Envoi…", done: "Ajoutée" }
 
 /** Alt text proposed for a bulk upload, to review afterwards (never empty). */
 const defaultAlt = (title, index) => `Capture d'écran ${index} — ${title || "projet"}`
@@ -42,23 +48,50 @@ function moveInArray(list, id, delta) {
   return next
 }
 
-function UploadQueue({ queue }) {
+function UploadQueue({ queue, onRetry, busy }) {
   if (!queue.length) return null
+  const finished = queue.filter((item) => item.status === "done" || item.status === "error").length
+  const failed = queue.filter((item) => item.status === "error" && item.retryable)
   return (
-    <ul aria-live="polite" className="space-y-1.5">
-      {queue.map((item) => (
-        <li key={item.key} className="flex items-center gap-2 text-sm">
-          {item.status === "uploading" && <Loader2 size={15} aria-hidden="true" className="animate-spin text-accent" />}
-          {item.status === "waiting" && <span className="h-[15px] w-[15px] rounded-full border-2 border-gray-300" aria-hidden="true" />}
-          {item.status === "done" && <CheckCircle2 size={15} aria-hidden="true" className="text-emerald-600" />}
-          {item.status === "error" && <XCircle size={15} aria-hidden="true" className="text-red-600" />}
-          <span className="min-w-0 flex-1 truncate text-navy/75">{item.name}</span>
-          <span className={cx("text-xs", item.status === "error" ? "text-red-600" : "text-navy/65")}>
-            {item.status === "waiting" ? "En attente" : item.status === "uploading" ? "Optimisation et envoi…" : item.status === "done" ? "Ajoutée" : item.error}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2.5 rounded-lg border border-gray-200 bg-white p-3">
+      <div className="flex items-center justify-between gap-3 text-xs text-navy/70">
+        <span aria-live="polite">
+          {busy ? `Envoi ${Math.min(finished + 1, queue.length)} sur ${queue.length}` : `${queue.filter((item) => item.status === "done").length} sur ${queue.length} ajoutée${queue.length > 1 ? "s" : ""}`}
+        </span>
+        {!busy && failed.length > 0 && (
+          <button type="button" onClick={onRetry} className="admin-press inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 font-semibold text-accent hover:bg-accent/5">
+            <RotateCcw size={14} aria-hidden="true" />
+            Réessayer ({failed.length})
+          </button>
+        )}
+      </div>
+      <div
+        className="admin-progress"
+        role="progressbar"
+        aria-label="Progression des envois"
+        aria-valuemin={0}
+        aria-valuemax={queue.length}
+        aria-valuenow={finished}
+      >
+        <span style={{ width: `${(finished / queue.length) * 100}%` }} />
+      </div>
+      <ul className="space-y-1.5">
+        {queue.map((item) => (
+          <li key={item.key} className="flex items-center gap-2.5 text-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {item.thumb ? <img src={item.thumb} alt="" className="h-9 w-9 shrink-0 rounded-md bg-gray-100 object-cover" /> : <span className="h-9 w-9 shrink-0 rounded-md bg-gray-100" />}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-navy/80">{item.name}</span>
+              <span className={cx("block text-xs", item.status === "error" ? "text-red-600" : "text-navy/60")}>{item.status === "error" ? item.error : STATUS_TEXT[item.status]}</span>
+            </span>
+            {(item.status === "uploading" || item.status === "preparing") && <Loader2 size={16} aria-hidden="true" className="shrink-0 animate-spin text-accent" />}
+            {item.status === "waiting" && <span className="h-4 w-4 shrink-0 rounded-full border-2 border-gray-300" aria-hidden="true" />}
+            {item.status === "done" && <CheckCircle2 size={16} aria-hidden="true" className="admin-pop shrink-0 text-emerald-600" />}
+            {item.status === "error" && <XCircle size={16} aria-hidden="true" className="shrink-0 text-red-600" />}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -98,6 +131,7 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
   const { run } = useAction()
   const { ask, dialog } = useConfirm()
   const inputRef = useRef(null)
+  const cameraRef = useRef(null)
   const replaceRef = useRef(null)
   const replaceTarget = useRef(null)
   const [queue, setQueue] = useState([])
@@ -119,37 +153,72 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
 
   const uploadFiles = useCallback(
     async (fileList) => {
-      const files = [...fileList]
+      // The same file picked twice in one selection is sent once.
+      const seen = new Set()
+      const files = [...fileList].filter((file) => {
+        const key = fileKey(file)
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
       if (!files.length || busy) return
-      const items = files.map((file, index) => ({ key: `${Date.now()}-${index}`, name: file.name || `Capture ${index + 1}`, file, status: "waiting", error: checkFile(file) }))
-      setQueue(items.map((item) => (item.error ? { ...item, status: "error" } : item)))
+      if (!navigator.onLine) {
+        toast.error("Hors connexion : les captures pourront être envoyées quand le réseau sera revenu.")
+        return
+      }
+      setQueue((current) => {
+        current.forEach((item) => item.thumb && URL.revokeObjectURL(item.thumb))
+        return []
+      })
+      const items = files.map((file, index) => {
+        const error = checkFile(file)
+        return { key: `${Date.now()}-${index}`, name: file.name || `Capture ${index + 1}`, file, status: error ? "error" : "waiting", error, retryable: false, thumb: URL.createObjectURL(file) }
+      })
+      setQueue(items)
       setBusy(true)
+      markBusy("project-upload", true)
+      const update = (key, patch) => setQueue((current) => current.map((q) => (q.key === key ? { ...q, ...patch } : q)))
       let added = 0
       let warned = false
-      for (const item of items) {
-        if (item.error) continue
-        setQueue((current) => current.map((q) => (q.key === item.key ? { ...q, status: "uploading" } : q)))
-        const data = new FormData()
-        data.set("file", item.file)
-        data.set("alt", defaultAlt(projectTitle, images.length + added + 1))
-        let result
-        try {
-          result = await addProjectImageAction(projectId, null, data)
-        } catch {
-          result = { error: "Envoi interrompu (connexion ou serveur)." }
+      try {
+        for (const item of items) {
+          if (item.error) continue
+          let file = item.file
+          if (needsPreparation(file)) {
+            update(item.key, { status: "preparing" })
+            const prepared = await prepareImage(file)
+            if (prepared.error) {
+              update(item.key, { status: "error", error: prepared.error })
+              continue
+            }
+            file = prepared.file
+          }
+          update(item.key, { status: "uploading" })
+          const data = new FormData()
+          data.set("file", file)
+          data.set("alt", defaultAlt(projectTitle, images.length + added + 1))
+          let result
+          try {
+            result = await addProjectImageAction(projectId, null, data)
+          } catch {
+            result = { error: navigator.onLine ? "Envoi interrompu (serveur indisponible)." : "Envoi interrompu : connexion perdue.", retryable: true }
+          }
+          // Success is shown only once the server has confirmed the upload.
+          if (!result || result.error) {
+            update(item.key, { status: "error", error: result?.error ?? "Réponse inattendue du serveur.", retryable: result?.retryable ?? true })
+            continue
+          }
+          if (result.warning && !warned) {
+            warned = true
+            toast(result.message, { icon: "⚠️", duration: 8000 })
+          }
+          added += 1
+          update(item.key, { status: "done" })
         }
-        if (result?.error) {
-          setQueue((current) => current.map((q) => (q.key === item.key ? { ...q, status: "error", error: result.error } : q)))
-          continue
-        }
-        if (result?.warning && !warned) {
-          warned = true
-          toast(result.message, { icon: "⚠️", duration: 8000 })
-        }
-        added += 1
-        setQueue((current) => current.map((q) => (q.key === item.key ? { ...q, status: "done" } : q)))
+      } finally {
+        setBusy(false)
+        markBusy("project-upload", false)
       }
-      setBusy(false)
       if (added) {
         toast.success(added > 1 ? `${added} captures ajoutées. Vérifiez leurs textes alternatifs.` : "Capture ajoutée. Vérifiez son texte alternatif.")
         router.refresh()
@@ -158,6 +227,8 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
     },
     [busy, images.length, projectId, projectTitle, router]
   )
+
+  const retryFailed = () => uploadFiles(queue.filter((item) => item.status === "error" && item.retryable).map((item) => item.file))
 
   // Paste screenshots from the clipboard anywhere on the editor page (not inside a text field).
   useEffect(() => {
@@ -213,11 +284,16 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
           className={cx("rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors", dragOver ? "border-accent bg-accent/5" : "border-gray-300 bg-gray-50/60")}
         >
           <Upload size={22} aria-hidden="true" className="mx-auto text-navy/40" />
-          <p className="mt-2 text-sm font-medium text-navy">Glissez vos captures ici, collez-les (Ctrl+V) ou</p>
+          <p className="admin-pointer-fine mt-2 text-sm font-medium text-navy">Glissez vos captures ici, collez-les (Ctrl+V) ou</p>
+          <p className="admin-pointer-coarse mt-2 text-sm font-medium text-navy">Ajoutez vos captures depuis la galerie, l&apos;appareil photo ou vos fichiers</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <Button size="sm" onClick={() => inputRef.current?.click()} pending={busy} pendingLabel="Envoi en cours…">
               <ImagePlus size={15} aria-hidden="true" />
               Choisir des images
+            </Button>
+            <Button size="sm" variant="secondary" className="admin-pointer-coarse" onClick={() => cameraRef.current?.click()} disabled={busy}>
+              <Camera size={15} aria-hidden="true" />
+              Prendre une photo
             </Button>
             <Button variant="secondary" size="sm" onClick={() => setPicker(true)} disabled={busy}>
               <Library size={15} aria-hidden="true" />
@@ -241,14 +317,27 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
             }}
           />
           <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => {
+              uploadFiles(event.target.files ?? [])
+              event.target.value = ""
+            }}
+          />
+          <input
             ref={replaceRef}
             type="file"
             accept={TYPES.join(",")}
             className="sr-only"
             tabIndex={-1}
             aria-hidden="true"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
+            onChange={async (event) => {
+              let file = event.target.files?.[0]
               event.target.value = ""
               const imageId = replaceTarget.current
               if (!file || !imageId) return
@@ -257,13 +346,21 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
                 toast.error(error)
                 return
               }
+              if (needsPreparation(file)) {
+                const prepared = await prepareImage(file)
+                if (prepared.error) {
+                  toast.error(prepared.error)
+                  return
+                }
+                file = prepared.file
+              }
               const data = new FormData()
               data.set("file", file)
               run(() => replaceProjectImageAction(projectId, imageId, data), { success: "Capture remplacée." })
             }}
           />
         </div>
-        <UploadQueue queue={queue} />
+        <UploadQueue queue={queue} onRetry={retryFailed} busy={busy} />
 
         {ordered.length > 0 ? (
           <ul className="grid gap-4 sm:grid-cols-2">

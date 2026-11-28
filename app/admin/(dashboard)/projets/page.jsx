@@ -44,6 +44,7 @@ function toListItem(project) {
     owners: [...new Set(project.repositories.map((link) => link.repository.ownerLogin))],
     reviewReason: project.reviewReason,
     githubChanges,
+    imagesCount: project._count.images,
     cover: cover ? imageUrl(cover, { preview: true }) : null,
     state: editorialState({
       ...project,

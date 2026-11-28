@@ -312,7 +312,7 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
 
 export function FormSection({ id, title, description, children, aside }) {
   return (
-    <Card id={id} className="scroll-mt-24">
+    <Card id={id} className="scroll-mt-36 lg:scroll-mt-24">
       <CardHeader title={title} description={description} actions={aside} />
       <div className="space-y-5 px-5 py-5 sm:px-6">{children}</div>
     </Card>

@@ -56,7 +56,7 @@ export default async function EditProjectPage({ params, searchParams }) {
         description={project.caseStudy?.headline || "Modifier la réalisation et son étude de cas."}
         actions={
           <>
-            <ButtonLink href={`/work/${live.slug}?preview=1`} external variant="secondary" size="sm">
+            <ButtonLink href={`/admin/projets/${live.id}/apercu`} variant="secondary" size="sm">
               <Eye size={15} aria-hidden="true" />
               Aperçu
             </ButtonLink>

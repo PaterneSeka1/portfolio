@@ -10,6 +10,8 @@ import { Badge, Button, Card, CardHeader, EmptyState, IconButton, TextInput, cx,
 import { useAction, useConfirm } from "../../_ui/overlays"
 import { deleteMediaAction, updateMediaAltAction, uploadMediaAction } from "../../../../lib/actions/media"
 import { formatDate } from "../../../../lib/format-admin"
+import { needsPreparation, prepareImage } from "../../../../lib/pwa/image-prep"
+import { usePwa } from "../../_pwa/store"
 
 const MAX = 4 * 1024 * 1024
 const TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "application/pdf"]
@@ -22,6 +24,8 @@ function UploadForm() {
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState(null)
+  const [preparing, setPreparing] = useState(false)
+  const { online } = usePwa()
   const formRef = useRef(null)
 
   useEffect(() => {
@@ -68,19 +72,35 @@ function UploadForm() {
           name="file"
           accept={TYPES.join(",")}
           className="sr-only"
-          onChange={(event) => {
-            const selected = event.target.files?.[0]
+          onChange={async (event) => {
+            const input = event.target
+            let selected = input.files?.[0]
             setError(null)
             setPreview(null)
             if (!selected) return setFile(null)
+            // Phone photos (too heavy, or HEIC/AVIF): resized and re-encoded on the device first.
+            if (needsPreparation(selected)) {
+              setPreparing(true)
+              const prepared = await prepareImage(selected)
+              setPreparing(false)
+              if (prepared.error) {
+                setError(prepared.error)
+                input.value = ""
+                return setFile(null)
+              }
+              const transfer = new DataTransfer()
+              transfer.items.add(prepared.file)
+              input.files = transfer.files
+              selected = prepared.file
+            }
             if (!TYPES.includes(selected.type)) {
               setError("Format non pris en charge : PNG, JPEG, WebP, SVG ou PDF.")
-              event.target.value = ""
+              input.value = ""
               return setFile(null)
             }
             if (selected.size > MAX) {
               setError(`Fichier trop lourd (${formatSize(selected.size)}) : 4 Mo maximum.`)
-              event.target.value = ""
+              input.value = ""
               return setFile(null)
             }
             setFile(selected)
@@ -101,7 +121,8 @@ function UploadForm() {
             {error}
           </p>
         )}
-        <Button type="submit" disabled={!file} pending={isPending} pendingLabel="Envoi en cours…">
+        {!online && <p className="text-sm text-navy/70">Hors connexion : l&apos;envoi reprendra quand le réseau sera revenu.</p>}
+        <Button type="submit" disabled={!file || preparing || !online} pending={isPending || preparing} pendingLabel={preparing ? "Préparation de l'image…" : "Envoi en cours…"}>
           <Upload size={16} aria-hidden="true" />
           Ajouter à la médiathèque
         </Button>

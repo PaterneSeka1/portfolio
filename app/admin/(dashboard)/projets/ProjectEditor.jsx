@@ -24,6 +24,7 @@ import { useAction, useConfirm } from "../../_ui/overlays"
 import { PROJECT_CATEGORIES, PROJECT_VISIBILITIES, slugify } from "../../../../lib/validation/project"
 import { CASE_STUDY_FIELDS, CASE_STUDY_SPEC, PROJECT_EN_SPEC, formatField, translationPairs } from "../../../../lib/admin/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
+import { markBusy } from "../../_pwa/store"
 
 const TRANSLATED = [...translationPairs(PROJECT_EN_SPEC), ...translationPairs(CASE_STUDY_SPEC, "cs_", "en_cs_")]
 
@@ -187,18 +188,25 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
       return
     }
     if (state.intent === "preview") {
-      window.location.assign(state.previewUrl)
+      // Private preview inside the admin (PWA scope); the public URL stays one tap away.
+      router.push(projectId ? `/admin/projets/${projectId}/apercu` : state.previewUrl)
       return
     }
     toast.success(state.message)
     router.refresh()
-  }, [state, router])
+  }, [state, router, projectId])
+
+  // Unsaved changes: the PWA update reload waits (app/admin/_pwa/PwaRuntime.jsx).
+  useEffect(() => {
+    markBusy("project-editor", dirty)
+    return () => markBusy("project-editor", false)
+  }, [dirty])
 
   // Messages after the redirect that follows a creation.
   useEffect(() => {
     if (!created || !project) return
     if (created === "preview") {
-      window.location.assign(`/work/${project.slug}?preview=1`)
+      router.replace(`/admin/projets/${project.id}/apercu`)
       return
     }
     const messages = {
@@ -242,7 +250,26 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
 
   return (
     <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
-      <nav aria-label="Sections du formulaire" className="hidden lg:block">
+      {/* Mobile: sections reachable from a sticky, scrollable strip (long form). */}
+      <nav aria-label="Sections du formulaire" className="sticky top-[calc(var(--admin-topbar-h)+var(--safe-top))] z-20 -mx-4 mb-3 overflow-x-auto bg-[#f5f6f8]/95 px-4 py-2 backdrop-blur [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden">
+        <ul className="flex gap-1.5">
+          {SECTIONS.map((section) => (
+            <li key={section.id} className="shrink-0">
+              <a
+                href={`#${section.id}`}
+                aria-current={activeSection === section.id ? "true" : undefined}
+                className={cx(
+                  "admin-press inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium",
+                  activeSection === section.id ? "bg-navy text-white" : "bg-white text-navy/70 ring-1 ring-inset ring-gray-200"
+                )}
+              >
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Sections du formulaire (bureau)" className="hidden lg:block">
         <ul className="sticky top-8 space-y-0.5 text-sm">
           {SECTIONS.map((section) => (
             <li key={section.id}>

@@ -5,6 +5,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { FileText, Save, Upload } from "lucide-react"
+import { markBusy } from "../../_pwa/store"
 import { Button, FormSection, TextArea, TextInput, Toggle, cx } from "../../_ui/primitives"
 import { updateProfileAction } from "../../../../lib/actions/profile"
 import { PROFILE_EN_SPEC, translationPairs } from "../../../../lib/admin/form-fields"
@@ -85,6 +86,11 @@ export default function ProfileEditor({ profile }) {
   const errors = state?.fieldErrors ?? {}
   const en = profile.en ?? {}
   const dirty = editedAt > (state?.success ? state.at : 0)
+  // Unsaved changes: the PWA update reload waits.
+  useEffect(() => {
+    markBusy("profile-editor", dirty)
+    return () => markBusy("profile-editor", false)
+  }, [dirty])
 
   useEffect(() => {
     if (!state?.at) return
@@ -138,7 +144,7 @@ export default function ProfileEditor({ profile }) {
         </div>
       </FormSection>
 
-      <FormSection title="Photo & CV">
+      <FormSection id="cv" title="Photo & CV">
         <div className="grid gap-6 sm:grid-cols-2">
           <FilePicker
             name="heroPhotoFile"

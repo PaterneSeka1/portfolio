@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { RefreshCw } from "lucide-react"
 import { Button } from "./primitives"
+import { usePwa } from "../_pwa/store"
 import { syncGitHubAction } from "../../../lib/actions/github"
 
 const PHASES = {
@@ -40,8 +41,10 @@ function summary(run) {
  * « Synchroniser GitHub »: runs the sync slice by slice (each call is a few
  * seconds), with a single toast updated in place — not one per step.
  */
-export default function GitHubSyncButton({ variant = "secondary", size = "md", label = "Synchroniser GitHub", disabled }) {
+export default function GitHubSyncButton({ variant = "secondary", size = "md", label = "Synchroniser GitHub", disabled, compact = false }) {
   const router = useRouter()
+  // No sync while offline (it would fail and leave a run half started).
+  const { online } = usePwa()
   const [running, setRunning] = useState(false)
   const stopRef = useRef(false)
 
@@ -84,8 +87,23 @@ export default function GitHubSyncButton({ variant = "secondary", size = "md", l
     }
   }, [router])
 
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={sync}
+        disabled={running || disabled || !online}
+        aria-label={running ? "Synchronisation GitHub en cours" : label}
+        title={label}
+        className="admin-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/15 disabled:opacity-60"
+      >
+        <RefreshCw size={18} aria-hidden="true" className={running ? "animate-spin" : undefined} />
+      </button>
+    )
+  }
+
   return (
-    <Button variant={variant} size={size} onClick={sync} pending={running} pendingLabel="Synchronisation…" disabled={disabled} aria-live="polite">
+    <Button variant={variant} size={size} onClick={sync} pending={running} pendingLabel="Synchronisation…" disabled={disabled || !online} aria-live="polite">
       <RefreshCw size={16} aria-hidden="true" />
       {label}
     </Button>
