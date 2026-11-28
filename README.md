@@ -48,11 +48,30 @@ Portfolio professionnel de Paterne SEKA (Full-Stack Engineer — applications m�
 | Contenu | Expérience · Expertise · Technologies | Panneaux latéraux, ordre d'affichage, affichage/masquage, version anglaise |
 | Contenu | Profil & accueil | Textes du hero, coordonnées, photo, CV |
 | Site | Messages · Médiathèque · Référencement | Boîte de réception, fichiers et captures, SEO de l'accueil |
-| Système | Paramètres | Export / import JSON, changement de mot de passe, déconnexion |
+| Système | Paramètres | GitHub, notifications, application installée, export / import JSON, mot de passe, déconnexion (de cet appareil ou de tous) |
 
 - Statut *Archivé* : la réalisation disparaît du site public mais reste dans l'admin.
 - Sécurité : chaque action serveur vérifie la session (`requireAdmin`), le proxy protège `/admin` et renvoie vers la connexion avec `?expired=1` si la session n'est plus valide ; 5 échecs de connexion en 15 minutes bloquent temporairement l'e-mail concerné (mémoire du serveur).
 - Composants d'interface partagés : `app/admin/_ui/`.
+
+### Application PS Admin (PWA)
+
+L'administration — et elle seule — s'installe comme une application (« PS Admin ») sur Android,
+iPhone / iPad, Windows, macOS et Linux ; le portfolio public reste un site classique.
+
+- Même compte et même mot de passe ; session de 12 h, ou 30 jours avec « Rester connecté » ;
+  « Déconnecter tous les appareils » dans Paramètres.
+- Navigation mobile inférieure (Accueil, Projets, Médias, Messages, Plus), safe areas, sidebar
+  repliable sur ordinateur.
+- Captures depuis le téléphone (galerie, appareil photo, photos lourdes préparées sur l'appareil),
+  aperçu privé intégré (`/admin/projets/<id>/apercu`).
+- Notifications Web Push génériques (nouveau message, projets GitHub détectés…), activées
+  appareil par appareil dans Paramètres › Notifications (clés VAPID requises).
+- Aucune donnée privée en cache : hors ligne, un écran générique s'affiche.
+
+Documentation : [`docs/admin-pwa/`](docs/admin-pwa/) — architecture (`ADMIN_PWA_ARCHITECTURE.md`),
+installation et configuration (`ADMIN_PWA_SETUP.md`), déploiement (`ADMIN_PWA_DEPLOYMENT.md`),
+rapport (`ADMIN_PWA_REPORT.md`), suivi (`ADMIN_PWA_PROGRESS.md`).
 
 ## Installation
 
@@ -72,6 +91,8 @@ Renseigner dans `.env` :
 - Intégration GitHub (facultatif, serveur uniquement) : `GITHUB_TOKEN_ENCRYPTION_KEYS`, `CRON_SECRET`,
   `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `GITHUB_WEBHOOK_SECRET`
   — voir `docs/github/GITHUB_SETUP.md`
+- Notifications PS Admin (facultatif, serveur uniquement) : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+  `VAPID_SUBJECT` — voir `docs/admin-pwa/ADMIN_PWA_SETUP.md`
 
 Démarrer la base de données locale :
 
@@ -102,7 +123,7 @@ npm run typecheck
 npm test        # tests unitaires (node:test, sans dépendance) : helpers projets, SEO, analytics, parité FR/EN, GitHub, règles éditoriales
 npm run test:integration   # moteur de synchronisation GitHub contre une base LOCALE jetable (faux GitHub, aucun appel réseau)
 npm run build
-npm run test:e2e           # Playwright + axe (base locale ; parcours admin : ADMIN_EMAIL/ADMIN_PASSWORD)
+npm run test:e2e           # Playwright + axe (base locale ; parcours admin : ADMIN_EMAIL/ADMIN_PASSWORD ; PWA : tests/e2e/admin-pwa.spec.ts)
 ```
 
 ## Synchronisation GitHub des réalisations

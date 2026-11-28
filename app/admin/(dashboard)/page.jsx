@@ -70,10 +70,10 @@ function Stat({ href, label, value, hint, icon: Icon, highlight, n }) {
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-navy/65">{label}</p>
-        <Icon size={18} aria-hidden="true" className={highlight ? "text-accent" : "text-navy/35"} />
+        <Icon size={18} aria-hidden="true" className={highlight ? "text-accent" : "text-navy/45"} />
       </div>
       <p className="mt-3 font-heading text-3xl font-bold text-navy tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-navy/55 group-hover:text-navy/70">{hint}</p>
+      <p className="mt-1 text-xs text-navy/70 group-hover:text-navy/70">{hint}</p>
     </Link>
   )
 }
@@ -164,7 +164,7 @@ function TodoList({ items }) {
                   </span>
                   <span className="min-w-0 flex-1 text-sm font-medium text-navy">{item.label}</span>
                   <span className="font-heading text-sm font-semibold tabular-nums text-navy">{item.count}</span>
-                  <ChevronRight size={18} aria-hidden="true" className="text-navy/35" />
+                  <ChevronRight size={18} aria-hidden="true" className="text-navy/45" />
                 </Link>
               </li>
             )
@@ -269,11 +269,11 @@ export default async function AdminDashboard() {
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm ${message.status === "new" ? "font-semibold text-navy" : "text-navy/80"}`}>
                         {message.name}
-                        {message.company && <span className="font-normal text-navy/50"> · {message.company}</span>}
+                        {message.company && <span className="font-normal text-navy/70"> · {message.company}</span>}
                       </p>
-                      <p className="truncate text-xs text-navy/55">{message.projectType}</p>
+                      <p className="truncate text-xs text-navy/70">{message.projectType}</p>
                     </div>
-                    <span className="shrink-0 text-xs text-navy/50">{formatRelative(message.createdAt)}</span>
+                    <span className="shrink-0 text-xs text-navy/70">{formatRelative(message.createdAt)}</span>
                     {message.status === "new" && <span className="sr-only">(non lu)</span>}
                   </Link>
                 </li>
@@ -293,12 +293,12 @@ export default async function AdminDashboard() {
                   <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-500" />
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-navy">
-                      {group.label} <span className="font-normal text-navy/50">· {group.projects.length}</span>
+                      {group.label} <span className="font-normal text-navy/70">· {group.projects.length}</span>
                     </p>
-                    <p className="mt-0.5 text-xs text-navy/50">{group.hint}</p>
+                    <p className="mt-0.5 text-xs text-navy/70">{group.hint}</p>
                     <p className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs">
                       {group.projects.map((project) => (
-                        <Link key={project.id} href={`/admin/projets/${project.id}`} className="text-accent hover:underline">
+                        <Link key={project.id} href={`/admin/projets/${project.id}`} className="inline-flex min-h-6 items-center text-accent hover:underline">
                           {project.title}
                         </Link>
                       ))}
@@ -347,7 +347,7 @@ export default async function AdminDashboard() {
                     </Badge>
                   )}
                   <StatusBadge status={project.status} />
-                  <span className="w-full text-xs text-navy/50 sm:w-28 sm:text-right">{formatRelative(project.updatedAt)}</span>
+                  <span className="w-full text-xs text-navy/70 sm:w-28 sm:text-right">{formatRelative(project.updatedAt)}</span>
                 </Link>
               </li>
             ))}

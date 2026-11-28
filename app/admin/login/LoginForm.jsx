@@ -25,7 +25,7 @@ export default function LoginForm({ next, notice }) {
           <Logo variant="white" className="h-9 w-9 lg:h-8 lg:w-8" />
         </span>
         <h1 className="mt-5 font-heading text-2xl font-bold">PS Admin</h1>
-        <p className="mt-1.5 text-sm text-white/70 lg:text-navy/60">Espace d&apos;administration du portfolio</p>
+        <p className="mt-1.5 text-sm text-white/75 lg:text-navy/70">Espace d&apos;administration du portfolio</p>
       </header>
 
       <main
@@ -127,7 +127,7 @@ export default function LoginForm({ next, notice }) {
             href="/"
             target={installed ? "_blank" : undefined}
             rel={installed ? "noopener noreferrer" : undefined}
-            className="mx-auto mt-6 flex min-h-11 w-fit items-center gap-1.5 rounded px-2 text-sm text-navy/60 hover:text-navy"
+            className="mx-auto mt-6 flex min-h-11 w-fit items-center gap-1.5 rounded px-2 text-sm text-navy/70 hover:text-navy"
           >
             Voir le portfolio
             <ArrowUpRight size={15} aria-hidden="true" />
