@@ -51,6 +51,25 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // PS Admin PWA (docs/admin-pwa/ADMIN_PWA_ARCHITECTURE.md).
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        // The worker lives in /admin/ but must also control "/admin" itself (no trailing
+        // slash, see lib/pwa/config.js): allowed scope widened to "/admin" only, never "/".
+        source: "/admin/sw.js",
+        headers: [
+          { key: "Service-Worker-Allowed", value: "/admin" },
+          { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
+        source: "/admin/icons/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
 };
