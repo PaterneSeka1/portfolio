@@ -3,11 +3,13 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
-import { Download, FileJson, LogOut, Upload } from "lucide-react"
-import { Button, Card, CardHeader, TextInput } from "../../_ui/primitives"
+import { Download, FileJson, Upload } from "lucide-react"
+import { Button, Card, CardHeader, TextInput, buttonClass } from "../../_ui/primitives"
 import { ConfirmDialog } from "../../_ui/overlays"
 import { exportDataAction, importDataAction } from "../../../../lib/actions/settings"
-import { changePasswordAction, logoutAction } from "../../../../lib/auth/actions"
+import { changePasswordAction } from "../../../../lib/auth/actions"
+import LogoutButton from "../../_pwa/LogoutButton"
+import RevokeSessions from "./RevokeSessions"
 
 function ExportPanel() {
   const [pending, start] = useTransition()
@@ -112,7 +114,7 @@ function ImportPanel() {
   )
 }
 
-export default function SettingsPanels({ email }) {
+export default function SettingsPanels({ email, remember = false }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card aria-labelledby="backup">
@@ -142,7 +144,10 @@ export default function SettingsPanels({ email }) {
           </div>
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Session</dt>
-            <dd className="mt-0.5 text-navy/80">Valable 7 jours, puis reconnexion demandée.</dd>
+            <dd className="mt-0.5 text-navy/80">
+              {remember ? "« Rester connecté » : 30 jours sur cet appareil." : "12 heures, puis reconnexion demandée."} Chaque appareil (navigateur ou application installée) a sa
+              propre session.
+            </dd>
           </div>
         </dl>
         <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
@@ -150,12 +155,10 @@ export default function SettingsPanels({ email }) {
           <PasswordForm />
         </div>
         <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
-          <form action={logoutAction}>
-            <Button type="submit" variant="secondary">
-              <LogOut size={16} aria-hidden="true" />
-              Se déconnecter
-            </Button>
-          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <LogoutButton className={buttonClass({ variant: "secondary" })} label="Se déconnecter" />
+            <RevokeSessions />
+          </div>
         </div>
       </Card>
     </div>

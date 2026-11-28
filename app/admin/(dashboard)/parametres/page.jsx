@@ -16,7 +16,7 @@ export default async function AdminSettingsPage() {
       <div className="mb-6">
         <GitHubIntegration overview={JSON.parse(JSON.stringify(overview))} />
       </div>
-      <SettingsPanels email={session.email} />
+      <SettingsPanels email={session.email} remember={session.remember} />
     </>
   )
 }
