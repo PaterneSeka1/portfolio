@@ -25,6 +25,7 @@ import { PROJECT_CATEGORIES, PROJECT_VISIBILITIES, slugify } from "../../../../l
 import { CASE_STUDY_FIELDS, CASE_STUDY_SPEC, PROJECT_EN_SPEC, formatField, translationPairs } from "../../../../lib/admin/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
 import { markBusy } from "../../_pwa/store"
+import SuccessCheck from "../../../_components/motion/feedback/SuccessCheck"
 
 const TRANSLATED = [...translationPairs(PROJECT_EN_SPEC), ...translationPairs(CASE_STUDY_SPEC, "cs_", "en_cs_")]
 
@@ -192,7 +193,9 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
       router.push(projectId ? `/admin/projets/${projectId}/apercu` : state.previewUrl)
       return
     }
-    toast.success(state.message)
+    // Publication: drawn check of the Motion Kit (instant with reduced motion).
+    if (state.intent === "publish") toast.success(state.message, { icon: <SuccessCheck size={22} className="shrink-0 text-emerald-600" />, duration: 5000 })
+    else toast.success(state.message)
     router.refresh()
   }, [state, router, projectId])
 

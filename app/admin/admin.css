@@ -288,3 +288,41 @@ html[data-admin-kbd] .admin-app .admin-actionbar {
     display: none !important;
   }
 }
+
+/* Motion Kit success check (app/_components/motion/feedback/SuccessCheck.tsx) in the admin:
+   same keyframes (pm-check-draw); the admin has no data-motion-active boot script. */
+.admin-app .pm-check circle {
+  stroke-dasharray: 76;
+  animation: pm-check-draw 600ms var(--pm-ease-enter) both;
+  --_from: 76;
+}
+.admin-app .pm-check path {
+  stroke-dasharray: 20;
+  animation: pm-check-draw 420ms var(--pm-ease-enter) 380ms both;
+  --_from: 20;
+}
+
+/* Skeleton shimmer (loading states), static with reduced motion. */
+.admin-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(13 27 42 / 0.07);
+}
+.admin-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: admin-shimmer 1.3s var(--pm-ease-standard) infinite;
+}
+@keyframes admin-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton::after {
+    display: none;
+  }
+}
