@@ -66,7 +66,7 @@ export default function HeroManager({ projects, initial }) {
                 <label htmlFor={`hero-slot-${slot.rank}`} className="sr-only">
                   {slot.label}
                 </label>
-                <select id={`hero-slot-${slot.rank}`} value={slots[index]} onChange={(event) => set(index, event.target.value)} className={cx(inputBase, "h-10 py-2 text-sm")}>
+                <select id={`hero-slot-${slot.rank}`} value={slots[index]} onChange={(event) => set(index, event.target.value)} className={cx(inputBase, "h-10 py-2 text-base sm:text-sm")}>
                   <option value="">— Automatique (projet mis en avant) —</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>

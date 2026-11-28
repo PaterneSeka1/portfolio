@@ -166,7 +166,7 @@ export default function ProfileEditor({ profile }) {
         </div>
       </FormSection>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 backdrop-blur lg:left-64">
+      <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <span className={cx("mr-auto text-sm", dirty ? "text-amber-700" : "text-navy/50")} aria-live="polite">
             {dirty ? "Modifications non enregistrées" : "Tout est enregistré"}

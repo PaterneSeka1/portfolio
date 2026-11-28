@@ -109,7 +109,7 @@ export default function ProjectRepositories({ projectId, links, publicGithubUrl 
                         onChange={(event) =>
                           run(() => updateRepositoryLinkAction(projectId, repo.id, { role: event.target.value }), { success: "Rôle mis à jour." })
                         }
-                        className={cx(inputBase, "h-9 w-auto py-1 text-sm")}
+                        className={cx(inputBase, "h-9 w-auto py-1 text-base sm:text-sm")}
                       >
                         {ROLES.map((role) => (
                           <option key={role.value} value={role.value}>

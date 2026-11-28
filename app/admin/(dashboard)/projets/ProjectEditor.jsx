@@ -657,7 +657,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </details>
         </FormSection>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 backdrop-blur lg:left-64">
+        <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
           <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-6 lg:px-10 [&>button]:flex-1 sm:[&>button]:flex-none">
             <div className="mr-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <StatusBadge status={status} />

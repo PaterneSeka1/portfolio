@@ -256,7 +256,7 @@ export default function ProjectsList({ projects, initialFilter }) {
     )
   }
 
-  const selectClass = cx(inputBase, "mt-1 h-9 py-1.5 text-sm")
+  const selectClass = cx(inputBase, "mt-1 h-9 py-1.5 text-base sm:text-sm")
 
   return (
     <>

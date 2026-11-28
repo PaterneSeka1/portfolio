@@ -180,7 +180,7 @@ export default function MediaLibrary({ files, captures }) {
                         id={`media-alt-${item.id}`}
                         defaultValue={item.alt ?? ""}
                         placeholder="Texte alternatif"
-                        className={cx(inputBase, "py-2 text-sm")}
+                        className={cx(inputBase, "py-2 text-base sm:text-sm")}
                         onBlur={(event) => {
                           if (event.target.value.trim() === (item.alt ?? "")) return
                           run(() => updateMediaAltAction(item.id, event.target.value), { success: "Texte alternatif mis à jour." })

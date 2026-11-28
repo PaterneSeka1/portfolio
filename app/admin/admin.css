@@ -148,9 +148,15 @@ html[data-admin-kbd] .admin-bottom-nav {
 
 /* ---------- Fixed action bars (editor) ---------- */
 .admin-actionbar {
-  padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
+}
+/* Lowest element of the screen (focus routes, or keyboard open): takes the home indicator area. */
+.admin-app:has([data-admin-focus]) .admin-actionbar {
+  padding-bottom: var(--safe-bottom);
+}
+html[data-admin-kbd] .admin-app .admin-actionbar {
+  bottom: 0;
 }
 
 /* ---------- Toasts ---------- */
@@ -251,5 +257,15 @@ html[data-admin-kbd] .admin-bottom-nav {
   .admin-topbar {
     user-select: none;
     -webkit-user-select: none;
+  }
+}
+
+/* Responsive form sheet (overlays.jsx <Sheet>): bottom sheet, side panel from 640px. */
+.admin-sheet {
+  animation: admin-sheet-up var(--pm-duration-component) var(--pm-ease-expo) both;
+}
+@media (min-width: 640px) {
+  .admin-sheet {
+    animation-name: admin-sheet-side;
   }
 }

@@ -11,7 +11,7 @@ import { Button, cx } from "./primitives"
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
-function useDialogBehaviour(open, onClose, panelRef, initialFocusRef) {
+export function useDialogBehaviour(open, onClose, panelRef, initialFocusRef) {
   useEffect(() => {
     if (!open) return
     const previouslyFocused = document.activeElement
@@ -60,15 +60,15 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Suppri
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-70 flex items-end justify-center p-4 sm:items-center">
-      <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onCancel} aria-hidden="true" />
+    <div className="fixed inset-0 z-70 flex items-end justify-center p-4 sm:items-center" style={{ paddingBottom: "max(1rem, calc(var(--safe-bottom) + 0.5rem))" }}>
+      <div className="admin-backdrop absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onCancel} aria-hidden="true" />
       <div
         ref={panelRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"
+        className="admin-dialog relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
       >
         <h2 id={titleId} className="font-heading text-lg font-semibold text-navy">
           {title}
@@ -99,16 +99,18 @@ export function Sheet({ open, onClose, title, description, children, footer }) {
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-60 flex justify-end">
-      <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-60 flex items-end sm:items-stretch sm:justify-end">
+      <div className="admin-backdrop absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+      {/* Bottom sheet on phones (reachable with the thumb), side panel from 640px. */}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full max-w-xl flex-col bg-white shadow-2xl animate-[sheet-in_0.2s_ease-out]"
+        className="admin-sheet relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:h-full sm:max-h-none sm:max-w-xl sm:rounded-none"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:px-6">
+        <span aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-gray-300 sm:hidden" />
+        <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-3 sm:px-6 sm:py-4">
           <div>
             <h2 id={titleId} className="font-heading text-lg font-semibold text-navy">
               {title}
@@ -124,8 +126,53 @@ export function Sheet({ open, onClose, title, description, children, footer }) {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-        {footer && <div className="border-t border-gray-200 bg-gray-50 px-5 py-3 sm:px-6">{footer}</div>}
+        <div className="flex-1 overscroll-contain overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+        {footer && (
+          <div className="border-t border-gray-200 bg-gray-50 px-5 py-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, var(--safe-bottom))" }}>
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+/* ---------- Bottom sheet (mobile menus) ---------- */
+
+/** Mobile bottom sheet: thumb reachable, closes with Escape, backdrop or the close button. */
+export function BottomSheet({ open, onClose, title, children, id }) {
+  const panelRef = useRef(null)
+  const titleId = useId()
+  useDialogBehaviour(open, onClose, panelRef)
+  if (!open) return null
+
+  return createPortal(
+    <div className="fixed inset-0 z-60 flex items-end lg:hidden">
+      <div className="admin-backdrop absolute inset-0 bg-navy/45 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+      <div
+        id={id}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="admin-sheet-bottom relative max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] bg-white shadow-2xl"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 px-5 pb-2 pt-2 backdrop-blur">
+          <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-gray-300" />
+          <h2 id={titleId} className="mt-4 font-heading text-base font-semibold text-navy">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="admin-press -mr-2 mt-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-navy/60 hover:bg-navy/5 hover:text-navy"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="px-4 pb-4">{children}</div>
       </div>
     </div>,
     document.body

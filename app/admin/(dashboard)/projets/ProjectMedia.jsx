@@ -306,7 +306,7 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
                     id={`alt-${image.id}`}
                     defaultValue={image.alt ?? ""}
                     placeholder="Texte alternatif (obligatoire)"
-                    className={cx(inputBase, "py-2 text-sm", /^Capture d'écran \d+ — /.test(image.alt ?? "") && "border-amber-300")}
+                    className={cx(inputBase, "py-2 text-base sm:text-sm", /^Capture d'écran \d+ — /.test(image.alt ?? "") && "border-amber-300")}
                     onBlur={(event) => saveField(image, "alt", event.target.value.trim())}
                   />
                   <label htmlFor={`caption-${image.id}`} className="sr-only">
@@ -316,7 +316,7 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
                     id={`caption-${image.id}`}
                     defaultValue={image.caption ?? ""}
                     placeholder="Légende (facultative)"
-                    className={cx(inputBase, "py-2 text-sm")}
+                    className={cx(inputBase, "py-2 text-base sm:text-sm")}
                     onBlur={(event) => saveField(image, "caption", event.target.value.trim())}
                   />
                   <label htmlFor={`device-${image.id}`} className="sr-only">
@@ -326,7 +326,7 @@ export default function ProjectMedia({ projectId, projectTitle, images, library 
                     id={`device-${image.id}`}
                     defaultValue={image.device ?? ""}
                     onChange={(event) => saveField(image, "device", event.target.value)}
-                    className={cx(inputBase, "py-2 text-sm")}
+                    className={cx(inputBase, "py-2 text-base sm:text-sm")}
                   >
                     {DEVICES.map((device) => (
                       <option key={device.value} value={device.value}>
