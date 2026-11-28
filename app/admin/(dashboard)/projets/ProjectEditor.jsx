@@ -4,7 +4,7 @@ import { useActionState, useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import toast from "react-hot-toast"
-import { AlertTriangle, Eye, History, RotateCcw, Save, Send, ShieldCheck, Trash2 } from "lucide-react"
+import { AlertTriangle, Eye, History, RotateCcw, Save, Send, ShieldCheck, Sparkles, Trash2 } from "lucide-react"
 import {
   Button,
   FormSection,
@@ -18,7 +18,7 @@ import {
 } from "../../_ui/primitives"
 import TagInput from "../../_ui/TagInput"
 import { discardPendingRevisionAction, restorePreviousRevisionAction, saveProjectAction } from "../../../../lib/actions/projects"
-import { clearReviewReasonAction } from "../../../../lib/actions/github"
+import { clearReviewReasonAction, fillProjectWithAIAction } from "../../../../lib/actions/github"
 import { PROJECT_CONTEXTS, PROJECT_PARTICIPATIONS } from "../../../../lib/project-editorial"
 import { useAction, useConfirm } from "../../_ui/overlays"
 import { PROJECT_CATEGORIES, PROJECT_VISIBILITIES, slugify } from "../../../../lib/validation/project"
@@ -107,7 +107,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
   const isNew = !project
   const action = saveProjectAction.bind(null, project?.id ?? null)
   const [state, formAction, isPending] = useActionState(action, null)
-  const { run } = useAction()
+  const { run, pending, pendingKey } = useAction()
   const { ask, dialog } = useConfirm()
   // Dirty = edited after the last successful save (derived, no effect needed).
   const [editedAt, setEditedAt] = useState(0)
@@ -201,12 +201,12 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
       window.location.assign(`/work/${project.slug}?preview=1`)
       return
     }
-    toast.success(
-      created === "github"
-        ? "Fiche préparée depuis GitHub. Ajoutez vos captures, vérifiez les informations, puis publiez."
-        : "Réalisation créée. Vous pouvez maintenant ajouter des captures.",
-      { duration: 7000 }
-    )
+    const messages = {
+      "github-ai": "Fiche rédigée par l'IA depuis GitHub. Relisez-la, ajoutez vos captures, puis publiez.",
+      "github-partial": "Fiche préparée depuis GitHub. La rédaction IA est incomplète : utilisez « Compléter avec l'IA » ou complétez à la main.",
+      github: "Fiche préparée depuis GitHub. Ajoutez vos captures, vérifiez les informations, puis publiez.",
+    }
+    toast.success(messages[created] ?? "Réalisation créée. Vous pouvez maintenant ajouter des captures.", { duration: 8000 })
     router.replace(`/admin/projets/${project.id}`, { scroll: false })
   }, [created, project, router])
 
@@ -277,6 +277,41 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
             <Button variant="secondary" size="sm" onClick={() => run(() => clearReviewReasonAction(project.id), { success: "Fiche marquée comme vérifiée." })}>
               <ShieldCheck size={15} aria-hidden="true" />
               J&apos;ai vérifié
+            </Button>
+          </div>
+        )}
+        {live?.aiFill && status !== "published" && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-sm text-violet-950">
+            <Sparkles size={16} aria-hidden="true" className="shrink-0" />
+            <p className="min-w-0 flex-1">
+              L&apos;IA peut rédiger les champs vides à partir du dépôt GitHub (README, code, site en ligne). Ce que vous avez déjà écrit n&apos;est jamais remplacé.
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={pending}
+              onClick={() =>
+                ask({
+                  title: "Compléter la fiche avec l'IA ?",
+                  description: dirty
+                    ? "Les modifications non enregistrées seront perdues : enregistrez le brouillon d'abord si besoin. Seuls les champs vides seront remplis."
+                    : "Seuls les champs vides seront remplis. Relisez le résultat avant de publier : l'IA peut se tromper.",
+                  confirmLabel: "Compléter",
+                  onConfirm: () =>
+                    run(() => fillProjectWithAIAction(project.id), {
+                      key: "ai-fill",
+                      refresh: false,
+                      onDone: (result) => {
+                        toast.success(result?.message ?? "Fiche complétée.", { duration: 7000 })
+                        if (result?.warning) toast(result.warning, { duration: 9000 })
+                        if (result?.filled) window.location.reload()
+                      },
+                    }),
+                })
+              }
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              {pending && pendingKey === "ai-fill" ? "Rédaction en cours…" : "Compléter avec l'IA"}
             </Button>
           </div>
         )}

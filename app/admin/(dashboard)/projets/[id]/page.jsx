@@ -5,12 +5,15 @@ import { getAllSkills } from "../../../../../lib/db/skills"
 import { prisma } from "../../../../../lib/prisma"
 import { imageUrl } from "../../../../../lib/media-access"
 import { publicationCheck, withPendingRevision } from "../../../../../lib/project-editorial"
+import { isGroqConfigured } from "../../../../../lib/ai/groq"
 import { ButtonLink, PageHeader } from "../../../_ui/primitives"
 import ProjectEditor from "../ProjectEditor"
 import ProjectMedia from "../ProjectMedia"
 import ProjectRepositories from "../ProjectRepositories"
 
 export const dynamic = "force-dynamic"
+// Reading the repository and the AI writing can take a few dozen seconds.
+export const maxDuration = 60
 
 export async function generateMetadata({ params }) {
   const { id } = await params
@@ -75,6 +78,7 @@ export default async function EditProjectPage({ params, searchParams }) {
           pendingRevisionAt: live.pendingRevision ? (live.pendingRevisionAt ?? live.updatedAt).toISOString() : null,
           hasPrevious: Boolean(live.previousRevision),
           reviewReason: live.reviewReason,
+          aiFill: isGroqConfigured() && live.repositories.length > 0,
         }}
         check={check}
         suggestions={skills.map((skill) => ({ name: skill.name, category: skill.category }))}

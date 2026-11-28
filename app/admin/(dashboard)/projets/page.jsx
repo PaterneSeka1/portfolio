@@ -12,6 +12,8 @@ import DiscoveryCenter from "./DiscoveryCenter"
 import HeroManager from "./HeroManager"
 
 export const dynamic = "force-dynamic"
+// Creating a project from GitHub reads the repository and asks the AI to write it.
+export const maxDuration = 60
 export const metadata = { title: "Réalisations — Administration" }
 
 const VIEWS = [

@@ -103,3 +103,22 @@ personnel ». Il est chiffré, n'est jamais réaffiché ; pensez à le renouvele
 1. Ajoutez la nouvelle clé **en tête** : `GITHUB_TOKEN_ENCRYPTION_KEYS="k2:<nouvelle>,k1:<ancienne>"`, déployez.
 2. Paramètres › Sécurité avancée › « Rechiffrer les jetons ».
 3. Retirez `k1`, déployez.
+
+## Rédaction automatique par IA (Groq)
+
+À la création d'une fiche depuis « Détectés sur GitHub », le dépôt est relu (README complet,
+arborescence, dépendances, y compris celles des sous-projets d'un monorepo) ainsi que le texte
+du site en ligne. L'IA rédige ensuite la fiche en français, puis la version anglaise.
+Dans une fiche en brouillon déjà créée, le bouton **« Compléter avec l'IA »** remplit
+uniquement les champs vides.
+
+| Variable | Obligatoire | Rôle |
+|---|---|---|
+| `GROQ_API_KEY` | oui | clé créée sur console.groq.com › API Keys |
+| `GROQ_MODEL` | non | rédaction, par défaut `openai/gpt-oss-120b` (schéma JSON strict) |
+| `GROQ_TRANSLATION_MODEL` | non | traduction, par défaut `openai/gpt-oss-20b` (quota distinct) |
+
+Règles appliquées : aucun chiffre, client, témoignage ni résultat inventé ; un champ non
+documenté reste vide ; les phrases contenant une IP, une adresse interne ou un secret sont
+retirées ; le site n'est lu qu'en HTTPS public. Sans clé ou en cas d'erreur Groq (quota de
+l'offre gratuite), la fiche est préparée sans IA et l'administration l'indique.
