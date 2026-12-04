@@ -55,7 +55,7 @@ export interface MotionRegistryEntry {
   category: MotionCategory
   description: string
   /** Kit version that introduced it. */
-  since: "v1" | "v2"
+  since: "v1" | "v2" | "v3"
   /** component: React component; css: attribute / class API without component; engine: global engine. */
   kind: "component" | "css" | "engine"
   /** Import name (default export of the first file), when there is one. */
@@ -1092,6 +1092,47 @@ export const motionRegistry: MotionRegistryEntry[] = [
     constraints: ["Amélioration progressive (View Transitions API).", "React canary (ViewTransition) fourni par Next.js 16."],
     profiles: EVERYWHERE,
     inspiration: ["R2-17"],
+  },
+
+  {
+    id: "route-transition",
+    name: "TransitionProvider (transitions de route orchestrées)",
+    category: "Transitions",
+    description:
+      "Sortie → recouvrement → navigation → attente du contenu réel → révélation → entrées de la page. 12 variantes (vertical, horizontal, curtain, logo, crossfade, mask, circle, expand, shared, reverse, stagger, split), choisies par une politique déterministe ; élément partagé multi-navigateur.",
+    since: "v3",
+    kind: "component",
+    exportName: "TransitionProvider",
+    files: unique([
+      "transitions/TransitionProvider.tsx",
+      "core/motion.transitions.ts",
+      "transitions/shared-element.ts",
+      "engines/smooth-scroll.tsx",
+      "engines/gsap-adapter.ts",
+      ...HOOKS,
+    ]),
+    styles: ["styles/route.css"],
+    companions: [OBSERVER, PROVIDER],
+    dependencies: { required: ["react", "next"], optional: ["lenis", "gsap"] },
+    props: [
+      { name: "children", type: "ReactNode", required: true, description: "Layout complet (le provider reste monté pendant la navigation)." },
+      { name: "labels", type: "Record<string, string>", default: "{}", description: "Titres de section par chemin, affichés sur l'écran couvert (curtain, mask)." },
+      { name: "mark", type: "ReactNode", description: "Monogramme de la variante logo (et circle, split)." },
+    ],
+    example: `<TransitionProvider labels={{ "/": "Accueil", "/work": "Réalisations" }} mark={<Monogram />}>\n  <Navbar />\n  <main id="main" tabIndex={-1}>{children}</main>\n</TransitionProvider>\n\n// Lien explicite (facultatif) :\n<TransitionLink href="/work/b" transition="horizontal" direction={-1}>Projet précédent</TransitionLink>`,
+    compatibility: {
+      rendering: "client",
+      mobile: "Identique (transform / clip-path), menu mobile compris ; crossfade sur le niveau lightweight.",
+      reducedMotion: "Aucune interception : navigation native instantanée.",
+    },
+    licenses: [KIT_LICENSE],
+    constraints: [
+      "Web Animations API (tous navigateurs modernes) ; aucune API expérimentale indispensable.",
+      "Liens externes, nouvel onglet, téléchargements, ancres de la même page, /admin et /api jamais interceptés.",
+      "Chaque attente est plafonnée : chien de garde + rechargement complet si la route ne se valide pas.",
+    ],
+    profiles: EXPRESSIVE,
+    inspiration: ["R2-17", "initiative"],
   },
 
   /* ============================================================ Feedback */
