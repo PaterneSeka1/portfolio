@@ -211,13 +211,14 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
                 type="button"
                 onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))}
                 aria-keyshortcuts="Control+K Meta+K"
-                aria-label={paletteLabel}
-                title={`${paletteLabel} (Ctrl K)`}
+                title={`${paletteLabel} (Ctrl K / ⌘ K)`}
                 className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-white/55 transition-surface hover:bg-white/5 hover:text-white"
               >
+                {/* Name from content (no aria-label): the visible shortcut stays decorative (WCAG 2.5.3). */}
+                <span className="sr-only">{paletteLabel}</span>
                 <Search size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110" />
                 <kbd aria-hidden="true" className="font-sans text-[11px] font-semibold tracking-wider">
-                  ⌘K
+                  Ctrl K
                 </kbd>
               </button>
             )}
