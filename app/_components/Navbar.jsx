@@ -3,10 +3,11 @@
 import Link from "next/link"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { ArrowUpRight, Download } from "lucide-react"
+import { ArrowUpRight, Download, Search } from "lucide-react"
 import Logo from "./Logo"
 import RollingText from "./motion/text/RollingText"
 import { onScrollFrame } from "./motion/core/motion.loop"
+import { PALETTE_EVENT } from "./CommandPalette"
 import { localePath, stripLocale } from "../../lib/i18n/config"
 
 const ITEMS = [
@@ -36,7 +37,7 @@ function isActive(current, path) {
  *   page behind is inert and does not scroll.
  * Reduced motion: same states, no movement.
  */
-export default function Navbar({ locale, nav, a11y, cvUrl }) {
+export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
   const pathname = usePathname() ?? "/"
   const current = stripLocale(pathname)
   const [open, setOpen] = useState(false)
@@ -205,6 +206,21 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
           </ul>
 
           <div className="hidden items-center gap-2 md:flex">
+            {paletteLabel && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))}
+                aria-keyshortcuts="Control+K Meta+K"
+                aria-label={paletteLabel}
+                title={`${paletteLabel} (Ctrl K)`}
+                className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-white/55 transition-surface hover:bg-white/5 hover:text-white"
+              >
+                <Search size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110" />
+                <kbd aria-hidden="true" className="font-sans text-[11px] font-semibold tracking-wider">
+                  ⌘K
+                </kbd>
+              </button>
+            )}
             <Link
               href={switchHref}
               hrefLang={otherLocale}

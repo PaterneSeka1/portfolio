@@ -13,6 +13,8 @@ import SmoothScroll from "../_components/motion/engines/smooth-scroll"
 import ToneShift from "../_components/motion/scroll/ToneShift"
 import { motionBootScript } from "../_components/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
+import CommandPalette from "../_components/CommandPalette";
+import { getProjects } from "../../lib/db/projects";
 import { getDictionary } from "../../lib/i18n";
 import { isLocale, locales } from "../../lib/i18n/config";
 import { buildMetadata } from "../../lib/seo";
@@ -55,7 +57,9 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   const dict = getDictionary(locale);
-  const profile = await getLocalizedProfile(locale);
+  const [profile, projects] = await Promise.all([getLocalizedProfile(locale), getProjects(locale)]);
+  // Command palette: published projects only, title and slug (nothing else is sent).
+  const paletteProjects = projects.map(({ slug, title }) => ({ slug, title }));
 
   return (
     // suppressHydrationWarning: the boot script sets data-motion* on <html> before hydration.
@@ -74,7 +78,7 @@ export default async function LocaleLayout({ children, params }) {
         >
           {dict.a11y.skipToContent}
         </a>
-        <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
+        <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} paletteLabel={dict.palette.open} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
           {children}
         </main>
@@ -85,6 +89,7 @@ export default async function LocaleLayout({ children, params }) {
         <SmoothScroll />
         <ToneShift />
         <AnalyticsListener />
+        <CommandPalette locale={locale} nav={dict.nav} palette={dict.palette} projects={paletteProjects} cvUrl={profile?.cvUrl} />
         </TransitionProvider>
         </MotionProvider>
       </body>

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test"
 
 /**
- * V3 orchestrated route transitions (TransitionProvider). Checks the real sequence (cover → route → reveal), the guards
+ * V3 orchestrated route transitions (TransitionProvider) and the command
+ * palette. Checks the real sequence (cover → route → reveal), the guards
  * (native behaviours kept, nothing left covering the page) and accessibility.
  */
 
@@ -204,5 +205,42 @@ test.describe("shared element: project visual → case study and back", () => {
     await settled(page)
     await expect(page.locator(".pm-shared-flight")).toHaveCount(0)
     expect(errors).toEqual([])
+  })
+})
+
+test.describe("command palette", () => {
+  test("Ctrl + K opens it, typing filters, Enter navigates with the transition, Escape closes", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard shortcut")
+    await page.goto("/")
+    await page.keyboard.press("Control+k")
+    const dialog = page.getByRole("dialog", { name: "Navigation rapide" })
+    await expect(dialog).toBeVisible()
+    const input = dialog.getByRole("combobox")
+    await expect(input).toBeFocused()
+    await input.fill("propos")
+    await expect(dialog.getByRole("option")).toHaveCount(1)
+    await expect(dialog.getByRole("option").first()).toHaveAttribute("aria-selected", "true")
+    await page.keyboard.press("Enter")
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(/\/about$/)
+    await settled(page)
+
+    await page.keyboard.press("Control+k")
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+  })
+
+  test("accents are ignored and projects are listed; the header button opens it too", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop header button")
+    await page.goto("/work")
+    await page.getByRole("button", { name: "Navigation rapide" }).click()
+    const dialog = page.getByRole("dialog", { name: "Navigation rapide" })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole("combobox").fill("realisations")
+    await expect(dialog.getByRole("option", { name: "Réalisations" })).toBeVisible()
+    await dialog.getByRole("combobox").fill("")
+    expect(await dialog.getByRole("option").count()).toBeGreaterThan(8)
+    await page.keyboard.press("Escape")
   })
 })
