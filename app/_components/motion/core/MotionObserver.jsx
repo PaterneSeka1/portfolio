@@ -8,6 +8,11 @@ const AMBIENT = "[data-ambient]"
 const DEFAULT_MARGIN = "0px 0px -8% 0px"
 
 const isActive = () => document.documentElement.hasAttribute("data-motion-active")
+/** A route transition covers the page (V3): reveals wait for the overlay to lift. */
+const isCovered = () => {
+  const phase = document.documentElement.dataset.transitionPhase
+  return phase === "cover" || phase === "navigating"
+}
 const reveal = (element) => element.setAttribute("data-revealed", "")
 
 /**
@@ -36,7 +41,9 @@ const isHydrated = (element) => Object.keys(element).some((key) => key.startsWit
  * - picks up elements added later (client navigation, streaming, lazy blocks),
  * - sweeps after fast scrolls (End key, fling) so nothing is skipped,
  * - reveals everything as soon as motion gets disabled (OS setting or user choice),
- * - marks the intro as played after the first client navigation.
+ * - marks the intro as played after the first client navigation,
+ * - V3: holds reveals while a route transition covers the page and plays
+ *   them when the overlay lifts (`pm:route-reveal`), so entrances are seen.
  */
 export default function MotionObserver() {
   const pathname = usePathname()
@@ -63,11 +70,18 @@ export default function MotionObserver() {
 
     const observers = new Map()
     const watched = new WeakSet()
+    // Entered the viewport while the page was covered: revealed on route reveal.
+    const held = new Map()
 
     const onEntries = (entries, observer) => {
       for (const entry of entries) {
         const element = entry.target
         const repeat = element.hasAttribute("data-reveal-repeat")
+        if (entry.isIntersecting && isCovered()) {
+          held.set(element, observer)
+          continue
+        }
+        held.delete(element)
         if (entry.isIntersecting) {
           reveal(element)
           if (!repeat) {
@@ -154,6 +168,7 @@ export default function MotionObserver() {
     // Safety net for fast scrolls that jump over elements between two frames.
     let settleTimer = 0
     const sweep = () => {
+      if (isCovered()) return
       const bottomEdge = window.innerHeight
       document.querySelectorAll("[data-reveal]:not([data-revealed]), [data-reveal-children]:not([data-revealed]), [data-split][data-split-trigger='view']:not([data-revealed])").forEach((element) => {
         if (element.getBoundingClientRect().top < bottomEdge && isHydrated(element)) reveal(element)
@@ -171,6 +186,21 @@ export default function MotionObserver() {
     })
     attributes.observe(root, { attributes: true, attributeFilter: ["data-motion-active"] })
 
+    // Route transition finished covering: play the held entrances now.
+    const onRouteReveal = () => {
+      held.forEach((observer, element) => {
+        if (!element.isConnected) return
+        reveal(element)
+        if (!element.hasAttribute("data-reveal-repeat")) {
+          observer.unobserve(element)
+          watched.delete(element)
+        }
+      })
+      held.clear()
+      sweep()
+    }
+    window.addEventListener("pm:route-reveal", onRouteReveal)
+
     // Back/forward cache: a restored page may come back mid-scroll.
     const onPageShow = (event) => event.persisted && sweep()
     window.addEventListener("pageshow", onPageShow)
@@ -185,6 +215,7 @@ export default function MotionObserver() {
       clearTimeout(settleTimer)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("pageshow", onPageShow)
+      window.removeEventListener("pm:route-reveal", onRouteReveal)
     }
   }, [pathname])
 

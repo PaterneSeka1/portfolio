@@ -87,12 +87,23 @@ export default function CustomCursor({
     const onLeave = () => root.removeAttribute("data-visible")
     const onDown = () => root.setAttribute("data-pressed", "")
     const onUp = () => root.removeAttribute("data-pressed")
+    // V3: a route transition swaps the page under a still pointer: forget the
+    // old target's state ("View" label…) until the pointer moves again.
+    const onRouteReveal = () => {
+      delete root.dataset.state
+      root.removeAttribute("data-target")
+      root.removeAttribute("data-label")
+      root.removeAttribute("data-pressed")
+      if (labelRef.current) labelRef.current.textContent = ""
+    }
 
     window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("pointerdown", onDown, { passive: true })
     window.addEventListener("pointerup", onUp, { passive: true })
     document.documentElement.addEventListener("pointerleave", onLeave)
+    window.addEventListener("pm:route-reveal", onRouteReveal)
     return () => {
+      window.removeEventListener("pm:route-reveal", onRouteReveal)
       loop.stop()
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerdown", onDown)

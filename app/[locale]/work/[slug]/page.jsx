@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowUpRight, Check, Lock, Users } from "lucide-react"
 import ArchitectureDiagram from "../../../_components/ArchitectureDiagram"
 import CtaBanner from "../../../_components/CtaBanner"
-import { NextProjectCard, ProjectBadges, ProjectVisual } from "../../../_components/ProjectCards"
+import { NextProjectCard, ProjectBadges, ProjectVisual, projectTransitionName } from "../../../_components/ProjectCards"
 import { Container, Reveal, TechLine } from "../../../_components/ui"
 import SplitText from "../../../_components/motion/text/SplitText"
 import ScrollProgress from "../../../_components/motion/scroll/ScrollProgress"
@@ -191,6 +191,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
           <Container className="relative pt-10 pb-12 sm:pt-14 sm:pb-16">
             <Link
               href={localePath(locale, "/work")}
+              data-transition-source={projectTransitionName(project)}
               className="group inline-flex min-h-11 items-center gap-2 rounded text-sm text-white/60 transition-surface hover:text-white"
             >
               <ArrowLeft

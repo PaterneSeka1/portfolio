@@ -6,7 +6,8 @@ import Footer from "../_components/Footer";
 import MotionObserver from "../_components/motion/core/MotionObserver"
 import MotionProvider from "../_components/motion/core/MotionProvider"
 import BackToTop from "../_components/BackToTop"
-import PageTransition from "../_components/motion/transitions/PageTransition"
+import TransitionProvider from "../_components/motion/transitions/TransitionProvider"
+import { Monogram } from "../_components/Logo"
 import CustomCursor from "../_components/motion/interactions/CustomCursor"
 import SmoothScroll from "../_components/motion/engines/smooth-scroll"
 import ToneShift from "../_components/motion/scroll/ToneShift"
@@ -63,6 +64,10 @@ export default async function LocaleLayout({ children, params }) {
         {/* Before first paint: motion preference, reduced motion and first-visit intro. */}
         <script dangerouslySetInnerHTML={{ __html: motionBootScript({ pin: true }) }} />
         <MotionProvider profile="showcase">
+        <TransitionProvider
+          labels={{ "/": dict.nav.home, "/work": dict.nav.work, "/expertise": dict.nav.expertise, "/about": dict.nav.about, "/contact": dict.nav.contact }}
+          mark={<Monogram />}
+        >
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
@@ -71,7 +76,7 @@ export default async function LocaleLayout({ children, params }) {
         </a>
         <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
-          <PageTransition variant="circle">{children}</PageTransition>
+          {children}
         </main>
         <Footer locale={locale} dict={dict} profile={profile} />
         <BackToTop label={dict.footer.backToTop} />
@@ -80,6 +85,7 @@ export default async function LocaleLayout({ children, params }) {
         <SmoothScroll />
         <ToneShift />
         <AnalyticsListener />
+        </TransitionProvider>
         </MotionProvider>
       </body>
     </html>
