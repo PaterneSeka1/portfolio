@@ -9,8 +9,8 @@ import { motionBootScript } from "../../app/_components/motion/core/motion.utils
 
 const { showcase, cinematic, professional, reduced } = motionProfiles
 
-test("seven profiles; showcase unlocks real capabilities, V1 profiles keep theirs off", () => {
-  assert.equal(Object.keys(motionProfiles).length, 7)
+test("nine profiles (V3 adds premium, functional); showcase unlocks real capabilities, V1 profiles keep theirs off", () => {
+  assert.equal(Object.keys(motionProfiles).length, 9)
   assert.deepEqual(showcase.capabilities, { pin: true, scrub: true, velocity: true, webgl: true, smoothScroll: true, depth: true })
   assert.equal(cinematic.capabilities.pin, false)
   assert.equal(cinematic.capabilities.webgl, false)
