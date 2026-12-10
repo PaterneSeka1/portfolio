@@ -90,7 +90,7 @@ Plusieurs évolutions du portfolio sont prévues ou peuvent être en cours.
 
 Fichier :
 
-`ANIMATIONS.md`
+`../motion/ANIMATIONS.md`
 
 Branche :
 
@@ -107,7 +107,7 @@ Objectifs :
 
 Fichier prévu :
 
-`GITHUB_SYNC_IMPLEMENTATION.md`
+`docs/github/GITHUB_SYNC_IMPLEMENTATION.md`
 
 Branche prévue :
 
@@ -779,7 +779,7 @@ Préserver le fonctionnement natif du bouton retour.
 
 ## 29. Compatibilité avec la synchronisation GitHub
 
-La PWA devra être compatible avec la mission décrite dans `GITHUB_SYNC_IMPLEMENTATION.md` lorsqu'elle sera disponible.
+La PWA devra être compatible avec la mission décrite dans `docs/github/GITHUB_SYNC_IMPLEMENTATION.md` lorsqu'elle sera disponible.
 
 Ne pas réimplémenter le moteur de synchronisation si celui-ci est développé dans une autre branche.
 
@@ -979,7 +979,7 @@ Ne pas afficher de badge trompeur.
 
 ## 38. Compatibilité avec le Paterne Motion Kit
 
-Lire `ANIMATIONS.md` lorsqu'il est disponible.
+Lire `../motion/ANIMATIONS.md` lorsqu'il est disponible.
 
 Respecter le travail de refonte immersive effectué ou prévu.
 

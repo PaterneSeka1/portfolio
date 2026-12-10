@@ -1,6 +1,6 @@
 # Plan d'exécution — refonte immersive & Paterne Motion Kit
 
-Référence : `ANIMATIONS.md` (racine). Branche : `feature/immersive-motion-design`. Détail des tâches : `TASKS.md`.
+Référence : [`ANIMATIONS.md`](ANIMATIONS.md). Branche : `feature/immersive-motion-design`. Détail des tâches : `TASKS.md`.
 
 ## Principes directeurs
 

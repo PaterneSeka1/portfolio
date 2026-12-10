@@ -9,6 +9,17 @@ Portfolio professionnel de Paterne SEKA (Full-Stack Engineer — applications m�
 - **Base de données** : PostgreSQL
 - **Authentification admin** : session JWT (cookie httpOnly signé)
 
+## Structure du dépôt
+
+- `app/` — routes, layouts et composants Next.js du site et de l’administration.
+- `lib/` — logique métier, accès aux données, validations et intégrations.
+- `prisma/` — schéma, migrations et données de départ.
+- `public/` — ressources statiques servies par Next.js.
+- `scripts/` — outils de capture, de profilage et de génération.
+- `storage-server/` — service de stockage déployé séparément.
+- `tests/` — tests unitaires, intégration et parcours Playwright.
+- `docs/` — documentation classée par fonctionnalité ; voir [l’index](docs/README.md).
+
 ## Structure du site public
 
 | Route (FR) | Route (EN) | Contenu |

@@ -34,7 +34,7 @@ Tu interviens sur mon portfolio :
 
 https://github.com/PaterneSeka1/portfolio
 
-Le fichier `ANIMATIONS.md`, situé à la racine du dépôt, contient le cahier des charges initial.
+Le fichier [`ANIMATIONS.md`](ANIMATIONS.md), dans `docs/motion/`, contient le cahier des charges initial.
 
 Une première refonte immersive a déjà été réalisée.
 

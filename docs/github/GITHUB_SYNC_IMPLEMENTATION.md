@@ -101,7 +101,7 @@ Un autre travail concerne la refonte immersive du portfolio et la création du P
 
 Ce travail est décrit dans le fichier :
 
-`ANIMATIONS.md`
+`docs/motion/ANIMATIONS.md`
 
 La branche suivante existe déjà :
 
@@ -123,7 +123,7 @@ Avant toute modification :
 - Analyse les derniers commits.
 - Identifie les modifications non commitées.
 - Analyse les différences entre les branches.
-- Vérifie le contenu de `ANIMATIONS.md`.
+- Vérifie le contenu de `docs/motion/ANIMATIONS.md`.
 - Identifie les fichiers susceptibles d'être modifiés simultanément.
 - Détermine la meilleure branche de référence.
 
@@ -237,7 +237,7 @@ storage-server/
 
 tests/
 
-ANIMATIONS.md
+docs/motion/ANIMATIONS.md
 README.md
 package.json
 ```
@@ -1851,9 +1851,9 @@ Cette fonctionnalité doit rester secondaire et discrète.
 
 # PARTIE XVIII — ANIMATIONS ET DESIGN SYSTEM
 
-## 64. Compatibilité avec ANIMATIONS.md
+## 64. Compatibilité avec docs/motion/ANIMATIONS.md
 
-Lire intégralement `ANIMATIONS.md`.
+Lire intégralement `docs/motion/ANIMATIONS.md`.
 
 Le travail parallèle prévoit notamment :
 

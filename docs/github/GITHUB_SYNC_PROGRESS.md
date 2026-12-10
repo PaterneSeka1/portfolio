@@ -1,7 +1,7 @@
 # Suivi — Synchronisation GitHub des réalisations
 
 Document de reprise : un autre agent (Claude Code, Codex) doit pouvoir continuer à partir d'ici.
-Cahier des charges : [`GITHUB_SYNC_IMPLEMENTATION.md`](../../GITHUB_SYNC_IMPLEMENTATION.md).
+Cahier des charges : [`GITHUB_SYNC_IMPLEMENTATION.md`](GITHUB_SYNC_IMPLEMENTATION.md).
 Rapport détaillé : [`GITHUB_SYNC_REPORT.md`](GITHUB_SYNC_REPORT.md).
 
 ## Contexte d'exécution
