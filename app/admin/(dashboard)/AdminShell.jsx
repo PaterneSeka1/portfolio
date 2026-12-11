@@ -20,6 +20,7 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
+  CalendarRange,
   Smartphone,
   Sparkles,
   UserRound,
@@ -52,6 +53,7 @@ const NAV = [
       { href: "/admin/messages", label: "Messages", icon: MessageSquare, badge: "unread" },
       { href: "/admin/medias", label: "Médiathèque", icon: ImageIcon },
       { href: "/admin/seo", label: "Référencement", icon: Search },
+      { href: "/admin/apparence", label: "Apparence", icon: CalendarRange },
     ],
   },
   { title: "Système", items: [{ href: "/admin/parametres", label: "Paramètres", icon: Settings }] },
@@ -73,6 +75,7 @@ const MORE = [
   { href: "/admin/profil", label: "Profil", icon: UserRound },
   { href: "/admin/profil#cv", label: "CV", icon: FileText },
   { href: "/admin/seo", label: "Référencement", icon: Search },
+  { href: "/admin/apparence", label: "Apparence & événements", icon: CalendarRange },
   { href: "/admin/parametres#github", label: "GitHub", icon: Github },
   { href: "/admin/parametres#notifications", label: "Notifications", icon: Bell },
   { href: "/admin/parametres", label: "Paramètres", icon: Settings },
@@ -92,6 +95,7 @@ const TITLES = [
   [/^\/admin\/competences/, "Technologies"],
   [/^\/admin\/profil/, "Profil & accueil"],
   [/^\/admin\/seo/, "Référencement"],
+  [/^\/admin\/apparence/, "Apparence"],
   [/^\/admin\/parametres/, "Paramètres"],
 ]
 

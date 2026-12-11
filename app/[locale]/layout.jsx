@@ -18,6 +18,14 @@ import { buildMetadata } from "../../lib/seo";
 import { getLocalizedProfile } from "../../lib/db/profile";
 import { getSiteSettings } from "../../lib/db/settings";
 import { frenchTypography } from "../../lib/i18n/typography";
+import { getPublicAppearance } from "../../features/appearance/server/appearance.js";
+import EventLayer from "../../features/appearance/components/EventLayer";
+import { eventBootScript } from "../../features/appearance/domain/boot.js";
+
+const EVENT_LABELS = {
+  fr: { hide: "Masquer les décors", show: "Afficher les décors", dismiss: "Fermer le message" },
+  en: { hide: "Hide decorations", show: "Show decorations", dismiss: "Close the message" },
+};
 
 export const dynamicParams = false;
 
@@ -54,14 +62,25 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   const dict = getDictionary(locale);
-  const profile = await getLocalizedProfile(locale);
+  const [profile, appearance] = await Promise.all([getLocalizedProfile(locale), getPublicAppearance(locale)]);
+  const eventTheme = appearance.theme !== "normal";
+  // Event palette applied before the first paint (server decision, no flash).
+  const htmlStyle = eventTheme ? { "--color-accent": appearance.colors.accent, "--color-accent-light": appearance.colors.accentLight } : undefined;
 
   return (
     // suppressHydrationWarning: the boot script sets data-motion* on <html> before hydration.
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      style={htmlStyle}
+      data-event-theme={eventTheme ? appearance.theme : undefined}
+      data-event-badge={eventTheme && appearance.badge !== "none" ? appearance.badge : undefined}
+      data-event-pattern={eventTheme && appearance.pattern ? appearance.pattern : undefined}
+    >
       <body className={`${sora.variable} ${inter.variable} site antialiased`}>
         {/* Before first paint: motion preference, reduced motion and first-visit intro. */}
         <script dangerouslySetInnerHTML={{ __html: motionBootScript({ pin: true }) }} />
+        {eventTheme && <script dangerouslySetInnerHTML={{ __html: eventBootScript(`${appearance.theme}:${appearance.eventSlug ?? ""}:${appearance.message}`) }} />}
         <MotionProvider profile="showcase">
         <a
           href="#main"
@@ -70,6 +89,7 @@ export default async function LocaleLayout({ children, params }) {
           {dict.a11y.skipToContent}
         </a>
         <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
+        <EventLayer view={appearance} labels={EVENT_LABELS[locale] ?? EVENT_LABELS.fr} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
           <PageTransition variant="circle">{children}</PageTransition>
         </main>

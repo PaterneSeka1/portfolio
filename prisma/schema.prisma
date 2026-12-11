@@ -613,3 +613,48 @@ model AiRun {
   @@index([projectId, startedAt])
   @@index([status])
 }
+
+/// Appearance of the public site (lot 4): one row "site". Independent of the
+/// permanent identity (BrandSettings) and of the motion level (visitor choice).
+model AppearanceSettings {
+  id              String    @id @default("site")
+  /// IANA zone of the calendar rules (never the visitor's zone).
+  timezone        String    @default("Africa/Abidjan")
+  /// auto | manual | off
+  mode            String    @default("auto")
+  /// Manual override (mode "manual"): theme of the registry, optional event, optional expiry.
+  overrideTheme   String?
+  overrideEventId String?
+  overrideUntil   DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Scheduled event theme. Rule convention: start included, end excluded, local
+/// time of `timezone` (site zone when null). See features/appearance/domain.
+model AppearanceEvent {
+  id        String   @id @default(cuid())
+  /// Stable identifier (URL-safe), used for the tie-break.
+  slug      String   @unique
+  title     String
+  /// draft | active
+  status    String   @default("draft")
+  /// Key of the theme registry (normal, christmas, new-year, easter, custom…).
+  theme     String
+  priority  Int      @default(0)
+  rule      Json
+  timezone  String?
+  messageFr String?
+  messageEn String?
+  /// Registry options: { palette, engine, badge }.
+  options   Json?
+  /// Allowed media: { illustration: url of the media library | null }.
+  media     Json?
+  /// subtle | normal | festive
+  intensity String   @default("normal")
+  /// Decor zones: { banner, logo, particles, pattern }.
+  scope     Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}

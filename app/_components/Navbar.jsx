@@ -66,9 +66,20 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
     const { overflow } = document.documentElement.style
     document.documentElement.style.overflow = "hidden"
     window.addEventListener("keydown", onKeyDown)
+    // Audit M2: rotation / resize past the breakpoint hides the menu and its button
+    // (md:hidden); close it so the page is not left inert and locked.
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const onBreakpoint = (event) => {
+      if (!event.matches) return
+      const focusWasInMenu = menuRef.current?.contains(document.activeElement)
+      setOpen(false)
+      if (focusWasInMenu) headerRef.current?.querySelector("a")?.focus()
+    }
+    desktop.addEventListener("change", onBreakpoint)
     return () => {
       window.clearTimeout(focusTimer)
       window.removeEventListener("keydown", onKeyDown)
+      desktop.removeEventListener("change", onBreakpoint)
       background.forEach((element) => element.removeAttribute("inert"))
       document.documentElement.style.overflow = overflow
     }
@@ -170,7 +181,11 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
             className="group flex min-h-11 items-center gap-3 rounded-lg"
             aria-label={`Paterne SEKA — ${nav.home}`}
           >
-            <Logo className="nav-logo h-9 w-9" />
+            <span className="relative inline-flex">
+              <Logo className="nav-logo h-9 w-9" />
+              {/* Event badge (decorative, shown by html[data-event-badge]). */}
+              <span className="event-badge" aria-hidden="true" />
+            </span>
             <span className="font-heading text-[15px] font-bold tracking-tight text-white">Paterne SEKA</span>
           </Link>
 

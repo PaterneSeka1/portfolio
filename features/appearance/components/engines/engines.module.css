@@ -1,0 +1,81 @@
+/* Event decor engines (lot 4). Loaded only with the active engine. Decorative:
+   never interactive, never above the header, paused when the tab is hidden. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.contained {
+  position: absolute;
+}
+.paused * {
+  animation-play-state: paused !important;
+}
+
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.75);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.35);
+  animation: fall linear infinite;
+  will-change: transform;
+}
+@keyframes fall {
+  from { transform: translate3d(0, -12px, 0); }
+  to { transform: translate3d(var(--drift, 20px), 105vh, 0); }
+}
+.contained .flake { animation-name: fall-contained; }
+@keyframes fall-contained {
+  from { transform: translate3d(0, -12px, 0); }
+  to { transform: translate3d(var(--drift, 20px), 420px, 0); }
+}
+
+.confetti {
+  position: absolute;
+  top: -16px;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: burst 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), var(--fall, 70vh), 0) rotate(var(--spin, 540deg)); }
+}
+
+.petal {
+  position: absolute;
+  top: -20px;
+  border-radius: 60% 40% 60% 40%;
+  opacity: 0.55;
+  animation: drift ease-in-out infinite;
+}
+@keyframes drift {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--drift, 30px), 50vh, 0) rotate(120deg); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(240deg); }
+}
+.contained .petal { animation-name: drift-contained; }
+@keyframes drift-contained {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 30px), 420px, 0) rotate(240deg); }
+}
+
+/* Slow, low-amplitude glow: no flashing. */
+.spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--color-accent-light) 0%, transparent 70%);
+  animation: glow 4.8s ease-in-out infinite;
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.6; transform: scale(1.15); }
+}
