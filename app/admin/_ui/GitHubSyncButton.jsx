@@ -61,7 +61,9 @@ export default function GitHubSyncButton({ variant = "secondary", size = "md", l
         }
         if (result.reason === "rate_limited") {
           const at = result.run?.progress?.retryAt ? new Date(result.run.progress.retryAt) : null
-          toast(`Quota GitHub atteint : reprise automatique ${at ? `vers ${at.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "plus tard"}. Les résultats déjà obtenus sont enregistrés.`, { id, icon: "⏳", duration: 8000 })
+          // Audit ADM-10: the quota reset is when a retry becomes possible, not a scheduled resumption.
+          const when = at ? `à partir de ${at.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "plus tard"
+          toast(`Quota GitHub atteint : nouvel essai possible ${when}. Les résultats obtenus sont enregistrés ; relancez « Synchroniser GitHub » pour reprendre à la dernière étape (la tâche planifiée quotidienne, si elle est activée, le fera aussi).`, { id, icon: "⏳", duration: 10000 })
           router.refresh()
           return
         }
@@ -79,7 +81,7 @@ export default function GitHubSyncButton({ variant = "secondary", size = "md", l
         }
         toast.loading(progressLabel(result.run), { id })
       }
-      toast("La synchronisation continue en arrière-plan (tâche planifiée).", { id, icon: "ℹ️" })
+      toast("Synchronisation non terminée : relancez-la pour continuer, elle reprendra à la dernière étape enregistrée.", { id, icon: "ℹ️", duration: 8000 })
     } catch {
       toast.error("La synchronisation a été interrompue (réseau ou serveur). Relancez-la : elle reprendra où elle s'est arrêtée.", { id, duration: 8000 })
     } finally {

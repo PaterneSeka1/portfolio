@@ -1,10 +1,10 @@
 "use client"
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import toast from "react-hot-toast"
-import { AlertTriangle, Eye, History, RotateCcw, Save, Send, ShieldCheck, Sparkles, Trash2 } from "lucide-react"
+import { AlertTriangle, Eye, History, RotateCcw, Save, Send, ShieldCheck, Trash2 } from "lucide-react"
 import {
   Button,
   FormSection,
@@ -18,7 +18,8 @@ import {
 } from "../../_ui/primitives"
 import TagInput from "../../_ui/TagInput"
 import { discardPendingRevisionAction, restorePreviousRevisionAction, saveProjectAction } from "../../../../lib/actions/projects"
-import { clearReviewReasonAction, fillProjectWithAIAction } from "../../../../lib/actions/github"
+import { clearReviewReasonAction } from "../../../../lib/actions/github"
+import AiProposalsPanel from "../../../../features/ai/components/AiProposalsPanel"
 import { PROJECT_CONTEXTS, PROJECT_PARTICIPATIONS } from "../../../../lib/project-editorial"
 import { useAction, useConfirm } from "../../_ui/overlays"
 import { PROJECT_CATEGORIES, PROJECT_VISIBILITIES, slugify } from "../../../../lib/validation/project"
@@ -26,6 +27,7 @@ import { CASE_STUDY_FIELDS, CASE_STUDY_SPEC, PROJECT_EN_SPEC, formatField, trans
 import AutoTranslate from "../../_ui/AutoTranslate"
 import { markBusy } from "../../_pwa/store"
 import SuccessCheck from "../../../_components/motion/feedback/SuccessCheck"
+import { useLeaveGuard, useProjectSave } from "../../../../features/projects/components/useProjectSave"
 
 const TRANSLATED = [...translationPairs(PROJECT_EN_SPEC), ...translationPairs(CASE_STUDY_SPEC, "cs_", "en_cs_")]
 
@@ -108,17 +110,21 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
   const router = useRouter()
   const isNew = !project
   const action = saveProjectAction.bind(null, project?.id ?? null)
-  const [state, formAction, isPending] = useActionState(action, null)
-  const { run, pending, pendingKey } = useAction()
+  // Creation keeps the native form action (it redirects to the new project).
+  const [createState, formAction, isCreating] = useActionState(action, null)
+  const { run } = useAction()
   const { ask, dialog } = useConfirm()
-  // Dirty = edited after the last successful save (derived, no effect needed).
-  const [editedAt, setEditedAt] = useState(0)
-  // Revisions only grow: the latest known one wins (explicit save or autosave).
-  const [autosavedRevision, setAutosavedRevision] = useState(0)
   const projectId = project?.id
-  const [autosave, setAutosave] = useState({ at: 0, status: "idle", message: "" })
-  const autosaveTimer = useRef(null)
-  const autosaveOff = useRef(false)
+  const formRef = useRef(null)
+  const saver = useProjectSave({
+    formRef,
+    save: (data) => saveProjectAction(projectId, null, data),
+    initialRevision: live?.revision ?? project?.revision ?? 0,
+    enabled: !isNew,
+    delay: AUTOSAVE_DELAY,
+  })
+  const state = isNew ? createState : saver.result
+  const isPending = isNew ? isCreating : Boolean(saver.busyIntent)
   const [needsDisclosure, setNeedsDisclosure] = useState(
     project ? project.visibility === "private" || (project.contexts ?? []).includes("professional") || Boolean(project.organization) : true
   )
@@ -128,57 +134,28 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
   const [seoTitle, setSeoTitle] = useState(project?.seoTitle ?? "")
   const [seoDescription, setSeoDescription] = useState(project?.seoDescription ?? "")
   const [activeSection, setActiveSection] = useState("general")
-  const formRef = useRef(null)
   const errors = state?.fieldErrors ?? {}
   const cs = project?.caseStudy ?? {}
   const en = project?.en ?? {}
   const status = state?.status ?? project?.status ?? "draft"
-  const revision = Math.max(project?.revision ?? 0, state?.revision ?? 0, autosavedRevision)
-  const savedAt = Math.max(state?.success ? state.at : 0, autosave.status === "saved" ? autosave.at : 0)
-  const dirty = editedAt > savedAt
-  const hasPending = Boolean(live?.pendingRevisionAt) || Boolean(state?.pending) || (status === "published" && autosave.status === "saved")
+  const dirty = !isNew && saver.dirty
+  const autosave = saver.status
+  const hasPending = Boolean(live?.pendingRevisionAt) || Boolean(state?.pending) || (status === "published" && autosave.state === "saved")
   const issues = state?.issues ?? null
-
-  // Autosave: a few seconds after the last change, silently, never publishes.
-  const runAutosave = useCallback(async () => {
-    if (isNew || autosaveOff.current || !formRef.current) return
-    const data = new FormData(formRef.current)
-    data.set("intent", "autosave")
-    setAutosave((current) => ({ ...current, status: "saving" }))
-    try {
-      const result = await saveProjectAction(projectId, null, data)
-      if (result?.conflict) {
-        autosaveOff.current = true
-        setAutosave({ at: Date.now(), status: "conflict", message: result.error })
-        toast.error(result.error, { duration: 10000 })
-        return
-      }
-      if (result?.error) {
-        setAutosave({ at: Date.now(), status: "paused", message: "Enregistrement automatique en pause : des champs sont à corriger." })
-        return
-      }
-      if (typeof result?.revision === "number") setAutosavedRevision(result.revision)
-      setAutosave({ at: Date.now(), status: "saved", message: "" })
-    } catch {
-      setAutosave({ at: Date.now(), status: "error", message: "Enregistrement automatique impossible (connexion). Vos saisies restent dans la page." })
-    }
-  }, [isNew, projectId])
-
   const markDirty = () => {
-    setEditedAt(Date.now())
-    if (isNew || autosaveOff.current) return
-    clearTimeout(autosaveTimer.current)
-    autosaveTimer.current = setTimeout(runAutosave, AUTOSAVE_DELAY)
+    if (!isNew) saver.markEdited()
   }
-  useEffect(() => () => clearTimeout(autosaveTimer.current), [])
 
-  // Feedback after each save.
+  // Feedback after each explicit save (autosave stays silent).
   useEffect(() => {
-    if (!state?.at) return
-    clearTimeout(autosaveTimer.current)
+    if (!state?.at || state.silent) return
     if (state.issues) {
       toast.error("Publication impossible : voir les points à corriger en haut du formulaire.")
       formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })
+      return
+    }
+    if (state.conflict) {
+      toast.error(state.error, { duration: 10000 })
       return
     }
     if (state.error) {
@@ -213,24 +190,38 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
       return
     }
     const messages = {
-      "github-ai": "Fiche rédigée par l'IA depuis GitHub. Relisez-la, ajoutez vos captures, puis publiez.",
-      "github-partial": "Fiche préparée depuis GitHub. La rédaction IA est incomplète : utilisez « Compléter avec l'IA » ou complétez à la main.",
-      github: "Fiche préparée depuis GitHub. Ajoutez vos captures, vérifiez les informations, puis publiez.",
+      "github-partial": "Fiche préparée depuis GitHub avec les informations déjà connues (lecture du dépôt incomplète). Vérifiez-la ou utilisez « Rédiger avec l'IA ».",
+      github: "Fiche préparée depuis GitHub. Vérifiez les informations, ajoutez vos captures, puis publiez.",
+      restored: "Version précédente préparée en brouillon : relisez-la, puis publiez pour la remettre en ligne.",
+      "restored-private": "Version précédente préparée en brouillon. Son lien GitHub, devenu privé, a été retiré. Relisez puis publiez.",
     }
     toast.success(messages[created] ?? "Réalisation créée. Vous pouvez maintenant ajouter des captures.", { duration: 8000 })
     router.replace(`/admin/projets/${project.id}`, { scroll: false })
   }, [created, project, router])
 
-  // Warn before leaving with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return
-    const onBeforeUnload = (event) => {
-      event.preventDefault()
-      event.returnValue = ""
-    }
-    window.addEventListener("beforeunload", onBeforeUnload)
-    return () => window.removeEventListener("beforeunload", onBeforeUnload)
-  }, [dirty])
+  // Tab close, reload and internal links ask before dropping unsaved edits.
+  useLeaveGuard(dirty)
+
+  /** Existing project: every save goes through the serialized controller. */
+  const onSubmit = (event) => {
+    if (isNew) return
+    event.preventDefault()
+    const value = event.nativeEvent?.submitter?.value || intent || "save"
+    saver.saveNow(value)
+  }
+
+  const saveLabel =
+    autosave.state === "saving"
+      ? "Enregistrement…"
+      : autosave.state === "paused" || autosave.state === "conflict" || autosave.state === "error"
+        ? autosave.message
+        : dirty
+          ? "Modifications non enregistrées"
+          : isNew
+            ? "Nouvelle réalisation"
+            : status === "published" && hasPending
+              ? "Brouillon enregistré — non publié"
+              : "Tout est enregistré"
 
   // Highlight the section in view.
   useEffect(() => {
@@ -293,12 +284,12 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
 
       <form
         ref={formRef}
-        action={formAction}
+        action={isNew ? formAction : undefined}
+        onSubmit={onSubmit}
         onChange={markDirty}
         noValidate
         className="min-w-0 space-y-5 pb-28"
       >
-        {!isNew && <input type="hidden" name="revision" value={revision} />}
         <IssuesPanel issues={issues} />
         {live?.reviewReason && (
           <div role="status" className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
@@ -310,40 +301,18 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
             </Button>
           </div>
         )}
-        {live?.aiFill && status !== "published" && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-sm text-violet-950">
-            <Sparkles size={16} aria-hidden="true" className="shrink-0" />
-            <p className="min-w-0 flex-1">
-              L&apos;IA peut rédiger les champs vides à partir du dépôt GitHub (README, code, site en ligne). Ce que vous avez déjà écrit n&apos;est jamais remplacé.
-            </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pending}
-              onClick={() =>
-                ask({
-                  title: "Compléter la fiche avec l'IA ?",
-                  description: dirty
-                    ? "Les modifications non enregistrées seront perdues : enregistrez le brouillon d'abord si besoin. Seuls les champs vides seront remplis."
-                    : "Seuls les champs vides seront remplis. Relisez le résultat avant de publier : l'IA peut se tromper.",
-                  confirmLabel: "Compléter",
-                  onConfirm: () =>
-                    run(() => fillProjectWithAIAction(project.id), {
-                      key: "ai-fill",
-                      refresh: false,
-                      onDone: (result) => {
-                        toast.success(result?.message ?? "Fiche complétée.", { duration: 7000 })
-                        if (result?.warning) toast(result.warning, { duration: 9000 })
-                        if (result?.filled) window.location.reload()
-                      },
-                    }),
-                })
-              }
-            >
-              <Sparkles size={15} aria-hidden="true" />
-              {pending && pendingKey === "ai-fill" ? "Rédaction en cours…" : "Compléter avec l'IA"}
-            </Button>
-          </div>
+        {live?.aiFill && (
+          <AiProposalsPanel
+            projectId={project.id}
+            autoOpen={Boolean(live.autoAi)}
+            prepare={() => saver.flush()}
+            getRevision={() => saver.revisionRef.current}
+            onApplied={(result) => {
+              saver.adoptRevision(result?.revision)
+              // Applied fields change the form from outside: reload it (nothing unsaved remains).
+              window.location.reload()
+            }}
+          />
         )}
         {status === "published" && (hasPending || live?.hasPrevious) && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm text-blue-900">
@@ -360,9 +329,9 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
                 onClick={() =>
                   ask({
                     title: "Abandonner les modifications en attente ?",
-                    description: "Le formulaire reviendra à la version en ligne. Les captures ne sont pas concernées.",
+                    description: "Le formulaire et les captures reviendront à la version en ligne.",
                     confirmLabel: "Abandonner",
-                    onConfirm: () => run(() => discardPendingRevisionAction(project.id), { success: "Modifications abandonnées.", onDone: () => window.location.reload(), refresh: false }),
+                    onConfirm: () => run(() => discardPendingRevisionAction(project.id, saver.revisionRef.current), { success: "Modifications abandonnées.", onDone: () => window.location.reload(), refresh: false }),
                   })
                 }
               >
@@ -377,9 +346,14 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
                 onClick={() =>
                   ask({
                     title: "Restaurer la version précédente ?",
-                    description: "La version publiée avant la dernière publication remplace la version en ligne. Vous pourrez revenir en arrière de la même façon.",
+                    description: "La version publiée avant la dernière publication est préparée en brouillon, avec ses captures. Elle passe par les vérifications actuelles et ne remplace la version en ligne qu'à la publication.",
                     confirmLabel: "Restaurer",
-                    onConfirm: () => run(() => restorePreviousRevisionAction(project.id), { success: "Version précédente restaurée.", onDone: () => window.location.reload(), refresh: false }),
+                    onConfirm: () => run(() => restorePreviousRevisionAction(project.id, saver.revisionRef.current), {
+                        // Full reload on purpose: the form fields must restart from the restored values.
+                        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                        onDone: (result) => window.location.assign(`/admin/projets/${project.id}?created=${result?.message?.includes("GitHub") ? "restored-private" : "restored"}`),
+                        refresh: false,
+                      }),
                   })
                 }
               >
@@ -688,22 +662,19 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
         </FormSection>
 
         <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
+          {/* Save state, announced on every screen size (mobile included). */}
+          <p
+            role="status"
+            aria-live="polite"
+            className={cx("px-3 pt-2 text-xs sm:hidden", dirty || autosave.state === "conflict" || autosave.state === "error" ? "text-amber-700" : "text-navy/55")}
+          >
+            {saveLabel}
+          </p>
+          <p className="sr-only hidden sm:block" aria-live="polite">{saveLabel}</p>
           <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-6 lg:px-10 [&>button]:flex-1 sm:[&>button]:flex-none">
             <div className="mr-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <StatusBadge status={status} />
-              <span className={cx("hidden truncate sm:inline", dirty ? "text-amber-700" : "text-navy/50")} aria-live="polite">
-                {autosave.status === "saving"
-                  ? "Enregistrement…"
-                  : autosave.status === "paused" || autosave.status === "conflict" || autosave.status === "error"
-                    ? autosave.message
-                    : dirty
-                      ? "Modifications non enregistrées"
-                      : isNew
-                        ? "Nouvelle réalisation"
-                        : status === "published" && hasPending
-                          ? "Brouillon enregistré — non publié"
-                          : "Tout est enregistré"}
-              </span>
+              <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/50")}>{saveLabel}</span>
             </div>
             <span className="hidden sm:inline">
               <Link href="/admin/projets" className={buttonClass({ variant: "ghost" })}>

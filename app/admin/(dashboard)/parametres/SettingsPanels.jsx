@@ -76,10 +76,12 @@ function ImportPanel() {
   const [state, formAction, isPending] = useActionState(importDataAction, null)
   const [file, setFile] = useState(null)
   const [confirming, setConfirming] = useState(false)
+  const [mode, setMode] = useState("preview")
   const formRef = useRef(null)
+  const preview = state?.preview ? state : null
 
   useEffect(() => {
-    if (!state?.at) return
+    if (!state?.at || state.preview) return
     if (state.error) toast.error(state.error)
     else {
       toast.success(state.message)
@@ -87,18 +89,75 @@ function ImportPanel() {
     }
   }, [state, router])
 
+  const submit = (value) => {
+    setMode(value)
+    // The hidden "mode" input must hold the new value at submission time.
+    const input = formRef.current?.elements.namedItem("mode")
+    if (input) input.value = value
+    formRef.current?.requestSubmit()
+  }
+
   return (
     <form ref={formRef} action={formAction} className="space-y-3">
+      <input type="hidden" name="mode" defaultValue="preview" />
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/60 px-4 py-3 text-sm text-navy/70 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
         <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/50" />
         <span className="min-w-0 flex-1 truncate">{file ? file.name : "Choisir un fichier d'export (.json)"}</span>
         <input type="file" name="file" accept="application/json,.json" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
       </label>
-      {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <Button variant="secondary" disabled={!file} pending={isPending} pendingLabel="Import en cours…" onClick={() => setConfirming(true)}>
-        <Upload size={16} aria-hidden="true" />
-        Importer
-      </Button>
+      {state?.error && (
+        <div role="alert" className="text-sm text-red-700">
+          <p>{state.error}</p>
+          {state.issues?.length > 0 && (
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs">
+              {state.issues.slice(0, 10).map((issue) => (
+                <li key={issue}>{issue}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {preview && (
+        <div role="status" className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
+          <p className="font-medium text-navy">Fichier valide. Contenu qui sera remplacé :</p>
+          <table className="mt-2 w-full text-left text-xs">
+            <thead className="text-navy/55">
+              <tr>
+                <th className="py-1 font-medium">Élément</th>
+                <th className="py-1 font-medium">Actuel</th>
+                <th className="py-1 font-medium">Après import</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.summary.map((row) => (
+                <tr key={row.key} className="border-t border-gray-100">
+                  <td className="py-1">{row.label}</td>
+                  <td className="py-1">{row.current ?? "—"}</td>
+                  <td className="py-1">{row.incoming}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {preview.warnings?.length > 0 && (
+            <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-amber-800">
+              {preview.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-navy/60">L&apos;export contient des références de fichiers, pas les fichiers eux-mêmes : gardez une sauvegarde du stockage.</p>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" disabled={!file} pending={isPending && mode === "preview"} pendingLabel="Vérification…" onClick={() => submit("preview")}>
+          <FileJson size={16} aria-hidden="true" />
+          Vérifier le fichier
+        </Button>
+        <Button variant="danger" disabled={!file || !preview} pending={isPending && mode === "apply"} pendingLabel="Import en cours…" onClick={() => setConfirming(true)}>
+          <Upload size={16} aria-hidden="true" />
+          Importer
+        </Button>
+      </div>
       <ConfirmDialog
         open={confirming}
         title="Remplacer tout le contenu ?"
@@ -107,7 +166,7 @@ function ImportPanel() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false)
-          formRef.current?.requestSubmit()
+          submit("apply")
         }}
       />
     </form>

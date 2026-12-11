@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { revalidatePath } from "next/cache"
 import { verifyWebhookSignature } from "../../../../lib/github/crypto"
-import { HANDLED_EVENTS, processWebhook } from "../../../../lib/github/webhooks"
+import { HANDLED_EVENTS, processWebhook, pruneDeliveries } from "../../../../lib/github/webhooks"
 
 export const dynamic = "force-dynamic"
 
@@ -36,6 +36,8 @@ export async function POST(request) {
   try {
     const result = await processWebhook({ deliveryId, event, payload })
     if (result.revalidate) revalidatePath("/", "layout")
+    // Bounded journal: processed deliveries older than 30 days are purged now and then.
+    if (Math.random() < 0.05) after(() => pruneDeliveries().catch(() => null))
     return NextResponse.json({ status: result.status })
   } catch {
     // 500 lets GitHub show the failure; "Redeliver" reprocesses it (deduplicated otherwise).

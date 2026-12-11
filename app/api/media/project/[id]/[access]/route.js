@@ -19,11 +19,12 @@ export async function GET(request, { params }) {
 
   const image = await prisma.projectImage.findUnique({
     where: { id },
-    select: { url: true, private: true, project: { select: { status: true, showScreenshots: true } } },
+    select: { url: true, private: true, isLive: true, project: { select: { status: true, showScreenshots: true } } },
   })
   if (!image?.private) return notFound()
 
-  const isPublic = image.project.status === "published" && image.project.showScreenshots
+  // A row prepared for a pending revision (isLive = false) is never public.
+  const isPublic = image.isLive && image.project.status === "published" && image.project.showScreenshots
   let allowed = isPublic && access === "p"
   if (!allowed && access !== "p") allowed = verifyPreviewToken(id, access)
   if (!allowed) allowed = Boolean(await getSession())

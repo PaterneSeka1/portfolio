@@ -14,6 +14,9 @@ model User {
   /// Sessions (JWT) issued before this instant are refused: "log out every device",
   /// password change. Checked by requireAdmin / getSession (lib/auth/current-user.js).
   sessionsRevokedAt DateTime?
+  /// Incremented on every revocation; a session token carries the version it was issued with,
+  /// so a token issued in the same second as a revocation is still refused (audit S13).
+  sessionVersion    Int                @default(0)
   pushSubscriptions PushSubscription[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
@@ -173,6 +176,9 @@ model Project {
   /// Pending edition of a published project: same shape as the editable fields.
   pendingRevision     Json?
   pendingRevisionAt   DateTime?
+  /// Pending screenshot selection of a published project: [{ id, alt, caption, device }] in order.
+  /// Kept apart from pendingRevision so screenshot actions never conflict with text edits.
+  pendingImages       Json?
   /// Editable fields as they were before the last publication, for a one-step restore.
   previousRevision    Json?
   publishedAt         DateTime?
@@ -181,6 +187,7 @@ model Project {
 
   repositories ProjectRepository[]
   discoveries  ProjectDiscovery[]
+  aiRuns       AiRun[]
 
   @@index([status, order])
   @@index([heroRank])
@@ -200,6 +207,9 @@ model ProjectImage {
   private   Boolean @default(false)
   width     Int?
   height    Int?
+  /// Part of the public version. False for a screenshot prepared in a pending revision or kept
+  /// only for the previous version: never served publicly (audit S01).
+  isLive    Boolean @default(true)
 
   @@index([projectId, order])
 }
@@ -266,7 +276,18 @@ model ContactMessage {
   timeline    String?
   message     String
   status      MessageStatus @default(new)
+  /// Hash of (email, message): identical submissions in a short window are stored once.
+  fingerprint String?
   createdAt   DateTime      @default(now())
+
+  @@index([fingerprint, createdAt])
+}
+
+/// Fixed-window counters shared by every server instance (login and contact limits).
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
 }
 
 model Media {
@@ -513,6 +534,8 @@ model SyncRun {
   status      SyncStatus     @default(running)
   /// identity | repositories | contributions | enrich | reconcile | done
   phase       String         @default("identity")
+  /// Set by "Annuler": slices check it between steps and stop writing (audit ADM-09).
+  cancelRequestedAt DateTime?
   /// Persistent checkpoint so an interrupted run resumes where it stopped.
   cursor      Json?
   counters    Json?
@@ -531,6 +554,8 @@ model GitHubSyncState {
   includeForks  Boolean   @default(false)
   lockedUntil   DateTime?
   lockOwner     String?
+  /// Incremented on each lock acquisition: a slice holding an older generation lost its lease.
+  lockGeneration Int      @default(0)
   lastSuccessAt DateTime?
   updatedAt     DateTime  @updatedAt
 }
@@ -543,6 +568,48 @@ model WebhookDelivery {
   /// received | processed | ignored | failed
   status      String    @default("received")
   error       String?
+  /// Processing lease: a delivery still "received" after this instant was interrupted and may be
+  /// processed again by a redelivery (audit S14).
+  leaseUntil  DateTime?
+  attempts    Int       @default(0)
   receivedAt  DateTime  @default(now())
   processedAt DateTime?
+}
+
+/// One AI preparation of a project page (audit ADM-03, ADM-08): persisted so
+/// that closing the tab, a timeout or a provider error never loses a validated
+/// step, and so that proposals stay tied to the revision they were made from.
+model AiRun {
+  id            String    @id @default(cuid())
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId     String
+  /// running | ready | partial | failed | applied | cancelled
+  status        String    @default("running")
+  /// sources | draft_fr | translate_en | done
+  step          String    @default("sources")
+  provider      String
+  model         String?
+  promptVersion String
+  /// Project revision the run started from: applying requires it to be current.
+  baseRevision  Int
+  /// Editable fields when the run started (shown as "avant" in the review).
+  baseSnapshot  Json
+  /// Provenance only (no raw README): [{ repo, role, commit, files, site }].
+  sources       Json?
+  /// Sanitized French result, kept even if the translation fails.
+  resultFr      Json?
+  resultEn      Json?
+  /// Fields applied by the admin (keys of the proposals).
+  appliedFields String[]  @default([])
+  error         String?
+  warning       String?
+  /// Lease of the worker currently advancing the run.
+  leaseUntil    DateTime?
+  attempts      Int       @default(0)
+  startedAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  finishedAt    DateTime?
+
+  @@index([projectId, startedAt])
+  @@index([status])
 }

@@ -26,6 +26,10 @@ const nextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Optimised derivatives of published screenshots expire with the media route cache
+    // (s-maxage=300): unpublishing or hiding screenshots is effective within 5 minutes.
+    // Preview URLs (signed, 1 h) never use the optimiser (lib/media-access.js mediaImageProps).
+    minimumCacheTTL: 300,
     remotePatterns: storageUrl
       ? [
           {

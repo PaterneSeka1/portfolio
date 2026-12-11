@@ -3,6 +3,40 @@ import nodemailer from "nodemailer";
 import { contactSchema } from "../../../lib/validation/contact";
 import { createContactMessage } from "../../../lib/db/contact";
 import { getDictionary } from "../../../lib/i18n";
+import { createHash } from "node:crypto";
+import { prisma } from "../../../lib/prisma";
+import { hit, pruneExpired } from "../../../lib/rate-limit";
+import { clientIp } from "../../../lib/net/client-ip";
+
+/** Body read before parsing is capped (audit S12). */
+const MAX_BODY_BYTES = 16 * 1024;
+const PER_IP = { limit: 5, windowMs: 10 * 60 * 1000 };
+const GLOBAL = { limit: 60, windowMs: 60 * 60 * 1000 };
+const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+
+async function readLimitedJson(req) {
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return { tooLarge: true };
+  const reader = req.body?.getReader();
+  if (!reader) return { body: null };
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => null);
+      return { tooLarge: true };
+    }
+    chunks.push(value);
+  }
+  try {
+    return { body: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
+  } catch {
+    return { body: null };
+  }
+}
 
 const escapeHtml = (value = "") =>
   String(value)
@@ -13,12 +47,9 @@ const escapeHtml = (value = "") =>
     .replace(/'/g, "&#39;");
 
 export async function POST(req) {
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ message: "Requête invalide" }, { status: 400 });
-  }
+  const { body, tooLarge } = await readLimitedJson(req);
+  if (tooLarge) return NextResponse.json({ message: "Message trop long" }, { status: 413 });
+  if (!body || typeof body !== "object") return NextResponse.json({ message: "Requête invalide" }, { status: 400 });
 
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
@@ -28,18 +59,32 @@ export async function POST(req) {
     );
   }
 
-  // Honeypot: a filled hidden field means the submission came from a bot.
-  if (parsed.data.website) {
+  // Honeypot: a filled hidden field means the submission came from a bot (nothing stored or sent).
+  if (parsed.data.website?.trim()) {
     return NextResponse.json({ message: "Message envoyé" }, { status: 200 });
   }
+
+  // Limits shared by every instance: per client and global (quota of e-mails / push).
+  const ip = clientIp(req.headers);
+  const [perIp, global] = await Promise.all([hit(`contact:${ip}`, PER_IP.windowMs), hit("contact:all", GLOBAL.windowMs)]).catch(() => [null, null]);
+  if ((perIp && perIp.count > PER_IP.limit) || (global && global.count > GLOBAL.limit)) {
+    return NextResponse.json({ message: "Trop de messages envoyés. Réessayez plus tard." }, { status: 429, headers: { "Retry-After": "600" } });
+  }
+  after(() => pruneExpired().catch(() => null));
 
   const { name, email, company, projectType, message, project, locale } = parsed.data;
   // Stored with the French label so the admin inbox stays readable.
   const projectTypeLabel = getDictionary("fr").contact.projectTypes[projectType] ?? projectType;
   const fullMessage = project ? `[${project}] ${message}` : message;
+  // Double submission (double click, retry): stored and notified once.
+  const fingerprint = createHash("sha256").update(`${email.toLowerCase()}\n${fullMessage.trim()}`).digest("hex");
+  const duplicate = await prisma.contactMessage
+    .findFirst({ where: { fingerprint, createdAt: { gte: new Date(Date.now() - DUPLICATE_WINDOW_MS) } }, select: { id: true } })
+    .catch(() => null);
+  if (duplicate) return NextResponse.json({ message: "Message envoyé" }, { status: 200 });
 
   try {
-    await createContactMessage({ name, email, company, projectType: projectTypeLabel, message: fullMessage });
+    await createContactMessage({ name, email, company, projectType: projectTypeLabel, message: fullMessage, fingerprint });
   } catch (error) {
     console.error("Contact message could not be stored:", error);
     return NextResponse.json({ message: "Échec de l'envoi du message" }, { status: 500 });

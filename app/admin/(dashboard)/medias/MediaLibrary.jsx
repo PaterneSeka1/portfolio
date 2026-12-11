@@ -12,6 +12,7 @@ import { deleteMediaAction, updateMediaAltAction, uploadMediaAction } from "../.
 import { formatDate } from "../../../../lib/format-admin"
 import { needsPreparation, prepareImage } from "../../../../lib/pwa/image-prep"
 import { usePwa } from "../../_pwa/store"
+import { mediaImageProps } from "../../../../lib/media-url"
 
 const MAX = 4 * 1024 * 1024
 const TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "application/pdf"]
@@ -247,7 +248,7 @@ export default function MediaLibrary({ files, captures }) {
                 <li key={image.id}>
                   <Link href={`/admin/projets/${image.project.id}#media`} className="block overflow-hidden rounded-lg border border-gray-200 hover:border-gray-300">
                     <div className="relative aspect-16/10 bg-gray-100">
-                      <Image src={image.url} alt={image.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 300px" className="object-cover object-top" />
+                      <Image src={image.url} {...mediaImageProps(image.url)} alt={image.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 300px" className="object-cover object-top" />
                     </div>
                     <div className="flex items-center justify-between gap-2 p-3 text-sm">
                       <span className="truncate font-medium text-navy">{image.project.title}</span>

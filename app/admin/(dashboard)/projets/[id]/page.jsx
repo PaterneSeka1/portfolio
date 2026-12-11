@@ -4,7 +4,7 @@ import { getProjectAdmin } from "../../../../../lib/db/projects"
 import { getAllSkills } from "../../../../../lib/db/skills"
 import { prisma } from "../../../../../lib/prisma"
 import { imageUrl } from "../../../../../lib/media-access"
-import { publicationCheck, withPendingRevision } from "../../../../../lib/project-editorial"
+import { hasPendingChanges, publicationCheck, withPendingRevision } from "../../../../../lib/project-editorial"
 import { isGroqConfigured } from "../../../../../lib/ai/groq"
 import { ButtonLink, PageHeader } from "../../../_ui/primitives"
 import ProjectEditor from "../ProjectEditor"
@@ -37,7 +37,7 @@ export default async function EditProjectPage({ params, searchParams }) {
   const privateRepoUrls = live.repositories.filter((link) => link.repository.isPrivate).map((link) => link.repository.htmlUrl)
   const check = publicationCheck({
     ...project,
-    imagesCount: live.images.length,
+    imagesCount: project.images.length,
     privateRepoUrls,
     privateRepository: privateRepoUrls.length > 0,
     disclosureConfirmedAt: live.disclosureConfirmedAt,
@@ -45,6 +45,7 @@ export default async function EditProjectPage({ params, searchParams }) {
   const editable = { ...project }
   delete editable.pendingRevision
   delete editable.previousRevision
+  delete editable.pendingImages
   delete editable.repositories
   delete editable.images
 
@@ -75,10 +76,12 @@ export default async function EditProjectPage({ params, searchParams }) {
         key={live.id}
         project={JSON.parse(JSON.stringify(editable))}
         live={{
-          pendingRevisionAt: live.pendingRevision ? (live.pendingRevisionAt ?? live.updatedAt).toISOString() : null,
+          pendingRevisionAt: hasPendingChanges(live) ? (live.pendingRevisionAt ?? live.updatedAt).toISOString() : null,
+          revision: live.revision,
           hasPrevious: Boolean(live.previousRevision),
           reviewReason: live.reviewReason,
           aiFill: isGroqConfigured() && live.repositories.length > 0,
+          autoAi: query.ai === "1",
         }}
         check={check}
         suggestions={skills.map((skill) => ({ name: skill.name, category: skill.category }))}
@@ -88,7 +91,8 @@ export default async function EditProjectPage({ params, searchParams }) {
             projectId={live.id}
             projectTitle={live.title}
             library={library}
-            images={live.images.map((image) => ({
+            pending={live.status === "published"}
+            images={project.images.map((image) => ({
               id: image.id,
               alt: image.alt,
               caption: image.caption,

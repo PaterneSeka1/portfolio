@@ -16,7 +16,7 @@ import { localePath } from "../../lib/i18n/config"
 import { getLocalizedProfile } from "../../lib/db/profile"
 import { getProjects } from "../../lib/db/projects"
 import { pickShowcaseProjects } from "../../lib/projects"
-import { SITE_URL, absoluteUrl } from "../../lib/seo"
+import { SITE_URL, absoluteUrl, serializeJsonLd } from "../../lib/seo"
 
 export const dynamic = "force-dynamic"
 
@@ -62,7 +62,7 @@ export default async function Home({ params }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <Hero locale={locale} profile={profile} dict={dict} showcase={pickShowcaseProjects(projects)} />
 

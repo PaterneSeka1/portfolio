@@ -55,7 +55,8 @@ const upload = multer({
 });
 
 app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
+  // `capabilities` lets the app refuse a private upload on a server that would store it publicly.
+  res.json({ status: "ok", capabilities: { privateUploads: true, files: true }, version: 2 });
 });
 
 app.post("/upload", requireToken, (req, res) => {

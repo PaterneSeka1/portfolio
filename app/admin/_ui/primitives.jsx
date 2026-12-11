@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ChevronRight, Loader2 } from "lucide-react"
+import { CHECKBOX_PRESENT } from "../../../lib/admin/form-fields"
 
 /** Admin design system — shared primitives (no client hooks, usable everywhere). */
 export const cx = (...classes) => classes.filter(Boolean).join(" ")
@@ -289,6 +290,8 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
   return (
     <label htmlFor={inputId} className="flex cursor-pointer items-start gap-3 rounded-lg py-1">
       <span className="relative mt-0.5 inline-flex shrink-0">
+        {/* Presence marker: an unchecked box is absent from FormData, the marker tells the server it means "false". */}
+        {name && <input type="hidden" name={CHECKBOX_PRESENT} value={name} />}
         <input
           id={inputId}
           name={name}

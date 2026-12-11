@@ -1,14 +1,14 @@
 /**
  * Integration test of the sync engine against a real PostgreSQL database and a
  * fake GitHub API (no network). Run with `npm run test:integration`; needs
- * DATABASE_URL pointing to a disposable local database (never production).
+ * TEST_DATABASE_URL pointing to a disposable local database (see _guard.mjs).
  * Fixtures use ids starting with 990 and are removed at the end.
  */
-import "dotenv/config"
+import { integrationSkip } from "./_guard.mjs"
 import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
 
-const skip = !process.env.DATABASE_URL || /prod/i.test(process.env.DATABASE_URL) ? "DATABASE_URL de test absent" : false
+const skip = integrationSkip
 
 let prisma, runSyncSlice, createGitHubClient
 const ME = { id: 990001, login: "fixture-me" }

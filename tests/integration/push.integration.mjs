@@ -4,12 +4,12 @@
  * with a fake FCM token, then the cleanup of the invalid subscription.
  * No real device receives anything. Run: npm run test:integration
  */
-import "dotenv/config"
+import { integrationSkip } from "./_guard.mjs"
 import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
 import { createECDH, randomBytes } from "node:crypto"
 
-const LOCAL = /@(127\.0\.0\.1|localhost):/.test(process.env.DATABASE_URL ?? "")
+const LOCAL = !integrationSkip
 let prisma, notify, isPushConfigured
 const ENDPOINT = `https://fcm.googleapis.com/fcm/send/ps-admin-integration-${randomBytes(6).toString("hex")}`
 

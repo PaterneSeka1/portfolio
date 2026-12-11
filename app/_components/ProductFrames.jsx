@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { Lock } from "lucide-react"
+import { mediaImageProps } from "../../lib/media-url"
 
 /**
  * Product presentation frames.
@@ -53,6 +54,7 @@ export function ProductWindow({
           {image ? (
             <Image
               src={image.url}
+              {...mediaImageProps(image.url)}
               alt={image.alt || alt}
               fill
               priority={priority}
@@ -76,7 +78,7 @@ export function PhoneFrame({ image, alt = "", sizes = "160px", className = "" })
     >
       <div className="relative aspect-9/19 overflow-hidden rounded-[1rem] bg-ink">
         {image ? (
-          <Image src={image.url} alt={image.alt || alt} fill sizes={sizes} className="object-cover object-top" />
+          <Image src={image.url} {...mediaImageProps(image.url)} alt={image.alt || alt} fill sizes={sizes} className="object-cover object-top" />
         ) : (
           <div className="absolute inset-0" {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}>
             <TicketSketch />

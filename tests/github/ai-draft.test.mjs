@@ -77,7 +77,8 @@ test("at creation the AI text replaces the factual draft", () => {
   const data = projectFieldsFromAi(draft, { fr: sanitizeFrench({ title: "Nikola Tesla Académie", summary: "Site éducatif consacré à Nikola Tesla et à ses inventions.", category: "website", technologies: ["Next.js"], seoTitle: "", seoDescription: "", caseStudy: {} }), en: null })
   assert.equal(data.title, "Nikola Tesla Académie")
   assert.equal(data.category, "website")
-  assert.deepEqual(data.technologies, ["Next.js"])
+  // Audit ADM-07: technologies verified from the repositories are kept alongside the model's list.
+  assert.deepEqual(data.technologies, ["Next.js", "TypeScript"])
 })
 
 test("only public https sites are fetched", () => {

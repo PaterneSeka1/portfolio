@@ -13,8 +13,9 @@ import { getDictionary } from "../../../../lib/i18n"
 import { localePath } from "../../../../lib/i18n/config"
 import { getProjectBySlug, getProjects } from "../../../../lib/db/projects"
 import { participationFacts, projectHighlights } from "../../../../lib/projects"
-import { SITE_URL, buildMetadata } from "../../../../lib/seo"
+import { SITE_URL, buildMetadata, serializeJsonLd } from "../../../../lib/seo"
 import { getSession } from "../../../../lib/auth/current-user"
+import { mediaImageProps } from "../../../../lib/media-url"
 
 /** ?preview=1 shows drafts and archived projects, for a signed-in admin only. */
 async function isPreview(searchParams) {
@@ -164,7 +165,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       {preview && (
         <div role="status" className="sticky top-16 z-40 border-b border-amber-300/30 bg-amber-300/15 backdrop-blur">
@@ -409,6 +410,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
                       <div className="absolute inset-0">
                       <Image
                         src={image.url}
+                        {...mediaImageProps(image.url)}
                         alt={image.alt || project.title}
                         fill
                         sizes="(max-width: 640px) 92vw, 380px"
