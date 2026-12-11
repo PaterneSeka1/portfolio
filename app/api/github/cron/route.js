@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
-import { safeEqual } from "../../../../lib/github/crypto"
-import { getSyncState, runSyncSlice } from "../../../../lib/github/sync"
+import { safeEqual } from "@/server/security/crypto"
+import { getSyncState, runSyncSlice } from "@/features/github/server/sync"
 
 export const dynamic = "force-dynamic"
 // Vercel: one invocation works for ~50 s, then the run resumes at the next call.

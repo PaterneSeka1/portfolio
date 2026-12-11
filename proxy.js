@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "./lib/auth/session";
-import { defaultLocale, locales } from "./lib/i18n/config";
-import { SESSION_FREE_PATHS } from "./lib/auth/logout";
+import { SESSION_COOKIE, verifySessionToken } from "@/server/auth/session";
+import { defaultLocale, locales } from "@/shared/i18n/config";
+import { SESSION_FREE_PATHS } from "@/server/auth/logout";
 
 async function guardAdmin(request) {
   const { pathname, search } = request.nextUrl;

@@ -13,7 +13,7 @@ let savedSettings = null
 
 before(async () => {
   if (skip) return
-  ;({ prisma } = await import("../../lib/prisma.js"))
+  ;({ prisma } = await import("@/server/db/prisma.js"))
   service = await import("../../features/appearance/server/appearance.js")
   savedSettings = await prisma.appearanceSettings.findUnique({ where: { id: "site" } })
 })

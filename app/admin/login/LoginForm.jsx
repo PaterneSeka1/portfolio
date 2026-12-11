@@ -4,7 +4,7 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { AlertCircle, ArrowUpRight, Eye, EyeOff, Info, WifiOff } from "lucide-react"
 import Logo from "../../_components/Logo"
-import { loginAction } from "../../../lib/auth/actions"
+import { loginAction } from "@/server/auth/actions"
 import { Button, TextInput, cx, inputBase } from "../_ui/primitives"
 import { usePwa } from "../_pwa/store"
 

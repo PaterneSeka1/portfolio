@@ -1,5 +1,5 @@
-import { getAllExpertises } from "../../../../lib/db/expertises"
-import { getAllSkills } from "../../../../lib/db/skills"
+import { getAllExpertises } from "@/features/content/server/expertises"
+import { getAllSkills } from "@/features/content/server/skills"
 import ExpertiseList from "./ExpertiseList"
 
 export const dynamic = "force-dynamic"

@@ -128,7 +128,7 @@ Passkeys / WebAuthn : étudiées, non développées (voir le rapport, « Évolut
 
 `ProjectMedia` (et la médiathèque) : galerie multiple, fichiers, collage, glisser-déposer, **appareil
 photo** (`capture="environment"`, écrans tactiles), miniatures, progression par lot, nouvel essai des
-envois échoués, doublons ignorés, blocage hors ligne. `lib/pwa/image-prep.js` redimensionne
+envois échoués, doublons ignorés, blocage hors ligne. `features/media/client/image-prep.js` redimensionne
 (2560 px de large max.) et réencode (WebP, sinon JPEG) sur l'appareil les images > 4 Mo ou non web
 (HEIC/AVIF lisibles par le navigateur), car les Server Actions sont limitées à 4,5 Mo (Vercel). Le
 serveur garde tous ses contrôles (type réel, optimisation, métadonnées retirées) et le stockage reste
@@ -146,9 +146,9 @@ restent protégés par la session (`?preview=1` exige `getSession`).
 
 ```text
 Événement (contact, fin de synchro GitHub)
-  → notify(event, compteurs)         lib/push/send.js
+  → notify(event, compteurs)         features/notifications/server/send.js
       → abonnements de la catégorie  PushSubscription (catégories par appareil)
-      → payload générique + badge    lib/push/messages.js, lib/pwa/attention.js
+      → payload générique + badge    features/notifications/domain/messages.js, features/notifications/server/attention.js
       → web-push (VAPID, chiffrement aes128gcm, TTL, urgence, Topic)
   → Service Worker « push »          notification (tag = regroupement), badge d'icône
   → « notificationclick »            URL validée (/admin, même origine) → session vérifiée par le serveur

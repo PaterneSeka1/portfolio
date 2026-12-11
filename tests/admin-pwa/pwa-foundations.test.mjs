@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs"
 import vm from "node:vm"
 import path from "node:path"
 import sharp from "sharp"
-import { adminManifest, isAdminPath, PWA_SCOPE, PWA_SW_URL, PWA_APPLE_ICON, PWA_BADGE_ICON } from "../../lib/pwa/config.js"
+import { adminManifest, isAdminPath, PWA_SCOPE, PWA_SW_URL, PWA_APPLE_ICON, PWA_BADGE_ICON } from "@/shared/pwa/config.js"
 
 const root = path.resolve(import.meta.dirname, "../..")
 const publicFile = (url) => path.join(root, "public", url)

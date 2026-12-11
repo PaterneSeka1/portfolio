@@ -26,12 +26,12 @@ const draft = (suffix, extra = {}) => ({
 
 before(async () => {
   if (skip) return
-  ;({ prisma } = await import("../../lib/prisma.js"))
+  ;({ prisma } = await import("@/server/db/prisma.js"))
   writes = await import("../../features/projects/server/project-writes.js")
-  rateLimit = await import("../../lib/rate-limit.js")
-  webhooks = await import("../../lib/github/webhooks.js")
+  rateLimit = await import("@/server/security/rate-limit.js")
+  webhooks = await import("@/features/github/server/webhooks.js")
   ai = await import("../../features/ai/server/project-ai.js")
-  editorial = await import("../../lib/project-editorial.js")
+  editorial = await import("@/features/projects/domain/editorial.js")
 })
 
 after(async () => {

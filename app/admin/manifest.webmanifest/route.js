@@ -1,4 +1,4 @@
-import { adminManifest } from "../../../lib/pwa/config"
+import { adminManifest } from "@/shared/pwa/config"
 
 /**
  * Manifest of the administration PWA only. Served at /admin/manifest.webmanifest

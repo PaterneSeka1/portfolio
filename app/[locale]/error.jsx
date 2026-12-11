@@ -3,8 +3,8 @@
 import { useEffect } from "react"
 import { useParams } from "next/navigation"
 import { RotateCw } from "lucide-react"
-import { ButtonLink, Container, buttonClasses } from "../_components/ui"
-import { localePath } from "../../lib/i18n/config"
+import { ButtonLink, Container, buttonClasses } from "@/shared/ui/primitives"
+import { localePath } from "@/shared/i18n/config"
 
 // Kept inline: importing the dictionaries would ship both of them to the browser.
 const MESSAGES = {

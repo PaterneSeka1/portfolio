@@ -15,8 +15,8 @@ import {
   revokeGitHubAccountAction,
   setPrimaryGitHubAccountAction,
   updateSyncSettingsAction,
-} from "../../../../lib/actions/github"
-import { formatRelative } from "../../../../lib/format-admin"
+} from "@/features/github/actions"
+import { formatRelative } from "@/shared/format/admin"
 
 const CALLBACK_MESSAGES = {
   connected: ["success", "Compte GitHub connecté. Lancez une synchronisation pour détecter vos projets."],

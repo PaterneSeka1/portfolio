@@ -1,7 +1,7 @@
 import { headers } from "next/headers"
-import { Container, LoadingRegion, Skeleton } from "../../../_components/ui"
-import { getDictionary } from "../../../../lib/i18n"
-import { localeFromPathname } from "../../../../lib/i18n/config"
+import { Container, LoadingRegion, Skeleton } from "@/shared/ui/primitives"
+import { getDictionary } from "@/shared/i18n"
+import { localeFromPathname } from "@/shared/i18n/config"
 
 /** Case study placeholder: hero (text + product window), then sidebar and sections. */
 export default async function CaseStudyLoading() {

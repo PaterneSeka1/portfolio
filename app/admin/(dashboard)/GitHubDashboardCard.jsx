@@ -2,7 +2,7 @@ import Link from "next/link"
 import { AlertTriangle, ArrowRight, Github } from "lucide-react"
 import { Badge, Card, CardHeader } from "../_ui/primitives"
 import GitHubSyncButton from "../_ui/GitHubSyncButton"
-import { formatRelative } from "../../../lib/format-admin"
+import { formatRelative } from "@/shared/format/admin"
 
 const RUN_TONE = { success: "success", partial: "warning", failed: "danger", running: "info" }
 const RUN_LABEL = { success: "réussie", partial: "partielle", failed: "interrompue", running: "en cours" }

@@ -1,14 +1,14 @@
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
 import Logo, { MonogramShapes } from "./Logo"
-import { Eyebrow } from "./ui"
+import { Eyebrow } from "@/shared/ui/primitives"
 import SplitText from "./motion/text/SplitText"
 import RollingText from "./motion/text/RollingText"
 import MagneticButton from "./motion/interactions/MagneticButton"
 import AnimatedSVG from "./motion/visuals/AnimatedSVG"
 import ScrollScene from "./motion/scroll/ScrollScene"
 import ScrollTextFill from "./motion/text/ScrollTextFill"
-import { localePath } from "../../lib/i18n/config"
+import { localePath } from "@/shared/i18n/config"
 
 const NAV = ["work", "expertise", "about", "contact"]
 

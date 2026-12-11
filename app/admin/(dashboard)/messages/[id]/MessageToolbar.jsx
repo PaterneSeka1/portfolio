@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Archive, ArchiveRestore, Mail, Reply, Trash2 } from "lucide-react"
 import { Button, ButtonLink } from "../../../_ui/primitives"
 import { useAction, useConfirm } from "../../../_ui/overlays"
-import { deleteMessageAction, setMessageStatusAction } from "../../../../../lib/actions/messages"
+import { deleteMessageAction, setMessageStatusAction } from "@/features/messages/actions"
 
 export default function MessageToolbar({ id, name, email, status }) {
   const router = useRouter()

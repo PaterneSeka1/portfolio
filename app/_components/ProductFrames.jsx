@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { Lock } from "lucide-react"
-import { mediaImageProps } from "../../lib/media-url"
+import { mediaImageProps } from "@/features/media/domain/media-url"
 
 /**
  * Product presentation frames.
@@ -13,7 +13,7 @@ import { mediaImageProps } from "../../lib/media-url"
 
 /**
  * Which schematic to draw for a project: its own when known, else by category.
- * @param {Pick<import("../../lib/types").Project, "slug" | "category">} project
+ * @param {Pick<import("@/shared/types").Project, "slug" | "category">} project
  */
 export function sketchVariant(project) {
   if (project?.slug && SKETCHES[project.slug]) return project.slug

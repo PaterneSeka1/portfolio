@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react"
 import SuccessCheck from "../../_components/motion/feedback/SuccessCheck"
-import { createContactSchema, projectTypeKeys } from "../../../lib/validation/contact"
-import { trackEvent } from "../../../lib/analytics"
+import { createContactSchema, projectTypeKeys } from "@/features/messages/domain/validation"
+import { trackEvent } from "@/shared/analytics/track"
 
 const inputClass =
   "w-full rounded-control border border-white/15 bg-white/4 px-4 py-3 text-base text-white placeholder:text-white/35 transition-surface hover:border-white/25 focus:border-accent-light focus:outline-none focus:ring-2 focus:ring-accent-light/40 aria-invalid:border-red-400"

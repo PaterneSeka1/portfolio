@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
-import { trackEvent, trackPropsFrom } from "../../lib/analytics"
+import { trackEvent, trackPropsFrom } from "@/shared/analytics/track"
 
-/** One delegated listener for every `[data-track]` element (see lib/analytics.js). */
+/** One delegated listener for every `[data-track]` element (see shared/analytics/track.js). */
 export default function AnalyticsListener() {
   useEffect(() => {
     const onClick = (event) => {

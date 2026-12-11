@@ -27,10 +27,10 @@ import {
   ignoreDiscoveriesAction,
   linkDiscoveriesToProjectAction,
   restoreDiscoveryAction,
-} from "../../../../lib/actions/github"
-import { QUALIFICATIONS } from "../../../../lib/github/qualify"
-import { humanizeRepoName } from "../../../../lib/github/prefill"
-import { formatRelative } from "../../../../lib/format-admin"
+} from "@/features/github/actions"
+import { QUALIFICATIONS } from "@/features/github/domain/qualify"
+import { humanizeRepoName } from "@/features/github/domain/prefill"
+import { formatRelative } from "@/shared/format/admin"
 
 const VIEWS = [
   { key: "new", label: "Nouveaux", test: (d) => d.state === "new" },

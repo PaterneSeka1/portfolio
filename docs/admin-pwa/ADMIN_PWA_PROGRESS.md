@@ -14,7 +14,7 @@ Architecture : [`ADMIN_PWA_ARCHITECTURE.md`](ADMIN_PWA_ARCHITECTURE.md).
 | `.env` du worktree | Local uniquement (non versionné) : `DATABASE_URL` → 5449, secrets et clés VAPID générés localement, admin `admin@example.com`. **Ne pas copier `.env.local` du dépôt principal** : il pointe vers la base Neon de production et Next le chargerait en priorité. |
 | Serveur de test | `npm run build && npx next start -p 3220 -H localhost` (pas `-H 127.0.0.1` : boucle 308 du proxy de locale, artefact local préexistant). |
 | Node | 20.20 sur ce serveur : `npm test` (motif glob) et les tests motion `.ts` exigent Node 22+ ; commandes de remplacement dans `ADMIN_PWA_SETUP.md` §5. |
-| Travail parallèle | `../motion/ANIMATIONS.md` / `../github/GITHUB_SYNC_IMPLEMENTATION.md` : aucun fichier public ni du Motion Kit modifié ; `lib/github/sync.js` touché à un seul endroit (`deps.onFinished`). |
+| Travail parallèle | `../motion/ANIMATIONS.md` / `../github/GITHUB_SYNC_IMPLEMENTATION.md` : aucun fichier public ni du Motion Kit modifié ; `features/github/sync.js` touché à un seul endroit (`deps.onFinished`). |
 
 Reprendre localement :
 

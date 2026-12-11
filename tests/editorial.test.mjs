@@ -9,10 +9,10 @@ import {
   needsDisclosure,
   sanitizeContexts,
   sanitizeParticipation,
-} from "../lib/project-editorial.js"
-import { toPublicProject } from "../lib/project-public.js"
-import { imageUrl, previewToken, verifyPreviewToken } from "../lib/media-access.js"
-import { sniffType, checkSignature } from "../lib/storage.js"
+} from "@/features/projects/domain/editorial.js"
+import { toPublicProject } from "@/features/projects/server/public.js"
+import { imageUrl, previewToken, verifyPreviewToken } from "@/features/media/server/access.js"
+import { sniffType, checkSignature } from "@/features/media/server/storage.js"
 
 process.env.SESSION_SECRET ??= "test-secret-for-unit-tests-only"
 
@@ -135,7 +135,7 @@ test("uploads are checked against their real content", () => {
 })
 
 test("orphan files: only old files referenced nowhere", async () => {
-  const { findOrphans } = await import("../lib/storage.js")
+  const { findOrphans } = await import("@/features/media/server/storage.js")
   const now = Date.parse("2026-11-27T12:00:00Z")
   const old = "2026-11-20T00:00:00Z"
   const files = [

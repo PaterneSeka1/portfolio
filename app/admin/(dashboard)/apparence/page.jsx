@@ -1,4 +1,4 @@
-import { requireAdmin } from "../../../../lib/auth/current-user"
+import { requireAdmin } from "@/server/auth/current-user"
 import { PageHeader } from "../../_ui/primitives"
 import { loadAppearanceAdmin } from "../../../../features/appearance/server/admin-view.js"
 import AppearanceAdmin from "./AppearanceAdmin"

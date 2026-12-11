@@ -1,4 +1,4 @@
-import { endSessionResponse, isSameOriginRequest } from "../../../lib/auth/logout"
+import { endSessionResponse, isSameOriginRequest } from "@/server/auth/logout"
 
 export const dynamic = "force-dynamic"
 

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, Check, Lock } from "lucide-react"
 import { PhoneFrame, ProductWindow, sketchVariant } from "./ProductFrames"
-import { ButtonLink, Eyebrow, Reveal, Tag, TechLine } from "./ui"
+import { ButtonLink, Eyebrow, Reveal, Tag, TechLine } from "@/shared/ui/primitives"
 import SplitText from "./motion/text/SplitText"
 import RollingText from "./motion/text/RollingText"
 import SpotlightCard from "./motion/interactions/SpotlightCard"
@@ -10,8 +10,8 @@ import HolographicCard from "./motion/interactions/HolographicCard"
 import BorderBeam from "./motion/interactions/BorderBeam"
 import Pin3D from "./motion/interactions/Pin3D"
 import { SharedElement } from "./motion/transitions/PageTransition"
-import { localePath } from "../../lib/i18n/config"
-import { isPrivateProject, projectHighlights } from "../../lib/projects"
+import { localePath } from "@/shared/i18n/config"
+import { isPrivateProject, projectHighlights } from "@/features/projects/domain/presentation"
 
 /** Projects whose main screen has a mobile counterpart worth showing (QR cards, tickets). */
 const MOBILE_COMPANION = new Set(["scout-ascci", "vedem-ticket"])

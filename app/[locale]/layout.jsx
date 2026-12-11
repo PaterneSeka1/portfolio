@@ -12,12 +12,12 @@ import SmoothScroll from "../_components/motion/engines/smooth-scroll"
 import ToneShift from "../_components/motion/scroll/ToneShift"
 import { motionBootScript } from "../_components/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
-import { getDictionary } from "../../lib/i18n";
-import { isLocale, locales } from "../../lib/i18n/config";
-import { buildMetadata } from "../../lib/seo";
-import { getLocalizedProfile } from "../../lib/db/profile";
-import { getSiteSettings } from "../../lib/db/settings";
-import { frenchTypography } from "../../lib/i18n/typography";
+import { getDictionary } from "@/shared/i18n";
+import { isLocale, locales } from "@/shared/i18n/config";
+import { buildMetadata } from "@/shared/seo/seo";
+import { getLocalizedProfile } from "@/features/profile/server/db";
+import { getSiteSettings } from "@/features/settings/server/db";
+import { frenchTypography } from "@/shared/i18n/typography";
 import { getPublicAppearance } from "../../features/appearance/server/appearance.js";
 import EventLayer from "../../features/appearance/components/EventLayer";
 import { eventBootScript } from "../../features/appearance/domain/boot.js";

@@ -1,9 +1,9 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import fr from "../lib/i18n/dictionaries/fr.js"
-import en from "../lib/i18n/dictionaries/en.js"
-import { frenchTypography } from "../lib/i18n/typography.js"
-import { localeFromPathname } from "../lib/i18n/config.js"
+import fr from "@/shared/i18n/dictionaries/fr.js"
+import en from "@/shared/i18n/dictionaries/en.js"
+import { frenchTypography } from "@/shared/i18n/typography.js"
+import { localeFromPathname } from "@/shared/i18n/config.js"
 
 /** Every key path of a dictionary ("home.paths.recruit.title", array lengths included). */
 function shape(value, path = "") {

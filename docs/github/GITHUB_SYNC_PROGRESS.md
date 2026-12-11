@@ -27,7 +27,7 @@ PLAYWRIGHT_BASE_URL=http://localhost:3210 npm run test:e2e
 ### Fichiers volontairement non modifiés (conflits avec les animations)
 
 `app/[locale]/page.jsx`, `app/[locale]/work/page.jsx`, `app/_components/HeroShowcase.jsx`,
-`app/_components/ProjectCards.jsx`, `lib/i18n/dictionaries/*`.
+`app/_components/ProjectCards.jsx`, `shared/i18n/dictionaries/*`.
 
 ### État Git constaté au démarrage
 

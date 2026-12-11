@@ -6,7 +6,7 @@ import toast from "react-hot-toast"
 import { Bell, BellOff, BellRing, Info, Laptop, Loader2, Send, Smartphone, Trash2 } from "lucide-react"
 import { Badge, Button, Card, CardHeader, IconButton, Toggle } from "../../_ui/primitives"
 import { usePwa } from "../../_pwa/store"
-import { formatRelative } from "../../../../lib/format-admin"
+import { formatRelative } from "@/shared/format/admin"
 import {
   getPushDeviceAction,
   revokePushDeviceAction,
@@ -14,7 +14,7 @@ import {
   subscribePushAction,
   unsubscribePushAction,
   updatePushCategoriesAction,
-} from "../../../../lib/actions/push"
+} from "@/features/notifications/actions"
 
 const CATEGORIES = [
   { key: "messages", label: "Messages", description: "Nouveau message reçu depuis le formulaire de contact." },

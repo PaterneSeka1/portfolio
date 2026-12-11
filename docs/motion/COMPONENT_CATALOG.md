@@ -219,7 +219,7 @@ Points d'entrée :
 | `quiet` | `fade` | normale | 600 ms | défaut |
 
 - **Exemple** : `<ScrollReveal preset="card" index={i}>…</ScrollReveal>`.
-- **Portfolio** : non utilisé directement (le portfolio passe par `Reveal` de `app/_components/ui.jsx`).
+- **Portfolio** : non utilisé directement (le portfolio passe par `Reveal` de `shared/ui/primitives.jsx`).
 - **Tests** : unitaire « presets resolve and explicit options win ».
 
 ### Utilitaires
@@ -415,7 +415,7 @@ Fichiers `hooks/useMotion.ts`, `hooks/usePageVisibility.ts`, `hooks/useInViewpor
 <ScrollReveal preset="image" style={{ "--reveal-radius": "1rem" }}><img src={src} alt={alt} /></ScrollReveal>
 ```
 
-- **Portfolio** : laboratoire. Le site utilise `Reveal` de `app/_components/ui.jsx`, qui produit les mêmes attributs (`index`, `variant`, `delay`, et `stagger` booléen pour `data-reveal-children`).
+- **Portfolio** : laboratoire. Le site utilise `Reveal` de `shared/ui/primitives.jsx`, qui produit les mêmes attributs (`index`, `variant`, `delay`, et `stagger` booléen pour `data-reveal-children`).
 - **Tests** : `revealProps` en unitaire ; E2E indirects sur les attributs `data-reveal`.
 - **Contraintes** : les révélations animent `translate`, `scale`, `filter` et `clip-path` : ne jamais mettre sur le même élément un survol qui utilise ces propriétés (D-04).
 - **Accessibilité** : contenu présent dans le HTML serveur ; filet CSS : visible après 2,5 s si l'observateur ne démarre pas.

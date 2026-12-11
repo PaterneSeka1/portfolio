@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { revalidatePath } from "next/cache"
-import { verifyWebhookSignature } from "../../../../lib/github/crypto"
-import { HANDLED_EVENTS, processWebhook, pruneDeliveries } from "../../../../lib/github/webhooks"
+import { verifyWebhookSignature } from "@/server/security/crypto"
+import { HANDLED_EVENTS, processWebhook, pruneDeliveries } from "@/features/github/server/webhooks"
 
 export const dynamic = "force-dynamic"
 

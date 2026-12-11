@@ -2,7 +2,7 @@ import { Lock, Radio, ShieldCheck, Server } from "lucide-react"
 import PointerTilt from "./motion/interactions/PointerTilt"
 import ScrollScene from "./motion/scroll/ScrollScene"
 import { PhoneFrame, ProductWindow, sketchVariant } from "./ProductFrames"
-import { isPrivateProject } from "../../lib/projects"
+import { isPrivateProject } from "@/features/projects/domain/presentation"
 import { seq } from "./motion/scenes/sequence"
 
 function Chip({ icon: IconComponent, children, className = "", depth, index }) {

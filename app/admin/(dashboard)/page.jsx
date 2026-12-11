@@ -17,11 +17,11 @@ import {
   Plus,
   Star,
 } from "lucide-react"
-import { getDashboardData } from "../../../lib/db/dashboard"
-import { getGitHubDashboard } from "../../../lib/db/github"
+import { getDashboardData } from "@/features/dashboard/server/overview"
+import { getGitHubDashboard } from "@/features/github/server/db"
 import GitHubDashboardCard from "./GitHubDashboardCard"
 import GitHubSyncButton from "../_ui/GitHubSyncButton"
-import { formatRelative } from "../../../lib/format-admin"
+import { formatRelative } from "@/shared/format/admin"
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, PageHeader, StatusBadge, cx } from "../_ui/primitives"
 import InstallCard from "../_pwa/InstallCard"
 

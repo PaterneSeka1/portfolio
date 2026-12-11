@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react"
 import toast from "react-hot-toast"
 import { Button, Select, TextInput } from "../../_ui/primitives"
-import { saveAppearanceEventAction } from "../../../../lib/actions/appearance"
+import { saveAppearanceEventAction } from "@/features/appearance/actions"
 import { RULE_KINDS } from "../../../../features/appearance/domain/calendar.js"
 import { BADGES, ENGINES, INTENSITIES, PALETTES, SCOPES, THEMES, presentTheme } from "../../../../features/appearance/domain/themes.js"
 import AppearancePreview from "./AppearancePreview"

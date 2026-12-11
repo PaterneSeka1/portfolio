@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { BENTO_CLASS, bentoSpans } from "../lib/layout.js"
+import { BENTO_CLASS, bentoSpans } from "@/shared/ui/bento-layout.js"
 
 const rows = (spans) => {
   let sum = 0
@@ -29,7 +29,7 @@ test("bentoSpans follows the editorial pattern", () => {
 })
 
 test("Motion Lab is closed in production unless flagged and signed in", async () => {
-  const { isMotionLabEnabled } = await import("../lib/motion-lab.js")
+  const { isMotionLabEnabled } = await import("@/shared/motion/lab-access.js")
   assert.equal(isMotionLabEnabled({ nodeEnv: "development" }), true)
   assert.equal(isMotionLabEnabled({ nodeEnv: "production" }), false)
   assert.equal(isMotionLabEnabled({ nodeEnv: "production", flag: "1" }), false, "flag alone is not enough")

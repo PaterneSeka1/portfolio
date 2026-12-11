@@ -2,19 +2,19 @@
 
 import { useState } from "react"
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Sparkles, Trash2 } from "lucide-react"
-import { Icon } from "../../../_components/ui"
+import { Icon } from "@/shared/ui/primitives"
 import { Badge, Button, Card, EmptyState, IconButton, PageHeader, TextArea, TextInput, Toggle, cx } from "../../_ui/primitives"
 import { useAction, useConfirm } from "../../_ui/overlays"
 import SheetForm from "../../_ui/SheetForm"
 import TagInput from "../../_ui/TagInput"
-import { ICONS } from "../../../../lib/validation/expertise"
+import { ICONS } from "@/features/content/domain/expertise-validation"
 import {
   deleteExpertiseAction,
   moveExpertiseAction,
   saveExpertiseAction,
   toggleExpertiseVisibleAction,
-} from "../../../../lib/actions/expertises"
-import { EXPERTISE_EN_SPEC, formatField, translationPairs } from "../../../../lib/admin/form-fields"
+} from "@/features/content/actions/expertises"
+import { EXPERTISE_EN_SPEC, formatField, translationPairs } from "@/shared/forms/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
 
 const TRANSLATED = translationPairs(EXPERTISE_EN_SPEC)

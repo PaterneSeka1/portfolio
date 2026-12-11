@@ -1,9 +1,9 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { normalizeRestRepo, normalizeGraphRepo, diffRepository, mergeChanges, safeHttpUrl } from "../../lib/github/normalize.js"
-import { extractReadme, detectLanguage } from "../../lib/github/readme.js"
-import { detectStack, isAllowedManifest } from "../../lib/github/stack.js"
-import { qualifyRepository, mergeContributionWindows, looksLikeExercise } from "../../lib/github/qualify.js"
+import { normalizeRestRepo, normalizeGraphRepo, diffRepository, mergeChanges, safeHttpUrl } from "@/features/github/domain/normalize.js"
+import { extractReadme, detectLanguage } from "@/features/github/domain/readme.js"
+import { detectStack, isAllowedManifest } from "@/features/github/domain/stack.js"
+import { qualifyRepository, mergeContributionWindows, looksLikeExercise } from "@/features/github/domain/qualify.js"
 import {
   buildProjectDraft,
   humanizeRepoName,
@@ -12,7 +12,7 @@ import {
   groupKey,
   guessRepoRole,
   uniqueSlug,
-} from "../../lib/github/prefill.js"
+} from "@/features/github/domain/prefill.js"
 
 const me = { githubId: "1001", login: "PaterneSeka1" }
 const restRepo = (extra = {}) => ({

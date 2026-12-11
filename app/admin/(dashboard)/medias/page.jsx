@@ -1,4 +1,4 @@
-import { getAllMedia, getProjectImages } from "../../../../lib/db/media"
+import { getAllMedia, getProjectImages } from "@/features/media/server/db"
 import { PageHeader } from "../../_ui/primitives"
 import MediaLibrary from "./MediaLibrary"
 import OrphanCleanup from "./OrphanCleanup"

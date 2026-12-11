@@ -14,8 +14,8 @@ import {
   reorderProjectImagesAction,
   replaceProjectImageAction,
   updateProjectImageAction,
-} from "../../../../lib/actions/project-images"
-import { UPLOAD_MAX_BYTES, fileKey, needsPreparation, prepareImage } from "../../../../lib/pwa/image-prep"
+} from "@/features/projects/actions/images"
+import { UPLOAD_MAX_BYTES, fileKey, needsPreparation, prepareImage } from "@/features/media/client/image-prep"
 import { markBusy } from "../../_pwa/store"
 
 const MAX_SIZE = UPLOAD_MAX_BYTES
@@ -27,7 +27,7 @@ const DEVICES = [
 ]
 
 function checkFile(file) {
-  // Heavy phone photos and other image formats are prepared on the device (lib/pwa/image-prep.js).
+  // Heavy phone photos and other image formats are prepared on the device (features/media/client/image-prep.js).
   if (needsPreparation(file)) return null
   if (!TYPES.includes(file.type)) return "Format non pris en charge (PNG, JPEG ou WebP)."
   if (file.size > MAX_SIZE) return `Image trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo, 4 Mo maximum).`

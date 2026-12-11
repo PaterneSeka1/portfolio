@@ -11,9 +11,9 @@ import {
   moveExperienceAction,
   saveExperienceAction,
   toggleExperiencePublishedAction,
-} from "../../../../lib/actions/experiences"
-import { formatExperiencePeriod } from "../../../../lib/format"
-import { EXPERIENCE_EN_SPEC, translationPairs } from "../../../../lib/admin/form-fields"
+} from "@/features/content/actions/experiences"
+import { formatExperiencePeriod } from "@/shared/format/public"
+import { EXPERIENCE_EN_SPEC, translationPairs } from "@/shared/forms/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
 
 const TRANSLATED = translationPairs(EXPERIENCE_EN_SPEC)

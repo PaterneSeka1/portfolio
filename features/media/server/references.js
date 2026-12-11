@@ -8,7 +8,7 @@
  * physically deleted only when none of them mentions it any more; a storage
  * failure is reported, never swallowed.
  */
-import { deleteUploadedFile, PRIVATE_PREFIX } from "../../../lib/storage.js";
+import { deleteUploadedFile, PRIVATE_PREFIX } from "./storage.js";
 
 /** Every value that may contain a file reference (URLs, and JSON texts that may embed one). */
 export async function allMediaReferences(db) {

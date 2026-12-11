@@ -30,7 +30,7 @@ Les **actions serveur** restent dans `lib/actions/` (`"use server"`), comme adap
 
 ## Frontière client / serveur
 
-- Un module marqué `"use client"` ne doit exporter que des composants ou des hooks : une fonction ordinaire exportée d’un tel module ne peut pas être appelée par un composant serveur. Les fonctions partagées vivent dans des modules neutres (par exemple `features/appearance/domain/boot.js`, `lib/media-url.js`). Un test vérifie que la mise en page publique n’appelle aucune fonction exportée par un module client.
+- Un module marqué `"use client"` ne doit exporter que des composants ou des hooks : une fonction ordinaire exportée d’un tel module ne peut pas être appelée par un composant serveur. Les fonctions partagées vivent dans des modules neutres (par exemple `features/appearance/domain/boot.js`, `features/media/domain/media-url.js`). Un test vérifie que la mise en page publique n’appelle aucune fonction exportée par un module client.
 - Les modules `domain/` n’importent ni Prisma ni `next/*`, ce qui permet de les tester avec `node --test` (imports avec extension `.js`).
 
 ## Ce qui n’a pas été migré

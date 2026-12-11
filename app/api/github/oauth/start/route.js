@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
-import { getSession } from "../../../../../lib/auth/current-user"
-import { buildAuthorizeUrl, getOAuthConfig } from "../../../../../lib/github/oauth"
-import { createPkcePair, hasEncryptionKey, randomToken } from "../../../../../lib/github/crypto"
-import { OAUTH_COOKIE, oauthCookieOptions, sealOAuthState } from "../../../../../lib/github/oauth-state"
+import { getSession } from "@/server/auth/current-user"
+import { buildAuthorizeUrl, getOAuthConfig } from "@/features/github/server/oauth"
+import { createPkcePair, hasEncryptionKey, randomToken } from "@/server/security/crypto"
+import { OAUTH_COOKIE, oauthCookieOptions, sealOAuthState } from "@/features/github/server/oauth-state"
 
 export const dynamic = "force-dynamic"
 

@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { SITE_URL, absoluteUrl } from "../lib/site-url.js"
-import { trackPropsFrom } from "../lib/analytics.js"
+import { SITE_URL, absoluteUrl } from "@/shared/seo/site-url.js"
+import { trackPropsFrom } from "@/shared/analytics/track.js"
 
 test("absoluteUrl keeps absolute URLs and prefixes site paths", () => {
   assert.equal(absoluteUrl("https://storage.example.org/a.jpg"), "https://storage.example.org/a.jpg")

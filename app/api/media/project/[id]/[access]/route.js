@@ -1,7 +1,7 @@
-import { prisma } from "../../../../../../lib/prisma"
-import { readPrivateFile, sniffType } from "../../../../../../lib/storage"
-import { verifyPreviewToken } from "../../../../../../lib/media-access"
-import { getSession } from "../../../../../../lib/auth/current-user"
+import { prisma } from "@/server/db/prisma"
+import { readPrivateFile, sniffType } from "@/features/media/server/storage"
+import { verifyPreviewToken } from "@/features/media/server/access"
+import { getSession } from "@/server/auth/current-user"
 
 export const dynamic = "force-dynamic"
 

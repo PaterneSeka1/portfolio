@@ -15,12 +15,12 @@
  * stack, layers) for the secondary ones. Raw sources are not persisted; only
  * their provenance (repository, commit, files, site).
  */
-import { prisma } from "../../../lib/prisma";
-import { clientForAccount } from "../../../lib/github/accounts.js";
-import { collectRepoSources, generateFrench, generateEnglish, repositoryUpdateFromSources, PROMPT_VERSION } from "../../../lib/github/ai-draft.js";
-import { isOwnedBy } from "../../../lib/github/qualify.js";
-import { groqModel, isGroqConfigured } from "../../../lib/ai/groq.js";
-import { snapshotRevision, withPendingRevision } from "../../../lib/project-editorial.js";
+import { prisma } from "@/server/db/prisma";
+import { clientForAccount } from "@/features/github/server/accounts.js";
+import { collectRepoSources, generateFrench, generateEnglish, repositoryUpdateFromSources, PROMPT_VERSION } from "./project-draft.js";
+import { isOwnedBy } from "@/features/github/domain/qualify.js";
+import { groqModel, isGroqConfigured } from "./groq.js";
+import { snapshotRevision, withPendingRevision } from "@/features/projects/domain/editorial.js";
 import { applySelection, buildProposals } from "../domain/proposals.js";
 import { RevisionConflictError, saveProjectContent } from "../../projects/server/project-writes.js";
 

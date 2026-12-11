@@ -27,11 +27,11 @@ import {
   moveProjectAction,
   setProjectStatusAction,
   toggleFeaturedProjectAction,
-} from "../../../../lib/actions/projects"
-import { bulkProjectsAction } from "../../../../lib/actions/github"
-import { PROJECT_CATEGORIES } from "../../../../lib/validation/project"
-import { EDITORIAL_STATES, PROJECT_CONTEXTS, PROJECT_PARTICIPATIONS } from "../../../../lib/project-editorial"
-import { formatRelative } from "../../../../lib/format-admin"
+} from "@/features/projects/actions/projects"
+import { bulkProjectsAction } from "@/features/github/actions"
+import { PROJECT_CATEGORIES } from "@/features/projects/domain/validation"
+import { EDITORIAL_STATES, PROJECT_CONTEXTS, PROJECT_PARTICIPATIONS } from "@/features/projects/domain/editorial"
+import { formatRelative } from "@/shared/format/admin"
 
 const FILTERS = [
   { key: "tous", label: "Toutes", test: (p) => p.state !== "archived" },

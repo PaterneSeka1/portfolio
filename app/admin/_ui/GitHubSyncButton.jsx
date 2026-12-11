@@ -6,7 +6,7 @@ import toast from "react-hot-toast"
 import { RefreshCw } from "lucide-react"
 import { Button } from "./primitives"
 import { usePwa } from "../_pwa/store"
-import { syncGitHubAction } from "../../../lib/actions/github"
+import { syncGitHubAction } from "@/features/github/actions"
 
 const PHASES = {
   identity: "Vérification du compte",

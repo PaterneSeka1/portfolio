@@ -9,7 +9,7 @@ import {
   readmeForPrompt,
   generateProjectText,
   FR_SCHEMA,
-} from "../../lib/github/ai-draft.js"
+} from "@/features/ai/server/project-draft.js"
 
 test("AI output is clamped, enum-checked and stripped of internal addresses", () => {
   const fr = sanitizeFrench({
@@ -137,7 +137,7 @@ test("an AI failure falls back cleanly with a readable warning", async () => {
 })
 
 test("monorepo manifests are merged for the stack detector", async () => {
-  const { mergePackageManifests } = await import("../../lib/github/ai-draft.js")
+  const { mergePackageManifests } = await import("@/features/ai/server/project-draft.js")
   const files = mergePackageManifests({
     "package.json": JSON.stringify({ devDependencies: { typescript: "5" } }),
     "apps/api/package.json": JSON.stringify({ dependencies: { "@nestjs/core": "11", "@prisma/client": "7" } }),

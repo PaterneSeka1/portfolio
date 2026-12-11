@@ -7,7 +7,7 @@ import { ArrowUpRight, Download } from "lucide-react"
 import Logo from "./Logo"
 import RollingText from "./motion/text/RollingText"
 import { onScrollFrame } from "./motion/core/motion.loop"
-import { localePath, stripLocale } from "../../lib/i18n/config"
+import { localePath, stripLocale } from "@/shared/i18n/config"
 
 const ITEMS = [
   { key: "home", path: "/" },

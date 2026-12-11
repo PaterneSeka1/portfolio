@@ -1,12 +1,12 @@
 import { NextResponse, after } from "next/server";
 import nodemailer from "nodemailer";
-import { contactSchema } from "../../../lib/validation/contact";
-import { createContactMessage } from "../../../lib/db/contact";
-import { getDictionary } from "../../../lib/i18n";
+import { contactSchema } from "@/features/messages/domain/validation";
+import { createContactMessage } from "@/features/messages/server/contact";
+import { getDictionary } from "@/shared/i18n";
 import { createHash } from "node:crypto";
-import { prisma } from "../../../lib/prisma";
-import { hit, pruneExpired } from "../../../lib/rate-limit";
-import { clientIp } from "../../../lib/net/client-ip";
+import { prisma } from "@/server/db/prisma";
+import { hit, pruneExpired } from "@/server/security/rate-limit";
+import { clientIp } from "@/server/http/client-ip";
 
 /** Body read before parsing is capped (audit S12). */
 const MAX_BODY_BYTES = 16 * 1024;
@@ -92,8 +92,8 @@ export async function POST(req) {
 
   // PS Admin push notification, after the response (generic text: no name, no content).
   after(async () => {
-    const { notifySafely } = await import("../../../lib/push/send.js");
-    const { countUnreadMessages } = await import("../../../lib/db/messages.js");
+    const { notifySafely } = await import("@/features/notifications/server/send.js");
+    const { countUnreadMessages } = await import("@/features/messages/server/db.js");
     await notifySafely("message.new", { count: await countUnreadMessages().catch(() => 1) });
   });
 

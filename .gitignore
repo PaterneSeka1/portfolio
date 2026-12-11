@@ -41,7 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # prisma generated client
-/lib/generated/prisma
+/server/db/generated/prisma
 
 # local media uploads (dev storage)
 /public/uploads/*

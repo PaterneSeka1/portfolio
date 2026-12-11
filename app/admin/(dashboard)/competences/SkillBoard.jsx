@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, GraduationCap, Pencil, Plus, Trash2
 import { Badge, Button, Card, CardHeader, EmptyState, IconButton, PageHeader, TextInput, Toggle, cx } from "../../_ui/primitives"
 import { DropdownMenu, useAction, useConfirm } from "../../_ui/overlays"
 import SheetForm from "../../_ui/SheetForm"
-import { SKILL_CATEGORIES } from "../../../../lib/validation/skill"
-import { deleteSkillAction, moveSkillAction, saveSkillAction, toggleSkillAction } from "../../../../lib/actions/skills"
-import { SKILL_EN_SPEC, translationPairs } from "../../../../lib/admin/form-fields"
+import { SKILL_CATEGORIES } from "@/features/content/domain/skill-validation"
+import { deleteSkillAction, moveSkillAction, saveSkillAction, toggleSkillAction } from "@/features/content/actions/skills"
+import { SKILL_EN_SPEC, translationPairs } from "@/shared/forms/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
 
 const TRANSLATED = translationPairs(SKILL_EN_SPEC)

@@ -1,8 +1,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { isAllowedPushEndpoint, parseSubscription, cleanCategories, cleanLabel } from "../../lib/push/endpoint.js"
-import { PUSH_EVENTS, buildPayload } from "../../lib/push/messages.js"
-import { githubEventsFromRun } from "../../lib/push/github-events.js"
+import { isAllowedPushEndpoint, parseSubscription, cleanCategories, cleanLabel } from "@/features/notifications/domain/endpoint.js"
+import { PUSH_EVENTS, buildPayload } from "@/features/notifications/domain/messages.js"
+import { githubEventsFromRun } from "@/features/notifications/domain/github-events.js"
 
 test("push endpoints: known push services only (SSRF protection)", () => {
   for (const ok of [

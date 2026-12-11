@@ -11,7 +11,7 @@ import {
   PWA_NAME,
   PWA_SHORT_NAME,
   PWA_THEME_COLOR,
-} from "../../lib/pwa/config";
+} from "@/shared/pwa/config";
 
 /**
  * Root layout of the administration — and of the PS Admin PWA. The manifest,

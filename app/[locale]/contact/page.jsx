@@ -1,10 +1,10 @@
 import { Github, Linkedin, Mail, MapPin, Phone } from "lucide-react"
 import ContactForm from "./ContactForm"
-import { Container, SectionHeader } from "../../_components/ui"
-import { getDictionary } from "../../../lib/i18n"
-import { getLocalizedProfile } from "../../../lib/db/profile"
-import { getProjectBySlug } from "../../../lib/db/projects"
-import { buildMetadata } from "../../../lib/seo"
+import { Container, SectionHeader } from "@/shared/ui/primitives"
+import { getDictionary } from "@/shared/i18n"
+import { getLocalizedProfile } from "@/features/profile/server/db"
+import { getProjectBySlug } from "@/features/projects/server/db"
+import { buildMetadata } from "@/shared/seo/seo"
 
 export const dynamic = "force-dynamic"
 

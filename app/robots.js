@@ -1,4 +1,4 @@
-import { SITE_URL } from "../lib/seo";
+import { SITE_URL } from "@/shared/seo/seo";
 
 export default function robots() {
   return {

@@ -20,7 +20,7 @@ import {
   cancelProjectAiAction,
   projectAiViewAction,
   startProjectAiAction,
-} from "../../../lib/actions/ai"
+} from "../actions/runs"
 
 const STEPS = [
   { key: "sources", label: "Lecture des dépôts" },

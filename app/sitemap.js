@@ -1,6 +1,6 @@
-import { getAllProjectSlugs } from "../lib/db/projects";
-import { locales, localePath } from "../lib/i18n/config";
-import { SITE_URL, languageAlternates } from "../lib/seo";
+import { getAllProjectSlugs } from "@/features/projects/server/db";
+import { locales, localePath } from "@/shared/i18n/config";
+import { SITE_URL, languageAlternates } from "@/shared/seo/seo";
 
 export const dynamic = "force-dynamic";
 

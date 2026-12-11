@@ -4,10 +4,10 @@
  * persisted columns through a single function, so every creation path stores
  * the same fields (audit ADM-05, ADM-06).
  */
-import { projectDraftSchema } from "../../../lib/validation/project.js";
-import { CASE_STUDY_SPEC, PROJECT_EN_SPEC, csv, readCheckbox, readFields } from "../../../lib/admin/form-fields.js";
-import { REVISION_FIELDS, sanitizeContexts, sanitizeParticipation } from "../../../lib/project-editorial.js";
-import { TRANSLATION_SPECS, sanitizeTranslation } from "../../../lib/i18n/translatable.js";
+import { projectDraftSchema } from "./validation.js";
+import { CASE_STUDY_SPEC, PROJECT_EN_SPEC, csv, readCheckbox, readFields } from "@/shared/forms/form-fields.js";
+import { REVISION_FIELDS, sanitizeContexts, sanitizeParticipation } from "./editorial.js";
+import { TRANSLATION_SPECS, sanitizeTranslation } from "@/shared/i18n/translatable.js";
 
 /** "2024-03" (input type=month) -> first day of the month, UTC. */
 export function monthToDate(value) {

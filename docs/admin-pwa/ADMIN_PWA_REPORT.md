@@ -95,7 +95,7 @@ l'administration (`app/admin/layout.jsx`). Détails : [`ADMIN_PWA_ARCHITECTURE.m
 Nouveaux : `app/admin/_pwa/*`, `app/admin/admin.css`, `app/admin/manifest.webmanifest/route.js`,
 `app/admin/deconnexion/route.js`, `app/admin/session-terminee/route.js`,
 `app/admin/(dashboard)/projets/[id]/apercu/*`, `app/admin/(dashboard)/parametres/{PushSettings,ApplicationPanel,RevokeSessions}.jsx`,
-`lib/pwa/*`, `lib/push/*`, `lib/actions/push.js`, `lib/db/push.js`, `lib/auth/{safe-next,logout}.js`,
+`lib/pwa/*`, `lib/push/*`, `features/notifications/actions.js`, `features/notifications/server/subscriptions.js`, `server/auth/{safe-next,logout}.js`,
 `public/admin/sw.js`, `public/admin/icons/*`, `scripts/pwa-icons.mjs`,
 `prisma/migrations/20261128090000_admin_pwa/`, `tests/admin-pwa/*`, `tests/e2e/admin-pwa.spec.ts`,
 `tests/integration/push.integration.mjs`, `docs/admin-pwa/*`.
@@ -106,13 +106,13 @@ Modifiés (administration) : `app/admin/layout.jsx`, `AdminShell.jsx`, `(dashboa
 `medias/MediaLibrary.jsx`, `profil/ProfileEditor.jsx`, `parametres/{page,SettingsPanels}.jsx`.
 
 Modifiés (partagés, changements minimaux) : `proxy.js` (2 routes de session laissées passer),
-`next.config.js` (en-têtes ajoutés), `lib/auth/*`, `lib/db/dashboard.js` (champ ajouté),
-`lib/github/sync.js` (dépendance `onFinished` injectable, 1 appel en fin de run),
+`next.config.js` (en-têtes ajoutés), `server/auth/*`, `features/dashboard/server/overview.js` (champ ajouté),
+`features/github/sync.js` (dépendance `onFinished` injectable, 1 appel en fin de run),
 `app/api/contact/route.js` (notification après réponse), `prisma/schema.prisma` (additif),
 `package.json` (`web-push`), `README.md`, `.env.example`.
 
 **Non modifiés** : tout `app/[locale]/`, `app/_components/` (Motion Kit), `app/globals.css`,
-`app/manifest.js`, `lib/i18n/`.
+`app/manifest.js`, `shared/i18n/`.
 
 ## 5. Captures
 

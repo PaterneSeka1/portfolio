@@ -12,13 +12,13 @@
  * - Restoring the previous version prepares a draft: it goes through the
  *   current publication rules before it can be public again.
  */
-import { Prisma } from "../../../lib/generated/prisma/client";
+import { Prisma } from "@/server/db/generated/prisma/client";
 import {
   needsDisclosure,
   publicationCheck,
   revisionToData,
   snapshotRevision,
-} from "../../../lib/project-editorial.js";
+} from "../domain/editorial.js";
 import {
   liveImageList,
   pendingImageList,

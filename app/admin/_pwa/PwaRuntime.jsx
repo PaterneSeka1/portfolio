@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { RefreshCw, WifiOff } from "lucide-react"
-import { PWA_SCOPE, PWA_SW_URL } from "../../../lib/pwa/config"
+import { PWA_SCOPE, PWA_SW_URL } from "@/shared/pwa/config"
 import { applyUpdate, detectPlatform, isStandalone, pwa, setPwaState, usePwa } from "./store"
 
 const UPDATE_CHECK_INTERVAL = 30 * 60 * 1000

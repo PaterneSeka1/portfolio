@@ -5,8 +5,8 @@ import Link from "next/link"
 import { Archive, ArchiveRestore, Inbox, Mail, MailOpen, Search } from "lucide-react"
 import { Badge, Card, EmptyState, IconButton, cx, inputBase } from "../../_ui/primitives"
 import { useAction } from "../../_ui/overlays"
-import { setMessageStatusAction } from "../../../../lib/actions/messages"
-import { formatRelative } from "../../../../lib/format-admin"
+import { setMessageStatusAction } from "@/features/messages/actions"
+import { formatRelative } from "@/shared/format/admin"
 
 const FILTERS = [
   { key: "boite", label: "Boîte de réception", test: (m) => m.status !== "archived" },

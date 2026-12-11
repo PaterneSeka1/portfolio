@@ -9,7 +9,7 @@
  * - Claims that must be checked by a human (role, results, collaboration,
  *   challenges, decisions) are flagged "à vérifier".
  */
-import { CASE_STUDY_FIELDS } from "../../../lib/admin/form-fields.js";
+import { CASE_STUDY_FIELDS } from "@/shared/forms/form-fields.js";
 
 const isBlank = (value) => (Array.isArray(value) ? value.length === 0 : value === null || value === undefined || String(value).trim() === "");
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

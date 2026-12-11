@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import { ExternalLink, Save } from "lucide-react"
 import { Button, Card, CardHeader, FormSection, TextArea, TextInput, cx } from "../../_ui/primitives"
-import { updateSeoAction } from "../../../../lib/actions/settings"
+import { updateSeoAction } from "@/features/settings/actions"
 
 function Counter({ value, max, min = 0 }) {
   const bad = value.length > max || (value.length > 0 && value.length < min)

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
-import { getMessageById } from "../../../../../lib/db/messages"
-import { formatDate, formatRelative } from "../../../../../lib/format-admin"
+import { getMessageById } from "@/features/messages/server/db"
+import { formatDate, formatRelative } from "@/shared/format/admin"
 import { Card, PageHeader } from "../../../_ui/primitives"
 import MessageToolbar from "./MessageToolbar"
 

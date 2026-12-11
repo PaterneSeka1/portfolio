@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { fitWithin, needsPreparation, fileKey, UPLOAD_MAX_BYTES, MAX_WIDTH } from "../../lib/pwa/image-prep.js"
-import { badgeCount } from "../../lib/pwa/badge.js"
+import { fitWithin, needsPreparation, fileKey, UPLOAD_MAX_BYTES, MAX_WIDTH } from "@/features/media/client/image-prep.js"
+import { badgeCount } from "@/features/notifications/domain/badge.js"
 
 test("image-prep: dimensions fit the caps and keep the ratio", () => {
   assert.deepEqual(fitWithin(4032, 3024), { width: MAX_WIDTH, height: 1920 })

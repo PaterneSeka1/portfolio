@@ -7,8 +7,8 @@ import toast from "react-hot-toast"
 import { FileText, Save, Upload } from "lucide-react"
 import { markBusy } from "../../_pwa/store"
 import { Button, FormSection, TextArea, TextInput, Toggle, cx } from "../../_ui/primitives"
-import { updateProfileAction } from "../../../../lib/actions/profile"
-import { PROFILE_EN_SPEC, translationPairs } from "../../../../lib/admin/form-fields"
+import { updateProfileAction } from "@/features/profile/actions"
+import { PROFILE_EN_SPEC, translationPairs } from "@/shared/forms/form-fields"
 import AutoTranslate from "../../_ui/AutoTranslate"
 
 const TRANSLATED = translationPairs(PROFILE_EN_SPEC)

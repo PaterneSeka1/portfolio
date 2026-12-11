@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ChevronRight, Loader2 } from "lucide-react"
-import { CHECKBOX_PRESENT } from "../../../lib/admin/form-fields"
+import { CHECKBOX_PRESENT } from "@/shared/forms/form-fields"
 
 /** Admin design system — shared primitives (no client hooks, usable everywhere). */
 export const cx = (...classes) => classes.filter(Boolean).join(" ")

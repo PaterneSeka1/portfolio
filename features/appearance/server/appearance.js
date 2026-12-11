@@ -8,7 +8,7 @@
  * The page receives `nextTransition` to refresh itself when it is reached.
  */
 import { z } from "zod";
-import { prisma } from "../../../lib/prisma";
+import { prisma } from "@/server/db/prisma";
 import { isValidTimeZone, parseLocal, zonedToInstant } from "../domain/zoned-time.js";
 import { normalizeRule } from "../domain/calendar.js";
 import { MODES, resolveAppearance } from "../domain/resolve.js";

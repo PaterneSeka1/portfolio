@@ -15,8 +15,8 @@ const ENDPOINT = `https://fcm.googleapis.com/fcm/send/ps-admin-integration-${ran
 
 before(async () => {
   if (!LOCAL) return
-  ;({ prisma } = await import("../../lib/prisma.js"))
-  ;({ notify, isPushConfigured } = await import("../../lib/push/send.js"))
+  ;({ prisma } = await import("@/server/db/prisma.js"))
+  ;({ notify, isPushConfigured } = await import("@/features/notifications/server/send.js"))
 })
 
 after(async () => {

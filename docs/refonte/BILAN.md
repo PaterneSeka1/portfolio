@@ -20,19 +20,19 @@ Branche : `refonte/fiabilite-admin-evenements`, à partir de `main` (`4ff72ee`).
 | OPS-01 CI versionnée | **Fait, non exécuté sur GitHub** (rien n’a été poussé) | `.github/workflows/ci.yml` |
 | OPS-02 Données de test séparées | Fait : les tests d’intégration exigent `TEST_DATABASE_URL`, locale et différente de la `DATABASE_URL` de `.env` | `tests/integration/_guard.mjs` |
 | S01 Captures d’un projet publié | Fait : `isLive`, `pendingImages`, publication transactionnelle | `features/projects/` |
-| S02 Upload privé en stockage public | Fait : capacités `/health`, refus explicite | `lib/storage.js`, `storage-server/` |
-| S03 Cache Next Image | Fait : aperçus non optimisés, durée de cache de 300 s | `lib/media-url.js`, `next.config.js` |
-| S04 Traductions arbitraires | Fait : liste blanche par entité | `lib/i18n/translatable.js` |
-| S05 JSON-LD | Fait : échappement | `lib/json-ld.js` |
-| S06 SSRF du site lié | Fait : DNS gardé et épinglé, redirections revalidées, plafond pendant la lecture | `lib/net/safe-fetch.js` |
-| S07 Origine du client GitHub | Fait | `lib/github/client.js` |
+| S02 Upload privé en stockage public | Fait : capacités `/health`, refus explicite | `features/media/server/storage.js`, `storage-server/` |
+| S03 Cache Next Image | Fait : aperçus non optimisés, durée de cache de 300 s | `features/media/domain/media-url.js`, `next.config.js` |
+| S04 Traductions arbitraires | Fait : liste blanche par entité | `shared/i18n/translatable.js` |
+| S05 JSON-LD | Fait : échappement | `shared/seo/json-ld.js` |
+| S06 SSRF du site lié | Fait : DNS gardé et épinglé, redirections revalidées, plafond pendant la lecture | `server/http/safe-fetch.js` |
+| S07 Origine du client GitHub | Fait | `features/github/client.js` |
 | S08 Révision non atomique | Fait : compare-and-set | `features/projects/server/project-writes.js` |
 | S09 Restauration | Fait : restauration en brouillon ou en attente, lien privé retiré | idem |
 | S10 Import | Fait : validation, aperçu avant/après, puis application | `features/settings/domain/import-plan.js` |
 | S11 Suppression de médias | Fait : inventaire complet des références | `features/media/server/references.js` |
 | S12 Formulaire de contact | Fait : corps borné, limites par IP et globale, anti-doublon | `app/api/contact/route.js` |
-| S13 Sessions et limitation | Fait : `sessionVersion`, limitation partagée en base | `lib/auth/`, `lib/rate-limit.js` |
-| S14 Livraisons webhook | Fait : bail et reprise ; purge à 30 jours | `lib/github/webhooks.js` |
+| S13 Sessions et limitation | Fait : `sessionVersion`, limitation partagée en base | `server/auth/`, `server/security/rate-limit.js` |
+| S14 Livraisons webhook | Fait : bail et reprise ; purge à 30 jours | `features/github/webhooks.js` |
 | S15 Port PostgreSQL | Fait : liaison à `127.0.0.1` | `docker-compose.yml` |
 | ADM-01 à ADM-10 | Faits (cases à cocher, traduction explicite, application IA atomique, sauvegarde automatique sérialisée, brouillon minimal, titre SEO conservé, technologies conservées, exécutions IA reprenables, verrou de synchronisation, libellés de reprise) | voir [PARCOURS_GITHUB_IA.md](PARCOURS_GITHUB_IA.md) |
 | ADM-11 Pagination et recherche côté serveur | **Non fait** | — |

@@ -1,11 +1,11 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { prisma } from "../lib/prisma.js";
-import { profile } from "../lib/data/profile.js";
-import { expertises } from "../lib/data/expertises.js";
-import { experiences } from "../lib/data/experiences.js";
-import { projects } from "../lib/data/projects.js";
-import { skills } from "../lib/data/skills.js";
+import { prisma } from "@/server/db/prisma.js";
+import { profile } from "@/features/profile/data/profile.js";
+import { expertises } from "@/features/content/data/expertises.js";
+import { experiences } from "@/features/content/data/experiences.js";
+import { projects } from "@/features/projects/data/projects.js";
+import { skills } from "@/features/content/data/skills.js";
 
 async function seedProfile() {
   await prisma.profile.upsert({

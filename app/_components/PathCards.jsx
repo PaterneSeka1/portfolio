@@ -1,7 +1,7 @@
 import { Download } from "lucide-react"
 import { Monogram } from "./Logo"
-import { ButtonLink, Container, Reveal } from "./ui"
-import { localePath } from "../../lib/i18n/config"
+import { ButtonLink, Container, Reveal } from "@/shared/ui/primitives"
+import { localePath } from "@/shared/i18n/config"
 
 /** End-of-page conversion: one path for recruiters, one for organisations with a project. */
 export default function PathCards({ locale, labels, cvUrl }) {

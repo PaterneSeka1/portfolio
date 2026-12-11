@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { pickShowcaseProjects, projectHighlights, isPrivateProject } from "../lib/projects.js"
+import { pickShowcaseProjects, projectHighlights, isPrivateProject } from "@/features/projects/domain/presentation.js"
 
 const project = (slug, extra = {}) => ({ slug, featured: true, visibility: "private", caseStudy: {}, ...extra })
 
@@ -47,7 +47,7 @@ test("isPrivateProject", () => {
 })
 
 test("projectGridSlot alternates large, offset and wide cards", async () => {
-  const { projectGridSlot } = await import("../lib/projects.js")
+  const { projectGridSlot } = await import("@/features/projects/domain/presentation.js")
   assert.deepEqual([0, 1, 2].map((i) => projectGridSlot(i, 3).layout), ["tall", "tall", "wide"])
   assert.equal(projectGridSlot(0, 1).layout, "wide", "a lone card is wide")
   assert.equal(projectGridSlot(3, 4).layout, "wide", "a lone last card is wide")
@@ -55,7 +55,7 @@ test("projectGridSlot alternates large, offset and wide cards", async () => {
 })
 
 test("participationFacts presents participation honestly, in both languages", async () => {
-  const { participationFacts } = await import("../lib/projects.js")
+  const { participationFacts } = await import("@/features/projects/domain/presentation.js")
   const p = { participation: "team", periodStart: "2024-02-01T00:00:00Z", periodEnd: null, organization: null }
   assert.deepEqual(participationFacts(p, "fr").map((f) => f.value), ["Projet réalisé en équipe", "févr. 2024 – en cours"])
   assert.deepEqual(participationFacts(p, "en").map((f) => f.value), ["Built within a team", "Feb 2024 – ongoing"])

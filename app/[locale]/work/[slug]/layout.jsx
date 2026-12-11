@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
-import { getProjectStatus } from "../../../../lib/db/projects"
-import { getSession } from "../../../../lib/auth/current-user"
+import { getProjectStatus } from "@/features/projects/server/db"
+import { getSession } from "@/server/auth/current-user"
 
 /**
  * Checks that the case study exists *above* the loading.jsx boundary of this

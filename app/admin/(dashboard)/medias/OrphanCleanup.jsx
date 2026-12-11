@@ -5,7 +5,7 @@ import toast from "react-hot-toast"
 import { Search, Trash2 } from "lucide-react"
 import { Badge, Button, Card, CardHeader } from "../../_ui/primitives"
 import { useConfirm } from "../../_ui/overlays"
-import { deleteOrphanFilesAction, findOrphanFilesAction } from "../../../../lib/actions/media"
+import { deleteOrphanFilesAction, findOrphanFilesAction } from "@/features/media/actions"
 
 const size = (bytes) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`)
 

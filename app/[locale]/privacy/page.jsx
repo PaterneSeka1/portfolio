@@ -1,7 +1,7 @@
-import { Container } from "../../_components/ui"
-import { getDictionary } from "../../../lib/i18n"
-import { getLocalizedProfile } from "../../../lib/db/profile"
-import { buildMetadata } from "../../../lib/seo"
+import { Container } from "@/shared/ui/primitives"
+import { getDictionary } from "@/shared/i18n"
+import { getLocalizedProfile } from "@/features/profile/server/db"
+import { buildMetadata } from "@/shared/seo/seo"
 
 export const dynamic = "force-dynamic"
 

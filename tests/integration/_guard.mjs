@@ -3,7 +3,7 @@
  * they only run against TEST_DATABASE_URL, a disposable local database that
  * must differ from the DATABASE_URL of .env (development or production).
  * Import this module FIRST: it points DATABASE_URL to the test database
- * before lib/prisma is loaded.
+ * before server/db/prisma is loaded.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { parse } from "dotenv"

@@ -11,8 +11,8 @@ import {
   signValue,
   verifySignedValue,
   safeEqual,
-} from "../../lib/github/crypto.js"
-import { createGitHubClient, parseLinkHeader, RateLimitError, AuthError, GitHubError } from "../../lib/github/client.js"
+} from "@/server/security/crypto.js"
+import { createGitHubClient, parseLinkHeader, RateLimitError, AuthError, GitHubError } from "@/features/github/server/client.js"
 
 const key = () => crypto.randomBytes(32).toString("base64")
 

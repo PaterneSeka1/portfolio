@@ -1,8 +1,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { safeNext } from "../../lib/auth/safe-next.js"
-import { isRevoked, sessionMaxAge, SESSION_LONG_MAX_AGE, SESSION_SHORT_MAX_AGE, createSessionToken, verifySessionToken } from "../../lib/auth/session.js"
-import { isSameOriginRequest, endSessionResponse, SESSION_FREE_PATHS } from "../../lib/auth/logout.js"
+import { safeNext } from "@/server/auth/safe-next.js"
+import { isRevoked, sessionMaxAge, SESSION_LONG_MAX_AGE, SESSION_SHORT_MAX_AGE, createSessionToken, verifySessionToken } from "@/server/auth/session.js"
+import { isSameOriginRequest, endSessionResponse, SESSION_FREE_PATHS } from "@/server/auth/logout.js"
 
 test("safeNext: only administration paths are accepted after login", () => {
   for (const ok of ["/admin", "/admin/messages", "/admin/projets/abc?vue=detectes", "/admin/parametres#notifications"]) assert.equal(safeNext(ok), ok)

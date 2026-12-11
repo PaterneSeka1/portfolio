@@ -29,7 +29,7 @@ Non fusionnée, non poussée, non déployée.
    exclusions (état `ignored`) et changements à examiner ; `ProjectDraft`/`ProjectPublication` sont
    des colonnes JSON (`pendingRevision`, `previousRevision`) sur `Project`.
 4. **Statuts** : `ProjectStatus` garde ses trois valeurs ; nouveau, à compléter, prêt, modifications
-   à valider sont **calculés** (`lib/project-editorial.js`).
+   à valider sont **calculés** (`features/projects/domain/editorial.js`).
 5. **Catégorie technique ≠ contexte ≠ participation** : `contexts[]` (personnel, professionnel,
    scout…), `participation` (seul, équipe, contribution), indépendants de `category`.
 6. **Confidentialité** : visibilité du dépôt (GitHub), confidentialité du projet (`visibility`),
@@ -66,7 +66,7 @@ Non fusionnée, non poussée, non déployée.
 | Élément | État | Raison / suite |
 |---|---|---|
 | Filtres publics `/work` (dont « Contributions ») | Non fait | `work/page.jsx` est modifié par la branche animations ; à intégrer après fusion (les données `contexts`/`participation` sont prêtes) |
-| Libellés via dictionnaires i18n | Contourné | Dictionnaires modifiés par la branche animations : libellés FR/EN placés dans `lib/projects.js` (`participationFacts`) |
+| Libellés via dictionnaires i18n | Contourné | Dictionnaires modifiés par la branche animations : libellés FR/EN placés dans `features/projects/domain/presentation.js` (`participationFacts`) |
 | Capture automatique de sites / images de README (P3) | Non fait | Fonction secondaire ; risques SSRF/confidentialité |
 | Génération IA des descriptions (P3) | Non fait | Volontaire (pas d'API payante, pas d'envoi de contenus privés) |
 | Nettoyage des fichiers orphelins | Fait | Médiathèque › « Fichiers inutilisés » : fichiers de plus de 24 h référencés nulle part (captures, médiathèque, profil, réglages, textes et révisions), suppression après confirmation et nouvelle vérification ; nécessite la route `/files` du storage-server mis à jour |
@@ -84,14 +84,14 @@ développement dédiée (copie), **pas** sur la production. Voir GITHUB_SYNC_DEP
 
 ## 6. Fichiers impactés
 
-Nouveaux : `lib/github/*` (12 modules), `lib/project-editorial.js`, `lib/project-public.js`,
-`lib/media-access.js`, `lib/db/github.js`, `lib/actions/github.js`, `app/api/github/*` (4 routes),
+Nouveaux : `features/github/server/*` (12 modules), `features/projects/domain/editorial.js`, `features/projects/server/public.js`,
+`features/media/server/access.js`, `features/github/server/db.js`, `features/github/actions.js`, `app/api/github/*` (4 routes),
 `app/api/media/project/[id]/[access]/route.js`, `app/admin/_ui/GitHubSyncButton.jsx`,
 `app/admin/(dashboard)/GitHubDashboardCard.jsx`, `parametres/GitHubIntegration.jsx`,
 `projets/DiscoveryCenter.jsx`, `projets/HeroManager.jsx`, `projets/ProjectRepositories.jsx`,
 `vercel.json`, `.env.example`, `docs/github/*`, tests.
 
-Modifiés : `prisma/schema.prisma`, `lib/storage.js`, `lib/projects.js`, `lib/db/projects.js`,
+Modifiés : `prisma/schema.prisma`, `features/media/server/storage.js`, `features/projects/domain/presentation.js`, `features/projects/server/db.js`,
 `lib/actions/{projects,project-images,media,settings}.js`, `storage-server/{server.js,docker-compose.yml}`,
 `app/admin/_ui/primitives.jsx` (contrastes), pages admin (tableau de bord, paramètres, réalisations,
 éditeur, captures), `app/[locale]/work/[slug]/page.jsx`, `tests/projects.test.mjs`, `README.md`,
@@ -158,7 +158,7 @@ ignoré qui ne revient pas après synchronisation, une traduction EN conservée 
 1. Fusionner d'abord `origin/main` (`d777e8b`) dans `main`, puis la branche animations retenue.
 2. Rebaser ou fusionner `feature/github-project-sync` sur ce `main` : conflits attendus faibles —
    aucun fichier de la branche animations n'a été modifié ici. Points d'attention :
-   - `lib/projects.js` : `HERO_SHOWCASE` supprimé ; si la branche animations l'importe, utiliser
+   - `features/projects/domain/presentation.js` : `HERO_SHOWCASE` supprimé ; si la branche animations l'importe, utiliser
      `pickShowcaseProjects` (même signature) ;
    - `app/[locale]/work/[slug]/page.jsx` : ajout de `participationFacts` dans le résumé latéral ;
    - `storage-server/docker-compose.yml` : volume ajouté, sans toucher la ligne `ports` de `d777e8b`.

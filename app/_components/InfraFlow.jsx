@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react"
-import { Icon } from "./ui"
+import { Icon } from "@/shared/ui/primitives"
 import { useReducedMotion } from "./motion/hooks/useMotion"
 import { useInViewport } from "./motion/hooks/useInViewport"
 import { usePageVisibility } from "./motion/hooks/usePageVisibility"

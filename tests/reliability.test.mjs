@@ -7,13 +7,13 @@ import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
 import { PassThrough } from "node:stream"
 
-import { CHECKBOX_PRESENT, readCheckbox } from "../lib/admin/form-fields.js"
-import { TRANSLATION_SPECS, sanitizeTranslation } from "../lib/i18n/translatable.js"
-import { localize } from "../lib/i18n/localize.js"
-import { serializeJsonLd } from "../lib/json-ld.js"
-import { isSessionRevoked } from "../lib/auth/session.js"
-import { resolveApiUrl } from "../lib/github/client.js"
-import { guardedLookup, isPublicAddress, safePublicFetch } from "../lib/net/safe-fetch.js"
+import { CHECKBOX_PRESENT, readCheckbox } from "@/shared/forms/form-fields.js"
+import { TRANSLATION_SPECS, sanitizeTranslation } from "@/shared/i18n/translatable.js"
+import { localize } from "@/shared/i18n/localize.js"
+import { serializeJsonLd } from "@/shared/seo/json-ld.js"
+import { isSessionRevoked } from "@/server/auth/session.js"
+import { resolveApiUrl } from "@/features/github/server/client.js"
+import { guardedLookup, isPublicAddress, safePublicFetch } from "@/server/http/safe-fetch.js"
 import {
   effectiveImages,
   liveImageList,

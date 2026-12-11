@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import { ShieldOff } from "lucide-react"
 import { Button } from "../../_ui/primitives"
 import { ConfirmDialog } from "../../_ui/overlays"
-import { revokeAllSessionsAction } from "../../../../lib/auth/actions"
+import { revokeAllSessionsAction } from "@/server/auth/actions"
 import { clearLocalAdminData } from "../../_pwa/store"
 
 /** "Lost phone" action: ends every session and push subscription of the account. */

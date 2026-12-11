@@ -1,7 +1,7 @@
 import { headers } from "next/headers"
-import { ButtonLink, Container } from "../_components/ui"
-import { getDictionary } from "../../lib/i18n"
-import { localeFromPathname, localePath } from "../../lib/i18n/config"
+import { ButtonLink, Container } from "@/shared/ui/primitives"
+import { getDictionary } from "@/shared/i18n"
+import { localeFromPathname, localePath } from "@/shared/i18n/config"
 
 export default async function NotFound() {
   // not-found.js does not receive params: infer the locale from the requested URL.

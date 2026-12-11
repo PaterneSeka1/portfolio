@@ -1,6 +1,6 @@
-import { getSiteSettings } from "../../../../lib/db/settings"
-import { getDictionary } from "../../../../lib/i18n"
-import { SITE_URL } from "../../../../lib/seo"
+import { getSiteSettings } from "@/features/settings/server/db"
+import { getDictionary } from "@/shared/i18n"
+import { SITE_URL } from "@/shared/seo/seo"
 import { PageHeader } from "../../_ui/primitives"
 import SeoEditor from "./SeoEditor"
 

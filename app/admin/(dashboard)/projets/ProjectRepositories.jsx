@@ -4,8 +4,8 @@ import { useState } from "react"
 import { ExternalLink, Github, Link2Off, Lock, Plus, Star } from "lucide-react"
 import { Badge, Button, FormSection, IconButton, cx, inputBase } from "../../_ui/primitives"
 import { useAction, useConfirm } from "../../_ui/overlays"
-import { addRepositoryByUrlAction, resolveRepositoryChangeAction, unlinkRepositoryAction, updateRepositoryLinkAction } from "../../../../lib/actions/github"
-import { QUALIFICATIONS } from "../../../../lib/github/qualify"
+import { addRepositoryByUrlAction, resolveRepositoryChangeAction, unlinkRepositoryAction, updateRepositoryLinkAction } from "@/features/github/actions"
+import { QUALIFICATIONS } from "@/features/github/domain/qualify"
 
 const ROLES = [
   { value: "main", label: "Application" },

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { AlertCircle, AlertTriangle, Languages, Loader2 } from "lucide-react"
-import { translateFieldsAction, translationProviderAction } from "../../../lib/actions/translate"
+import { translateFieldsAction, translationProviderAction } from "@/features/ai/actions/translate"
 import { Button, cx } from "./primitives"
 
 // Highlight for English fields filled by the machine, removed as soon as the admin edits them.

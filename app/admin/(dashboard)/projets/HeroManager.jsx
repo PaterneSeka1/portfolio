@@ -4,8 +4,8 @@ import { useState } from "react"
 import { ArrowDown, ArrowUp, ExternalLink, ImageOff, X } from "lucide-react"
 import { Badge, Button, ButtonLink, Card, CardHeader, IconButton, cx, inputBase } from "../../_ui/primitives"
 import { useAction } from "../../_ui/overlays"
-import { setHeroProjectsAction } from "../../../../lib/actions/github"
-import { HERO_SLOTS } from "../../../../lib/projects"
+import { setHeroProjectsAction } from "@/features/github/actions"
+import { HERO_SLOTS } from "@/features/projects/domain/presentation"
 
 /**
  * Hero of the home page: three slots, editable without code. Empty slots (or

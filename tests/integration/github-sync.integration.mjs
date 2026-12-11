@@ -145,9 +145,9 @@ async function cleanup() {
 
 before(async () => {
   if (skip) return
-  ;({ prisma } = await import("../../lib/prisma.js"))
-  ;({ runSyncSlice } = await import("../../lib/github/sync.js"))
-  ;({ createGitHubClient } = await import("../../lib/github/client.js"))
+  ;({ prisma } = await import("@/server/db/prisma.js"))
+  ;({ runSyncSlice } = await import("@/features/github/server/sync.js"))
+  ;({ createGitHubClient } = await import("@/features/github/server/client.js"))
   await cleanup()
   // No other run may be pending in the test database.
   await prisma.syncRun.updateMany({ where: { status: "running" }, data: { status: "failed" } })
@@ -267,7 +267,7 @@ test("concurrent slices: only one holds the lock", { skip }, async () => {
 })
 
 test("webhooks: duplicate deliveries are processed once, a privatized repository loses its link", { skip }, async () => {
-  const { processWebhook } = await import("../../lib/github/webhooks.js")
+  const { processWebhook } = await import("@/features/github/server/webhooks.js")
   // Re-link the fixture project to a public repository first.
   world.repos.find((r) => r.id === 990104).private = false
   await prisma.project.update({ where: { slug: "zz-fixture-linked" }, data: { githubUrl: `https://github.com/${ME.login}/zz-fixture-linked`, reviewReason: null } })

@@ -27,7 +27,7 @@
 
 ## 3. Architecture frontend (constat)
 
-- App Router, `app/[locale]/…` (FR sans préfixe via `proxy.js`, EN sous `/en`), pages en **Server Components** `force-dynamic`, données Prisma via `lib/db/*`, dictionnaires `lib/i18n/dictionaries`.
+- App Router, `app/[locale]/…` (FR sans préfixe via `proxy.js`, EN sous `/en`), pages en **Server Components** `force-dynamic`, données Prisma via `features/*/server/*`, dictionnaires `shared/i18n/dictionaries`.
 - Îlots client : `Navbar`, `MotionObserver`, `PointerTilt`, `ContactForm`, `AnalyticsListener`.
 - Design system : tokens Tailwind v4 dans `globals.css` (`@theme`), polices Sora/Inter auto-hébergées, thème sombre marine.
 - SEO solide : `buildMetadata`, canonical, hreflang, JSON-LD (Person, WebSite, CreativeWork), sitemap, robots, OG dynamiques.

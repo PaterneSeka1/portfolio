@@ -11,7 +11,7 @@ GitHub (REST + GraphQL, lecture seule)
    │  OAuth GitHub App (PKCE) ou jeton personnel   ──► GitHubAccount (jetons chiffrés AES-256-GCM)
    │  cron quotidien / bouton / webhooks
    ▼
-lib/github/sync.js (tranches reprenables, verrou, checkpoints) ──► SyncRun
+features/github/sync.js (tranches reprenables, verrou, checkpoints) ──► SyncRun
    ├─ dépôts accessibles (/user/repos)            ──► GitHubRepository (id GitHub stable)
    ├─ contributions année par année (GraphQL)     ──► GitHubContribution (fenêtres par année)
    ├─ analyse : README, manifestes autorisés      ──► stack détectée, extrait, fonctionnalités
@@ -39,20 +39,20 @@ est signalée (`reviewReason`).
 
 | Fichier | Rôle |
 |---|---|
-| `lib/github/client.js` | Client HTTP : retries + backoff, quotas primaires/secondaires, ETag, pagination, garde anti-SSRF |
-| `lib/github/crypto.js` | Chiffrement des jetons (trousseau rotatif), PKCE, HMAC webhook, URL signées |
-| `lib/github/oauth.js`, `oauth-state.js` | Flux GitHub App (state signé lié à la session admin + PKCE S256), rafraîchissement, révocation |
-| `lib/github/accounts.js` | Stockage chiffré, renouvellement automatique, révocation, rechiffrement |
-| `lib/github/discovery.js` | Appels GitHub en lecture (identité, dépôts, contributions, détails) |
-| `lib/github/normalize.js` | Normalisation REST/GraphQL, détection des changements utiles |
-| `lib/github/readme.js` | README réduit à du texte (donnée non fiable, jamais interprétée) |
-| `lib/github/stack.js` | Stack principale à partir d'une liste blanche de manifestes |
-| `lib/github/qualify.js` | Qualification explicable, classement des forks |
-| `lib/github/prefill.js` | Préremplissage sans invention, rapprochement, suggestions de regroupement |
-| `lib/github/sync.js` | Moteur de synchronisation |
-| `lib/github/webhooks.js` | Traitement des webhooks (déduplication) |
-| `lib/project-editorial.js` | Révisions, conditions de publication, états éditoriaux calculés |
-| `lib/project-public.js`, `lib/media-access.js` | Projection publique, URL des captures privées |
+| `features/github/client.js` | Client HTTP : retries + backoff, quotas primaires/secondaires, ETag, pagination, garde anti-SSRF |
+| `server/security/crypto.js` | Chiffrement des jetons (trousseau rotatif), PKCE, HMAC webhook, URL signées |
+| `features/github/oauth.js`, `oauth-state.js` | Flux GitHub App (state signé lié à la session admin + PKCE S256), rafraîchissement, révocation |
+| `features/github/accounts.js` | Stockage chiffré, renouvellement automatique, révocation, rechiffrement |
+| `features/github/discovery.js` | Appels GitHub en lecture (identité, dépôts, contributions, détails) |
+| `features/github/domain/normalize.js` | Normalisation REST/GraphQL, détection des changements utiles |
+| `features/github/domain/readme.js` | README réduit à du texte (donnée non fiable, jamais interprétée) |
+| `features/github/domain/stack.js` | Stack principale à partir d'une liste blanche de manifestes |
+| `features/github/domain/qualify.js` | Qualification explicable, classement des forks |
+| `features/github/domain/prefill.js` | Préremplissage sans invention, rapprochement, suggestions de regroupement |
+| `features/github/sync.js` | Moteur de synchronisation |
+| `features/github/webhooks.js` | Traitement des webhooks (déduplication) |
+| `features/projects/domain/editorial.js` | Révisions, conditions de publication, états éditoriaux calculés |
+| `features/projects/server/public.js`, `features/media/server/access.js` | Projection publique, URL des captures privées |
 | `app/api/github/*` | OAuth, cron, webhook |
 | `app/api/media/project/[id]/[access]` | Lecture contrôlée des captures privées |
 

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
-import { getSession } from "../../../../../lib/auth/current-user"
-import { exchangeCode, getOAuthConfig } from "../../../../../lib/github/oauth"
-import { safeEqual } from "../../../../../lib/github/crypto"
-import { OAUTH_COOKIE, OAUTH_COOKIE_PATH, openOAuthState } from "../../../../../lib/github/oauth-state"
-import { createGitHubClient } from "../../../../../lib/github/client"
-import { fetchViewer } from "../../../../../lib/github/discovery"
-import { saveAccountTokens } from "../../../../../lib/github/accounts"
+import { getSession } from "@/server/auth/current-user"
+import { exchangeCode, getOAuthConfig } from "@/features/github/server/oauth"
+import { safeEqual } from "@/server/security/crypto"
+import { OAUTH_COOKIE, OAUTH_COOKIE_PATH, openOAuthState } from "@/features/github/server/oauth-state"
+import { createGitHubClient } from "@/features/github/server/client"
+import { fetchViewer } from "@/features/github/server/discovery"
+import { saveAccountTokens } from "@/features/github/server/accounts"
 
 export const dynamic = "force-dynamic"
 

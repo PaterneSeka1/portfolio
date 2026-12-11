@@ -1,10 +1,10 @@
 import { ArchiveProjectItem, ProjectGallerySlide } from "../../_components/ProjectCards"
 import HorizontalGallery from "../../_components/motion/scenes/HorizontalGallery"
-import { Container, Reveal, SectionHeader } from "../../_components/ui"
-import { getDictionary } from "../../../lib/i18n"
-import { getProjects } from "../../../lib/db/projects"
+import { Container, Reveal, SectionHeader } from "@/shared/ui/primitives"
+import { getDictionary } from "@/shared/i18n"
+import { getProjects } from "@/features/projects/server/db"
 import HoverImagePreview from "../../_components/motion/interactions/HoverImagePreview"
-import { buildMetadata } from "../../../lib/seo"
+import { buildMetadata } from "@/shared/seo/seo"
 
 export const dynamic = "force-dynamic"
 

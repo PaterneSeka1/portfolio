@@ -7,7 +7,7 @@
  * - Only the texts the admin selected are sent; size is bounded.
  * - The texts are data: the prompt forbids following instructions they contain.
  */
-import { groqJson, groqTranslationModel, isGroqConfigured } from "../../../lib/ai/groq.js";
+import { groqJson, groqTranslationModel, isGroqConfigured } from "./groq.js";
 
 export const MAX_SEGMENTS = 80;
 export const MAX_CHARACTERS = 12_000;

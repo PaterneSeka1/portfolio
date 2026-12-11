@@ -2,7 +2,7 @@
  * Data of the admin page Apparence → Événements (server only): current
  * decision, simulation at a local date (site zone), annual calendar, overlaps.
  */
-import { prisma } from "../../../lib/prisma";
+import { prisma } from "@/server/db/prisma";
 import { decide, getAppearanceConfig, localToInstant, presentDecision } from "./appearance.js";
 import { describeRule, occurrences } from "../domain/calendar.js";
 import { findOverlaps } from "../domain/resolve.js";

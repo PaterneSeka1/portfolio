@@ -1,4 +1,4 @@
-import { endSessionResponse } from "../../../lib/auth/logout"
+import { endSessionResponse } from "@/server/auth/logout"
 
 export const dynamic = "force-dynamic"
 

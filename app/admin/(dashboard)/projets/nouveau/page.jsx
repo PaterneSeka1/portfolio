@@ -1,4 +1,4 @@
-import { getAllSkills } from "../../../../../lib/db/skills"
+import { getAllSkills } from "@/features/content/server/skills"
 import { PageHeader } from "../../../_ui/primitives"
 import ProjectEditor from "../ProjectEditor"
 

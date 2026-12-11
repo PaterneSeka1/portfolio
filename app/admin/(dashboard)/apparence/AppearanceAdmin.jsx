@@ -12,7 +12,7 @@ import {
   saveAppearanceSettingsAction,
   setAppearanceEventStatusAction,
   setAppearanceOverrideAction,
-} from "../../../../lib/actions/appearance"
+} from "@/features/appearance/actions"
 import { MODES } from "../../../../features/appearance/domain/resolve.js"
 import { THEMES } from "../../../../features/appearance/domain/themes.js"
 import AppearancePreview from "./AppearancePreview"

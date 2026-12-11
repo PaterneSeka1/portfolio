@@ -1148,7 +1148,7 @@ Le portfolio possède actuellement :
 - Français sans préfixe.
 - Anglais sous `/en`.
 - Réécriture interne vers `app/[locale]`.
-- Dictionnaires `lib/i18n/dictionaries/fr.js` et `en.js`.
+- Dictionnaires `shared/i18n/dictionaries/fr.js` et `en.js`.
 - Contenus principaux en français.
 - Traductions enregistrées dans le champ JSON `en`.
 
@@ -1501,7 +1501,7 @@ Un autosave ne doit jamais déclencher une publication.
 
 ## 49. Suppression des sélections codées en dur
 
-Dans `lib/projects.js`, la branche principale contient actuellement :
+Dans `features/projects/domain/presentation.js`, la branche principale contient actuellement :
 
 ```javascript
 export const HERO_SHOWCASE = [
@@ -1794,7 +1794,7 @@ Réutiliser notamment :
 - `ProjectCards.jsx`
 - `ProductFrames.jsx`
 - `HeroShowcase.jsx`
-- Les helpers de `lib/projects.js`.
+- Les helpers de `features/projects/domain/presentation.js`.
 
 Préserver le rythme éditorial des grilles existantes, notamment le helper `projectGridSlot`.
 

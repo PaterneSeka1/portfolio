@@ -1,4 +1,4 @@
-import { getAllMessages } from "../../../../lib/db/messages"
+import { getAllMessages } from "@/features/messages/server/db"
 import { PageHeader } from "../../_ui/primitives"
 import MessagesList from "./MessagesList"
 

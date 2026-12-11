@@ -12,8 +12,8 @@
  * Pure module: no Prisma, no Next.
  */
 import { z } from "zod";
-import { TRANSLATION_SPECS, sanitizeTranslation } from "../../../lib/i18n/translatable.js";
-import { publicationCheck, sanitizeContexts, sanitizeParticipation } from "../../../lib/project-editorial.js";
+import { TRANSLATION_SPECS, sanitizeTranslation } from "@/shared/i18n/translatable.js";
+import { publicationCheck, sanitizeContexts, sanitizeParticipation } from "@/features/projects/domain/editorial.js";
 
 export const SUPPORTED_FORMATS = [1, 2];
 export const CURRENT_FORMAT = 2;

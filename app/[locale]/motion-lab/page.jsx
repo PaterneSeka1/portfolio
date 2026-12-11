@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import MotionLab from "./MotionLab"
-import { getSession } from "../../../lib/auth/current-user"
-import { isMotionLabEnabled } from "../../../lib/motion-lab"
+import { getSession } from "@/server/auth/current-user"
+import { isMotionLabEnabled } from "@/shared/motion/lab-access"
 
 export const dynamic = "force-dynamic"
 
@@ -12,7 +12,7 @@ export const metadata = {
 
 /**
  * Paterne Motion Kit playground. Not linked from the site, not in the sitemap.
- * Production: 404 unless MOTION_LAB=1 and an admin session (lib/motion-lab.js).
+ * Production: 404 unless MOTION_LAB=1 and an admin session (shared/motion/lab-access.js).
  * Internal tool: French interface only.
  */
 export default async function MotionLabPage() {

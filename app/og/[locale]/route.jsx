@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { ImageResponse } from "next/og"
-import { getDictionary } from "../../../lib/i18n"
-import { isLocale, locales } from "../../../lib/i18n/config"
+import { getDictionary } from "@/shared/i18n"
+import { isLocale, locales } from "@/shared/i18n/config"
 
 export const dynamic = "force-static"
 

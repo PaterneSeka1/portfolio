@@ -111,7 +111,7 @@ Objectif : retrouver l'origine de chaque animation du portfolio (composant, fic
 
 ## Motion Lab (`app/[locale]/motion-lab/`)
 
-Outil interne, non lié depuis le site, `noindex`. Accès : toujours en développement ; en production seulement avec `MOTION_LAB=1` et une session d'administration (`lib/motion-lab.js`, testé par « Motion Lab is closed in production unless flagged and signed in » dans `tests/layout.test.mjs`).
+Outil interne, non lié depuis le site, `noindex`. Accès : toujours en développement ; en production seulement avec `MOTION_LAB=1` et une session d'administration (`shared/motion/lab-access.js`, testé par « Motion Lab is closed in production unless flagged and signed in » dans `tests/layout.test.mjs`).
 
 | Élément | Rôle |
 | --- | --- |

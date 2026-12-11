@@ -1,5 +1,5 @@
 import { Monogram } from "./Logo"
-import { ButtonLink, Container, Reveal } from "./ui"
+import { ButtonLink, Container, Reveal } from "@/shared/ui/primitives"
 
 export default function CtaBanner({ title, text, href, button, secondary }) {
   return (

@@ -21,14 +21,14 @@ const nextConfig = {
   poweredByHeader: false,
   experimental: {
     // Uploads go through Server Actions, whose default limit is 1 MB. Vercel caps
-    // request bodies at 4.5 MB, so files are limited to 4 MB (see lib/storage.js).
+    // request bodies at 4.5 MB, so files are limited to 4 MB (see features/media/server/storage.js).
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   images: {
     formats: ["image/avif", "image/webp"],
     // Optimised derivatives of published screenshots expire with the media route cache
     // (s-maxage=300): unpublishing or hiding screenshots is effective within 5 minutes.
-    // Preview URLs (signed, 1 h) never use the optimiser (lib/media-access.js mediaImageProps).
+    // Preview URLs (signed, 1 h) never use the optimiser (features/media/server/access.js mediaImageProps).
     minimumCacheTTL: 300,
     remotePatterns: storageUrl
       ? [
@@ -62,7 +62,7 @@ const nextConfig = {
       },
       {
         // The worker lives in /admin/ but must also control "/admin" itself (no trailing
-        // slash, see lib/pwa/config.js): allowed scope widened to "/admin" only, never "/".
+        // slash, see shared/pwa/config.js): allowed scope widened to "/admin" only, never "/".
         source: "/admin/sw.js",
         headers: [
           { key: "Service-Worker-Allowed", value: "/admin" },

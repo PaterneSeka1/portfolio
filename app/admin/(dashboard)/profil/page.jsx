@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react"
-import { getProfile } from "../../../../lib/db/profile"
+import { getProfile } from "@/features/profile/server/db"
 import { ButtonLink, PageHeader } from "../../_ui/primitives"
 import ProfileEditor from "./ProfileEditor"
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { prisma } from "../../../../../../lib/prisma"
+import { prisma } from "@/server/db/prisma"
 import PreviewFrame from "./PreviewFrame"
 
 export const dynamic = "force-dynamic"

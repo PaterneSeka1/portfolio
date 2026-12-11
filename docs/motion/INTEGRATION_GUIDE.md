@@ -32,7 +32,7 @@ motion/
 
 Les deux fichiers à la racine (`MotionObserver.jsx`, `PointerTilt.jsx`) ne sont que des réexportations pour d'anciens imports du portfolio : inutiles ailleurs.
 
-Ne pas copier : `app/globals.css` (styles propres au portfolio), `app/_components/ui.jsx` (`Reveal`, `SectionHeader` du portfolio) ni le laboratoire.
+Ne pas copier : `app/globals.css` (styles propres au portfolio), `shared/ui/primitives.jsx` (`Reveal`, `SectionHeader` du portfolio) ni le laboratoire.
 
 ### 2. Styles
 
