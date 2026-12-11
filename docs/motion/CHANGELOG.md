@@ -78,7 +78,7 @@ Première version, intégrée au portfolio sur la branche `feature/immersive-mot
 - **Documentation** : MOTION_SYSTEM.md, DECISIONS.md (D-01 à D-10), REFERENCE_ANIMATIONS.md, puis ce catalogue, la cartographie et le guide d'intégration.
 
 ### Modifié
-- `MotionObserver` et `PointerTilt` déplacés dans `core/` et `interactions/` ; les anciens chemins `app/_components/motion/MotionObserver.jsx` et `PointerTilt.jsx` restent des réexportations.
+- `MotionObserver` et `PointerTilt` déplacés dans `core/` et `interactions/` ; les anciens chemins `shared/motion/MotionObserver.jsx` et `PointerTilt.jsx` restent des réexportations.
 
 ### Déprécié
 - Les deux réexportations ci-dessus (à retirer avant l'extraction en paquets).

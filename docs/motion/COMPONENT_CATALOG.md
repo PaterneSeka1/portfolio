@@ -1,6 +1,6 @@
 # Paterne Motion Kit — catalogue des composants
 
-Inventaire de l'API publique du kit (`app/_components/motion/`), établi à partir du code de la branche `feature/immersive-motion-design`. Chemins relatifs à `app/_components/motion/` sauf mention contraire.
+Inventaire de l'API publique du kit (`shared/motion/`), établi à partir du code de la branche `feature/immersive-motion-design`. Chemins relatifs à `shared/motion/` sauf mention contraire.
 
 - Direction artistique, signature S1–S7, tokens et profils : [MOTION_SYSTEM.md](MOTION_SYSTEM.md).
 - Où chaque composant est utilisé, page par page : [ANIMATION_MAP.md](ANIMATION_MAP.md).

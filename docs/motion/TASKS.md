@@ -1,7 +1,7 @@
 # Tâches
 
 Statuts : TODO · IN_PROGRESS · DONE · BLOCKED · TO_VERIFY. Priorités : P0 critique → P3 facultatif.
-Chemins relatifs à la racine ; `M/` = `app/_components/motion/`.
+Chemins relatifs à la racine ; `M/` = `shared/motion/`.
 
 | ID | Lot | Prio | Description | Dépend. | Critères d'acceptation | Statut | Fichiers | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

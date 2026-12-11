@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { usePageVisibility } from "../../../../app/_components/motion/hooks/usePageVisibility.ts"
+import { usePageVisibility } from "@/shared/motion/hooks/usePageVisibility.ts"
 import styles from "./engines.module.css"
 
 /**

@@ -422,7 +422,7 @@ Ne pas faire contrôler la même propriété d'un même élément par plusieurs 
 Étendre l'architecture existante.
 
 ```text
-app/_components/motion/
+shared/motion/
 ├── core/
 │   ├── MotionProvider.tsx
 │   ├── MotionObserver.jsx

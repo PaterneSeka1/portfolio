@@ -1,11 +1,11 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { motionProfiles } from "../../app/_components/motion/core/motion.config.ts"
-import { detectQuality, qualitySettings, PIN_MIN_WIDTH } from "../../app/_components/motion/core/motion.quality.ts"
-import { normaliseVelocity, stepVelocity, VELOCITY_MAX } from "../../app/_components/motion/core/motion.velocity.ts"
-import { parseSeq, seq, seqMarkers } from "../../app/_components/motion/scenes/sequence.ts"
-import { motionBootScript } from "../../app/_components/motion/core/motion.utils.ts"
+import { motionProfiles } from "@/shared/motion/core/motion.config.ts"
+import { detectQuality, qualitySettings, PIN_MIN_WIDTH } from "@/shared/motion/core/motion.quality.ts"
+import { normaliseVelocity, stepVelocity, VELOCITY_MAX } from "@/shared/motion/core/motion.velocity.ts"
+import { parseSeq, seq, seqMarkers } from "@/shared/motion/scenes/sequence.ts"
+import { motionBootScript } from "@/shared/motion/core/motion.utils.ts"
 
 const { showcase, cinematic, professional, reduced } = motionProfiles
 
@@ -21,7 +21,7 @@ test("seven profiles; showcase unlocks real capabilities, V1 profiles keep their
 })
 
 test("CSS mirror defines the showcase profile", () => {
-  const css = readFileSync(new URL("../../app/_components/motion/styles/motion.css", import.meta.url), "utf8")
+  const css = readFileSync(new URL("../../shared/motion/styles/motion.css", import.meta.url), "utf8")
   assert.match(css, /\[data-motion-profile="showcase"\]\s*\{[^}]*--pm-scale-duration:\s*1\.1/)
   assert.match(css, /--pm-scale-distance:\s*1\.4/)
 })

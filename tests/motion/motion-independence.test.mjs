@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 
-const ROOT = new URL("../../app/_components/motion/", import.meta.url).pathname
+const ROOT = new URL("../../shared/motion/", import.meta.url).pathname
 const ALLOWED_PACKAGES = new Set(["react", "next/navigation"])
 // Router-aware adapters (future @paterne/motion-next) may import next/*.
 const NEXT_ADAPTERS = new Set(["core/MotionObserver.jsx", "transitions/PageTransition.jsx", "scroll/ToneShift.tsx"])

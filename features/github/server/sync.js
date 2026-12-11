@@ -466,7 +466,7 @@ export async function runSyncSlice({ trigger = "manual", budgetMs = 20_000, deps
     now: () => new Date(),
     revalidate: null,
     // PS Admin push notifications (generic texts, counters only): docs/admin-pwa.
-    onFinished: (finishedRun) => import("@/features/notifications/domain/github-events.js").then((module) => module.notifyGitHubRun(finishedRun)),
+    onFinished: (finishedRun) => import("@/features/notifications/server/github-events.js").then((module) => module.notifyGitHubRun(finishedRun)),
     ...injected,
   };
   const started = Date.now();

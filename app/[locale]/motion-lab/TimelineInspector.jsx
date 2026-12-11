@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Pause, Play, RotateCcw } from "lucide-react"
-import ScrollSequence from "../../_components/motion/scenes/ScrollSequence"
-import { parseSeq, seq, seqMarkers } from "../../_components/motion/scenes/sequence"
-import { loadGsap } from "../../_components/motion/engines/gsap-adapter"
-import { useMotionQuality, useReducedMotion } from "../../_components/motion/hooks/useMotion"
+import ScrollSequence from "@/shared/motion/scenes/ScrollSequence"
+import { parseSeq, seq, seqMarkers } from "@/shared/motion/scenes/sequence"
+import { loadGsap } from "@/shared/motion/engines/gsap-adapter"
+import { useMotionQuality, useReducedMotion } from "@/shared/motion/hooks/useMotion"
 
 /** The inspected scene: one description, used by both modes. */
 export function sceneSteps(p) {

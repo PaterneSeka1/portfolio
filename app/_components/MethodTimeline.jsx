@@ -1,4 +1,4 @@
-import StickyStory from "./motion/scroll/StickyStory"
+import StickyStory from "@/shared/motion/scroll/StickyStory"
 
 /**
  * "How I work" as a narrative (paper tone section).

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* Paterne Motion Kit (tokens, profiles, reveals, text, interactions, transitions). */
-@import "./_components/motion/styles/index.css";
+@import "../shared/motion/styles/index.css";
 
 /* ==========================================================================
    Design tokens
@@ -179,7 +179,7 @@ body.site select:focus-visible {
 }
 
 /* ==========================================================================
-   Motion system: see app/_components/motion (Paterne Motion Kit).
+   Motion system: see shared/motion (Paterne Motion Kit).
    - .enter: CSS entrance on first paint, staggered with --i, delayed after the
      intro curtain (--intro-offset). Only under html[data-motion-active].
    - Scroll reveals: data-reveal / data-reveal-children (MotionObserver).

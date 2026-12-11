@@ -1,6 +1,6 @@
 # V2 — Registre des animations (Paterne Motion Kit)
 
-Généré par `node scripts/registry-doc.mjs` à partir de `app/_components/motion/registry/motion.registry.ts` (source unique : ne pas éditer ce fichier à la main).
+Généré par `node scripts/registry-doc.mjs` à partir de `shared/motion/registry/motion.registry.ts` (source unique : ne pas éditer ce fichier à la main).
 Chaque entrée est démontrée dans le Motion Lab (`/motion-lab#<id>`, développement ou administrateur avec `MOTION_LAB=1`).
 
 Total : **47 entrées** (20 nouvelles en V2).
@@ -142,7 +142,7 @@ Compte jusqu'à une valeur réelle à l'entrée dans le viewport (easeOutQuart).
 
 Bandeau accéléré et incliné par la vitesse du scroll, sens inversé en remontant.
 
-- Fichiers : `text/VelocityMarquee.tsx`, `core/motion.velocity.ts` ; styles : `styles/motion.css`, `styles/scenes.css`
+- Fichiers : `text/VelocityMarquee.tsx`, `core/motion.velocity.ts`, `hooks/useMotion.ts`, `core/MotionProvider.tsx`, `core/motion.config.ts`, `core/motion.types.ts`, `core/motion.utils.ts`, `core/motion.tokens.ts`, `core/motion.quality.ts` ; styles : `styles/motion.css`, `styles/scenes.css`
 - À monter aussi : core/motion.utils.ts#motionBootScript
 - Dépendances : obligatoires react ; optionnelles aucune
 - Licences : Paterne Motion Kit (MIT)

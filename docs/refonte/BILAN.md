@@ -36,7 +36,7 @@ Branche : `refonte/fiabilite-admin-evenements`, à partir de `main` (`4ff72ee`).
 | S15 Port PostgreSQL | Fait : liaison à `127.0.0.1` | `docker-compose.yml` |
 | ADM-01 à ADM-10 | Faits (cases à cocher, traduction explicite, application IA atomique, sauvegarde automatique sérialisée, brouillon minimal, titre SEO conservé, technologies conservées, exécutions IA reprenables, verrou de synchronisation, libellés de reprise) | voir [PARCOURS_GITHUB_IA.md](PARCOURS_GITHUB_IA.md) |
 | ADM-11 Pagination et recherche côté serveur | **Non fait** | — |
-| M1 à M6 | Faits (M2 dans le commit du lot 4) | `app/_components/motion/`, `Navbar.jsx` |
+| M1 à M6 | Faits (M2 dans le commit du lot 4) | `shared/motion/`, `Navbar.jsx` |
 | Calendrier événementiel (§ 7) | Fait, hors mesures de performance | [CALENDRIER_THEMES.md](CALENDRIER_THEMES.md) |
 
 ## Validations exécutées

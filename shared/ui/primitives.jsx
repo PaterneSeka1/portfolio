@@ -1,5 +1,5 @@
 import Link from "next/link"
-import SplitText from "@/app/_components/motion/text/SplitText"
+import SplitText from "@/shared/motion/text/SplitText"
 import {
   ArrowRight,
   ArrowUpRight,

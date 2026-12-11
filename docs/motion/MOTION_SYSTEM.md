@@ -61,7 +61,7 @@ Le portfolio raconte le métier de Paterne : transformer un besoin en applicatio
 
 ## 5. Tokens
 
-Source : `app/_components/motion/core/motion.tokens.ts`, miroir CSS `styles/motion.css` (cohérence testée).
+Source : `shared/motion/core/motion.tokens.ts`, miroir CSS `styles/motion.css` (cohérence testée).
 
 | Catégorie | Token | Valeur | Origine |
 | --- | --- | --- | --- |

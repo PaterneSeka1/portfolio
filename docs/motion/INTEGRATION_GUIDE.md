@@ -19,7 +19,7 @@ Le kit n'est **pas publié** : l'intégration se fait aujourd'hui par copie de 
 
 ### 1. Fichiers à copier
 
-Copier tout le dossier `app/_components/motion/` vers le projet cible (par exemple `src/motion/`) :
+Copier tout le dossier `shared/motion/` vers le projet cible (par exemple `src/motion/`) :
 
 ```text
 motion/

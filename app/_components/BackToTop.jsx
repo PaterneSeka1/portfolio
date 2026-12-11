@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { ArrowUp } from "lucide-react"
-import { useMotionProfile } from "./motion/hooks/useMotion"
+import { useMotionProfile } from "@/shared/motion/hooks/useMotion"
 
 const SHOW_AFTER = 400
 const RADIUS = 22

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react"
-import SuccessCheck from "../../_components/motion/feedback/SuccessCheck"
+import SuccessCheck from "@/shared/motion/feedback/SuccessCheck"
 import { createContactSchema, projectTypeKeys } from "@/features/messages/domain/validation"
 import { trackEvent } from "@/shared/analytics/track"
 

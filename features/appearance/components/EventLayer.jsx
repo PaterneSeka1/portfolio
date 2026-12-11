@@ -16,8 +16,8 @@
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { useMotionQuality, useReducedMotion } from "../../../app/_components/motion/hooks/useMotion.ts"
-import { usePageVisibility } from "../../../app/_components/motion/hooks/usePageVisibility.ts"
+import { useMotionQuality, useReducedMotion } from "@/shared/motion/hooks/useMotion.ts"
+import { usePageVisibility } from "@/shared/motion/hooks/usePageVisibility.ts"
 import { BANNER_KEY, DECOR_KEY } from "../domain/boot.js"
 
 const ENGINES = {

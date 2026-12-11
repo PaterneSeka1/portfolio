@@ -9,7 +9,7 @@ Objectif : retrouver l'origine de chaque animation du portfolio (composant, fic
 - **Délais** : en ms, tels qu'écrits dans le code. `O` désigne `var(--intro-offset)` : 1050 ms quand l'intro joue (`html[data-intro="full"]` et présence de `.pm-intro` sur la page), 0 sinon (`globals.css`, section Hero).
 - **Mouvement réduit** : sauf mention contraire, toutes les règles sont sous `:root[data-motion-active]` ; sans cet attribut, l'état final est affiché sans mouvement, et la règle globale de `styles/motion.css` ramène toute transition ou animation restante à 0,01 ms.
 - **Mobile** : « pointeur précis » = `(hover: hover) and (pointer: fine)` ; les effets qui en dépendent n'existent pas au toucher.
-- **Sources CSS** : `kit/…` = `app/_components/motion/styles/…` ; `globals` = `app/globals.css` (section indiquée).
+- **Sources CSS** : `kit/…` = `shared/motion/styles/…` ; `globals` = `app/globals.css` (section indiquée).
 
 ## Global : layout, navigation, pied de page
 

@@ -11,7 +11,7 @@
 
 ### Technologies réellement présentes
 
-Next.js 16 (App Router, Turbopack, `proxy.js`), React 19.2, Tailwind CSS 4, Prisma 7.8 + PostgreSQL, JWT HS256 (`jose`) en cookie httpOnly, `requireAdmin`, React Hot Toast, Lucide React, Zod, Playwright + Axe, `node --test`. React Hook Form est installé mais les formulaires admin utilisent `useActionState` + Zod côté serveur. Paterne Motion Kit (`app/_components/motion`, tokens CSS `--pm-*`).
+Next.js 16 (App Router, Turbopack, `proxy.js`), React 19.2, Tailwind CSS 4, Prisma 7.8 + PostgreSQL, JWT HS256 (`jose`) en cookie httpOnly, `requireAdmin`, React Hot Toast, Lucide React, Zod, Playwright + Axe, `node --test`. React Hook Form est installé mais les formulaires admin utilisent `useActionState` + Zod côté serveur. Paterne Motion Kit (`shared/motion`, tokens CSS `--pm-*`).
 
 ### Architecture
 

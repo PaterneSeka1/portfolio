@@ -1,13 +1,13 @@
 // Generates docs/motion/V2_REGISTRY.md from the registry (single source of truth).
 // Usage: node scripts/registry-doc.mjs
 import { writeFileSync } from "node:fs"
-import { motionRegistry, registryByCategory } from "../app/_components/motion/registry/motion.registry.ts"
+import { motionRegistry, registryByCategory } from "../shared/motion/registry/motion.registry.ts"
 
 const esc = (v) => String(v ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")
 const lines = [
   "# V2 — Registre des animations (Paterne Motion Kit)",
   "",
-  "Généré par `node scripts/registry-doc.mjs` à partir de `app/_components/motion/registry/motion.registry.ts` (source unique : ne pas éditer ce fichier à la main).",
+  "Généré par `node scripts/registry-doc.mjs` à partir de `shared/motion/registry/motion.registry.ts` (source unique : ne pas éditer ce fichier à la main).",
   "Chaque entrée est démontrée dans le Motion Lab (`/motion-lab#<id>`, développement ou administrateur avec `MOTION_LAB=1`).",
   "",
   `Total : **${motionRegistry.length} entrées** (${motionRegistry.filter((e) => e.since === "v2").length} nouvelles en V2).`,

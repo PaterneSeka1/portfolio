@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs"
 import {
   clamp, elementProgress, getProfile, isMotionAllowed, isMotionMode, magneticOffset, mapRange,
   motionBootScript, profileCssVars, revealProps, splitText, toRoman,
-} from "../../app/_components/motion/core/motion.utils.ts"
-import { motionProfiles } from "../../app/_components/motion/core/motion.config.ts"
-import { durations, easings, staggers, toCssEasing } from "../../app/_components/motion/core/motion.tokens.ts"
-import { resolveReveal, revealPresets } from "../../app/_components/motion/core/motion.presets.ts"
+} from "@/shared/motion/core/motion.utils.ts"
+import { motionProfiles } from "@/shared/motion/core/motion.config.ts"
+import { durations, easings, staggers, toCssEasing } from "@/shared/motion/core/motion.tokens.ts"
+import { resolveReveal, revealPresets } from "@/shared/motion/core/motion.presets.ts"
 
 test("profiles: every profile is complete and ordered by intensity", () => {
   const names = ["cinematic", "immersive", "playful", "professional", "minimal", "reduced"]
@@ -63,7 +63,7 @@ test("tokens follow the documented duration ranges", () => {
 })
 
 test("CSS tokens mirror the TypeScript tokens", () => {
-  const css = readFileSync(new URL("../../app/_components/motion/styles/motion.css", import.meta.url), "utf8")
+  const css = readFileSync(new URL("../../shared/motion/styles/motion.css", import.meta.url), "utf8")
   for (const [name, value] of Object.entries(durations)) {
     assert.match(css, new RegExp(`--pm-duration-${name}:\\s*${value}ms`), `duration ${name}`)
   }

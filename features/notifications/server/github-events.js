@@ -19,6 +19,6 @@ export function githubEventsFromRun(run) {
 export async function notifyGitHubRun(run) {
   const events = githubEventsFromRun(run);
   if (events.length === 0) return [];
-  const { notifySafely } = await import("../server/send.js");
+  const { notifySafely } = await import("./send.js");
   return Promise.all(events.map(([event, data]) => notifySafely(event, data)));
 }

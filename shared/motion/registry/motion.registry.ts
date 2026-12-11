@@ -8,7 +8,7 @@
  * (checked by tests/motion/motion-registry.test.mjs), `styles` the CSS it
  * needs, `companions` the app-level helpers it relies on at runtime.
  *
- * Paths are relative to the kit root (app/_components/motion/).
+ * Paths are relative to the kit root (shared/motion/).
  * Durations are in ms, distances in px (kit convention).
  */
 import type { MotionProfileName } from "../core/motion.types.ts"

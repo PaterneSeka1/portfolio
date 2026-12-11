@@ -5,8 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { usePathname } from "next/navigation"
 import { ArrowUpRight, Download } from "lucide-react"
 import Logo from "./Logo"
-import RollingText from "./motion/text/RollingText"
-import { onScrollFrame } from "./motion/core/motion.loop"
+import RollingText from "@/shared/motion/text/RollingText"
+import { onScrollFrame } from "@/shared/motion/core/motion.loop"
 import { localePath, stripLocale } from "@/shared/i18n/config"
 
 const ITEMS = [

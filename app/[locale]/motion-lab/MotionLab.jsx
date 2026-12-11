@@ -3,15 +3,15 @@
 import "./lab.css"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Check, Copy, Pause, Play, RotateCcw, Search } from "lucide-react"
-import MotionPreferences from "../../_components/motion/core/MotionPreferences"
-import { motionProfiles } from "../../_components/motion/core/motion.config"
-import { durations, distances } from "../../_components/motion/core/motion.tokens"
-import { profileCssVars } from "../../_components/motion/core/motion.utils"
-import { installPlan, motionRegistry, registryByCategory, searchRegistry } from "../../_components/motion/registry/motion.registry"
+import MotionPreferences from "@/shared/motion/core/MotionPreferences"
+import { motionProfiles } from "@/shared/motion/core/motion.config"
+import { durations, distances } from "@/shared/motion/core/motion.tokens"
+import { profileCssVars } from "@/shared/motion/core/motion.utils"
+import { installPlan, motionRegistry, registryByCategory, searchRegistry } from "@/shared/motion/registry/motion.registry"
 import { DEMOS } from "./demos"
 import { LabScope, applyReducedPreview, measureAnimations, scopeQuality, useDeviceSignals } from "./LabScope"
 
-const KIT_IMPORT = "@/app/_components/motion"
+const KIT_IMPORT = "@/shared/motion"
 const WIDTHS = [320, 390, 768, null]
 
 /** Catalogue = registry entries that have a demo definition (all of them, see tests). */

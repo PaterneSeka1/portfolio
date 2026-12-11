@@ -1,9 +1,9 @@
 "use client"
 
 import { useContext, useEffect, useMemo, useState } from "react"
-import { MotionContext } from "../../_components/motion/core/MotionProvider"
-import { getProfile } from "../../_components/motion/core/motion.utils"
-import { detectQuality, qualitySettings, readDeviceSignals } from "../../_components/motion/core/motion.quality"
+import { MotionContext } from "@/shared/motion/core/MotionProvider"
+import { getProfile } from "@/shared/motion/core/motion.utils"
+import { detectQuality, qualitySettings, readDeviceSignals } from "@/shared/motion/core/motion.quality"
 
 /** Device signals read once on the client (coarse, never stored). */
 export function useDeviceSignals() {

@@ -3,14 +3,14 @@ import { sora, inter } from "../fonts";
 import "../globals.css";
 import Navbar from "../_components/Navbar";
 import Footer from "../_components/Footer";
-import MotionObserver from "../_components/motion/core/MotionObserver"
-import MotionProvider from "../_components/motion/core/MotionProvider"
+import MotionObserver from "@/shared/motion/core/MotionObserver"
+import MotionProvider from "@/shared/motion/core/MotionProvider"
 import BackToTop from "../_components/BackToTop"
-import PageTransition from "../_components/motion/transitions/PageTransition"
-import CustomCursor from "../_components/motion/interactions/CustomCursor"
-import SmoothScroll from "../_components/motion/engines/smooth-scroll"
-import ToneShift from "../_components/motion/scroll/ToneShift"
-import { motionBootScript } from "../_components/motion/core/motion.utils";
+import PageTransition from "@/shared/motion/transitions/PageTransition"
+import CustomCursor from "@/shared/motion/interactions/CustomCursor"
+import SmoothScroll from "@/shared/motion/engines/smooth-scroll"
+import ToneShift from "@/shared/motion/scroll/ToneShift"
+import { motionBootScript } from "@/shared/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
 import { getDictionary } from "@/shared/i18n";
 import { isLocale, locales } from "@/shared/i18n/config";

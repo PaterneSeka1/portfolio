@@ -1,7 +1,7 @@
 /* ==========================================================================
    PS Admin — administration-only styles (imported by app/admin/layout.jsx).
    Motion reuses the Paterne Motion Kit tokens (--pm-duration-*, --pm-ease-*,
-   app/_components/motion/styles/motion.css): no second animation system.
+   shared/motion/styles/motion.css): no second animation system.
    ========================================================================== */
 
 .admin-app {
@@ -289,7 +289,7 @@ html[data-admin-kbd] .admin-app .admin-actionbar {
   }
 }
 
-/* Motion Kit success check (app/_components/motion/feedback/SuccessCheck.tsx) in the admin:
+/* Motion Kit success check (shared/motion/feedback/SuccessCheck.tsx) in the admin:
    same keyframes (pm-check-draw); the admin has no data-motion-active boot script. */
 .admin-app .pm-check circle {
   stroke-dasharray: 76;

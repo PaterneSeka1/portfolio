@@ -4,10 +4,10 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import {
   REGISTRY_CATEGORIES, getRegistryEntry, installPlan, motionRegistry, registryByCategory, searchRegistry,
-} from "../../app/_components/motion/registry/motion.registry.ts"
-import { motionProfiles } from "../../app/_components/motion/core/motion.config.ts"
+} from "@/shared/motion/registry/motion.registry.ts"
+import { motionProfiles } from "@/shared/motion/core/motion.config.ts"
 
-const KIT = new URL("../../app/_components/motion/", import.meta.url).pathname
+const KIT = new URL("../../shared/motion/", import.meta.url).pathname
 const LAB_DEMOS = new URL("../../app/[locale]/motion-lab/demos.jsx", import.meta.url).pathname
 
 /** Relative imports (static, type-only and dynamic) of a kit file, kit-relative. */
