@@ -10,7 +10,7 @@ Branche : `refonte/fiabilite-admin-evenements`, à partir de `main` (`4ff72ee`).
 | `c796503` | Fiabilité et confidentialité, parcours GitHub + IA vérifiable |
 | `ed18bf5` | Animations : corrections M1, M3 à M6 |
 | `5cfdea8` | Thèmes événementiels administrables, et M2 |
-| (suivant) | CI, documentation, captures |
+| `33f5756` | CI, documentation, captures |
 
 ## Correspondance avec l’audit
 
