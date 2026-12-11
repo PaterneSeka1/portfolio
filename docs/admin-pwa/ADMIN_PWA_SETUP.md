@@ -63,10 +63,9 @@ PLAYWRIGHT_BASE_URL=http://localhost:3220 npm run test:e2e
 ```
 
 - Tests PWA dédiés : `tests/admin-pwa/*.test.mjs` (unitaires) et `tests/e2e/admin-pwa.spec.ts`.
-- Sur Node 20, `node --test "tests/**/*.test.mjs"` ne développe pas le motif et les tests motion
-  `.ts` exigent Node 22+ : lancer
-  `node --test $(ls tests/**/*.test.mjs | grep -vE "motion-(core|registry|v2)")` puis
-  `npx tsx --test tests/motion/motion-{core,registry,v2}.test.mjs` (shell avec `globstar`).
+- `npm test` fonctionne aussi sur Node 20 : `tests/support/run-unit-tests.mjs` liste lui-même les
+  fichiers `tests/**/*.test.mjs`, et sous Node < 22.18 `tests/support/alias-hooks.mjs` retire les
+  types des sources `.ts` importées par les tests motion (via le paquet `typescript`).
 - Utiliser `-H localhost` et `http://localhost:…` : avec `-H 127.0.0.1`, la réécriture de locale du
   proxy (`/` → `/fr`) est résolue sur `localhost` et boucle en 308 (artefact local, préexistant).
 - Les notifications réelles ne sont pas testables avec le Chromium de Playwright (pas de clés
