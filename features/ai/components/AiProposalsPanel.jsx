@@ -239,9 +239,9 @@ export default function AiProposalsPanel({ projectId, autoOpen = false, prepare,
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-sm text-violet-950">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-950 sm:px-5">
         <Sparkles size={16} aria-hidden="true" className="shrink-0" />
-        <p className="min-w-0 flex-1">
+        <p className="min-w-0 grow basis-52">
           L&apos;IA peut proposer un texte à partir des dépôts GitHub liés. Vous choisissez champ par champ ce qui est appliqué.
         </p>
         <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>

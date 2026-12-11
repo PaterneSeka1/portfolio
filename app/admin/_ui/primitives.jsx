@@ -14,14 +14,15 @@ const BUTTON_VARIANTS = {
   dangerGhost: "text-red-600 hover:bg-red-50",
 }
 const BUTTON_SIZES = {
-  sm: "h-9 px-3 text-sm gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
-  lg: "h-11 px-5 text-[15px] gap-2",
+  sm: "min-h-9 py-1.5 px-3 text-sm gap-1.5",
+  md: "min-h-10 py-2 px-4 text-sm gap-2",
+  lg: "min-h-11 py-2 px-5 text-[15px] gap-2",
 }
 
 export function buttonClass({ variant = "primary", size = "md", className } = {}) {
   return cx(
-    "admin-press inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60",
+    // Mobile: a long label wraps inside the button instead of widening the whole page.
+    "admin-press inline-flex max-w-full items-center justify-center rounded-lg text-center font-semibold leading-tight sm:whitespace-nowrap [&>svg]:shrink-0 disabled:cursor-not-allowed disabled:opacity-60",
     BUTTON_VARIANTS[variant],
     BUTTON_SIZES[size],
     className
@@ -243,7 +244,7 @@ export function TextInput({ id, name, label, description, error, required, optio
   )
 }
 
-export function TextArea({ id, name, label, description, error, required, optional, className, fieldClassName, rows = 3, ...props }) {
+export function TextArea({ id, name, label, description, error, required, optional, className, fieldClassName, rows = 3, style, ...props }) {
   const inputId = id ?? name
   return (
     <Field id={inputId} label={label} description={description} error={error} required={required} optional={optional} className={fieldClassName}>
@@ -254,7 +255,9 @@ export function TextArea({ id, name, label, description, error, required, option
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={describedBy(inputId, description, error)}
-        className={cx(inputBase, "leading-relaxed", className)}
+        // Grows with its content (field-sizing), never below `rows` lines nor above 60% of the screen.
+        style={{ minHeight: `calc(${rows}lh + 1.25rem)`, ...style }}
+        className={cx(inputBase, "field-sizing-content max-h-[60dvh] leading-relaxed", className)}
         {...props}
       />
     </Field>

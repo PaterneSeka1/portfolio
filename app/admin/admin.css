@@ -92,6 +92,15 @@ html[data-admin-kbd] .admin-bottom-nav {
 /* ---------- Main content ---------- */
 .admin-main {
   padding-bottom: var(--admin-bottom-space);
+  /* Safety net: one too-wide child (long link, table, code) must never make the whole
+     installed app scroll sideways. "clip" (not "hidden") keeps position: sticky working. */
+  overflow-x: clip;
+}
+.admin-main :where(pre, table) {
+  max-width: 100%;
+}
+.admin-main :where(p, li, dd, summary, label, code) {
+  overflow-wrap: break-word;
 }
 /* Page change: opacity only. A transform (even finished, with fill-mode "both") would turn the
    page wrapper into the containing block of fixed descendants (editor action bar, sheets). */
