@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   Archive,
   ArchiveRestore,
@@ -112,6 +113,7 @@ function PrimaryAction({ project, run }) {
 }
 
 function ProjectActions({ project, index, total, canReorder, run, ask }) {
+  const router = useRouter()
   const statusItems =
     project.status === "published"
       ? [{ key: "draft", label: "Dépublier (repasser en brouillon)", icon: Undo2, onSelect: () => run(() => setProjectStatusAction(project.id, "draft"), { success: "Réalisation retirée du site." }) }]
@@ -141,8 +143,8 @@ function ProjectActions({ project, index, total, canReorder, run, ask }) {
       <DropdownMenu
         label={`Actions pour « ${project.title} »`}
         items={[
-          { key: "edit", label: "Modifier", icon: FileEdit, onSelect: () => (window.location.href = `/admin/projets/${project.id}`) },
-          { key: "preview", label: "Aperçu", icon: Eye, onSelect: () => (window.location.href = `/admin/projets/${project.id}/apercu`) },
+          { key: "edit", label: "Modifier", icon: FileEdit, onSelect: () => router.push(`/admin/projets/${project.id}`) },
+          { key: "preview", label: "Aperçu", icon: Eye, onSelect: () => router.push(`/admin/projets/${project.id}/apercu`) },
           ...statusItems,
           project.status !== "archived" && {
             key: "archive",

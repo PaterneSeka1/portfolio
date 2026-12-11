@@ -81,7 +81,15 @@ export default function PushSettings({ configured, publicKey, devices }) {
   }, [configured, router])
 
   useEffect(() => {
-    if (ready) refresh()
+    if (!ready) return
+    // Reads the browser push state (external system) after the commit, not during it.
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) refresh()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [ready, refresh])
 
   const status = !ready || !checked
