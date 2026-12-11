@@ -239,14 +239,29 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
     return () => observer.disconnect()
   }, [])
 
+  // Mobile strip: bring the active chip into view (horizontal scroll of the strip only, never the page).
+  const stripRef = useRef(null)
+  useEffect(() => {
+    const strip = stripRef.current
+    const chip = strip?.querySelector(`[href="#${activeSection}"]`)
+    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return
+    const left = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" })
+  }, [activeSection])
+
   // The clicked button sends its own name="intent" value with the form data.
   const submitWith = (value) => () => setIntent(value)
 
   return (
     <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
       {/* Mobile: sections reachable from a sticky, scrollable strip (long form). */}
-      <nav aria-label="Sections du formulaire" className="sticky top-[calc(var(--admin-topbar-h)+var(--safe-top))] z-20 -mx-4 mb-3 overflow-x-auto bg-[#f5f6f8]/95 px-4 py-2 backdrop-blur [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden">
-        <ul className="flex gap-1.5">
+      <nav
+        ref={stripRef}
+        aria-label="Sections du formulaire"
+        className="sticky top-[calc(var(--admin-topbar-h)+var(--safe-top))] z-20 -mx-4 mb-3 overflow-x-auto overscroll-x-contain bg-[#f5f6f8]/95 px-4 py-2 backdrop-blur [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden [&::-webkit-scrollbar]:hidden"
+      >
+        <ul className="flex w-max gap-1.5">
           {SECTIONS.map((section) => (
             <li key={section.id} className="shrink-0">
               <a
@@ -292,9 +307,9 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
       >
         <IssuesPanel issues={issues} />
         {live?.reviewReason && (
-          <div role="status" className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+          <div role="status" className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 sm:px-5">
             <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-            <p className="min-w-0 flex-1">{live.reviewReason}</p>
+            <p className="min-w-0 grow basis-52">{live.reviewReason}</p>
             <Button variant="secondary" size="sm" onClick={() => run(() => clearReviewReasonAction(project.id), { success: "Fiche marquée comme vérifiée." })}>
               <ShieldCheck size={15} aria-hidden="true" />
               J&apos;ai vérifié
@@ -315,9 +330,9 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           />
         )}
         {status === "published" && (hasPending || live?.hasPrevious) && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm text-blue-900">
-            <History size={16} aria-hidden="true" />
-            <span className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 sm:px-5">
+            <History size={16} aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0 grow basis-52">
               {hasPending
                 ? "Modifications en attente : la version en ligne reste inchangée jusqu'à « Publier les modifications »."
                 : "Une version précédente est disponible."}
@@ -510,7 +525,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           />
         </FormSection>
 
-        <section id="media" className="scroll-mt-24">
+        <section id="media" className="scroll-mt-36 lg:scroll-mt-24">
           {media ?? (
             <FormSection id="media-placeholder" title="Captures" description="Captures d'écran anonymisées du projet.">
               <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-navy/60">
@@ -520,7 +535,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           )}
         </section>
 
-        <section id="repositories" className="scroll-mt-24">
+        <section id="repositories" className="scroll-mt-36 lg:scroll-mt-24">
           {repositories}
         </section>
 
@@ -671,7 +686,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
             {saveLabel}
           </p>
           <p className="sr-only hidden sm:block" aria-live="polite">{saveLabel}</p>
-          <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-6 lg:px-10 [&>button]:flex-1 sm:[&>button]:flex-none">
+          <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-3 pt-2 pb-3 sm:gap-2 sm:px-6 sm:py-3 lg:px-10 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:gap-1.5 max-sm:[&>button]:px-2">
             <div className="mr-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <StatusBadge status={status} />
               <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/50")}>{saveLabel}</span>
