@@ -9,8 +9,10 @@ export type MotionProfileName =
   | "showcase"
   | "cinematic"
   | "immersive"
+  | "premium"
   | "playful"
   | "professional"
+  | "functional"
   | "minimal"
   | "reduced"
 

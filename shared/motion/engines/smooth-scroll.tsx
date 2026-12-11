@@ -22,6 +22,11 @@ export interface SmoothScrollOptions {
   wheelMultiplier?: number
 }
 
+type LenisInstance = InstanceType<typeof import("lenis").default>
+let instance: LenisInstance | null = null
+/** Running Lenis instance, or null (touch, reduced motion, lightweight tier). */
+export const getSmoothScroll = () => instance
+
 export default function SmoothScroll({ lerp = 0.11, wheelMultiplier = 1 }: SmoothScrollOptions) {
   const { settings } = useMotionQuality()
   const enabled = settings.smoothScroll
@@ -36,6 +41,7 @@ export default function SmoothScroll({ lerp = 0.11, wheelMultiplier = 1 }: Smoot
       const lenis = new Lenis({ lerp, wheelMultiplier, anchors: true, autoRaf: false, syncTouch: false })
       const root = document.documentElement
       root.setAttribute("data-smooth-scroll", "")
+      instance = lenis
       const raf = (time: number) => {
         lenis.raf(time)
         frame = requestAnimationFrame(raf)
@@ -55,6 +61,7 @@ export default function SmoothScroll({ lerp = 0.11, wheelMultiplier = 1 }: Smoot
         observer.disconnect()
         cancelAnimationFrame(frame)
         lenis.destroy()
+        if (instance === lenis) instance = null
         root.removeAttribute("data-smooth-scroll")
       }
     })

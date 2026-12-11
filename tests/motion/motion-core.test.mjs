@@ -5,12 +5,12 @@ import {
   clamp, elementProgress, getProfile, isMotionAllowed, isMotionMode, magneticOffset, mapRange,
   motionBootScript, profileCssVars, revealProps, splitText, toRoman,
 } from "@/shared/motion/core/motion.utils.ts"
-import { motionProfiles } from "@/shared/motion/core/motion.config.ts"
+import { motionFamilies, motionProfiles } from "@/shared/motion/core/motion.config.ts"
 import { durations, easings, staggers, toCssEasing } from "@/shared/motion/core/motion.tokens.ts"
 import { resolveReveal, revealPresets } from "@/shared/motion/core/motion.presets.ts"
 
 test("profiles: every profile is complete and ordered by intensity", () => {
-  const names = ["cinematic", "immersive", "playful", "professional", "minimal", "reduced"]
+  const names = ["cinematic", "immersive", "premium", "playful", "professional", "functional", "minimal", "reduced"]
   assert.deepEqual(Object.keys(motionProfiles).sort(), [...names, "showcase"].sort())
   for (const name of names) {
     const p = motionProfiles[name]
@@ -21,9 +21,30 @@ test("profiles: every profile is complete and ordered by intensity", () => {
   }
   assert.ok(motionProfiles.cinematic.duration > motionProfiles.professional.duration)
   assert.ok(motionProfiles.professional.duration > motionProfiles.minimal.duration)
+  assert.ok(motionProfiles.premium.duration > motionProfiles.functional.duration)
+  assert.ok(motionProfiles.functional.duration > motionProfiles.minimal.duration)
   assert.equal(motionProfiles.reduced.duration, 0)
   assert.equal(motionProfiles.reduced.ambient, false)
   assert.equal(motionProfiles.minimal.parallax, 0)
+})
+
+test("V3 families map onto existing profiles; premium and functional stay light", () => {
+  assert.deepEqual(motionFamilies, { cinematic: "showcase", immersive: "immersive", premium: "premium", functional: "functional" })
+  for (const profile of Object.values(motionFamilies)) assert.ok(profile in motionProfiles)
+  assert.equal(motionProfiles.premium.capabilities.pin, false, "premium never pins a section")
+  assert.equal(motionProfiles.premium.capabilities.webgl, false)
+  assert.deepEqual(Object.values(motionProfiles.functional.capabilities), [false, false, false, false, false, false])
+  assert.equal(motionProfiles.functional.ambient, false, "nothing continuous in business apps")
+  assert.equal(motionProfiles.functional.parallax, 0)
+})
+
+test("CSS mirror defines the V3 profiles", () => {
+  const css = readFileSync(new URL("../../shared/motion/styles/motion.css", import.meta.url), "utf8")
+  for (const name of ["premium", "functional"]) {
+    const block = css.match(new RegExp(`\\[data-motion-profile="${name}"\\]\\s*\\{([^}]*)\\}`))
+    assert.ok(block, name)
+    assert.match(block[1], new RegExp(`--pm-scale-duration:\\s*${motionProfiles[name].duration}`))
+  }
 })
 
 test("getProfile falls back to cinematic for unknown names", () => {

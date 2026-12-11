@@ -31,7 +31,7 @@ test("registry: every entry is complete and uses a known category and profile", 
   for (const entry of motionRegistry) {
     assert.ok(REGISTRY_CATEGORIES.includes(entry.category), `${entry.id}: category ${entry.category}`)
     for (const key of ["name", "description", "example"]) assert.ok(entry[key]?.length > 3, `${entry.id}.${key}`)
-    assert.ok(["v1", "v2"].includes(entry.since), entry.id)
+    assert.ok(["v1", "v2", "v3"].includes(entry.since), entry.id)
     assert.ok(["server", "client", "css"].includes(entry.compatibility.rendering), entry.id)
     assert.ok(entry.compatibility.mobile && entry.compatibility.reducedMotion, `${entry.id}: compatibility`)
     assert.ok(entry.files.length + entry.styles.length > 0, `${entry.id}: nothing to install`)

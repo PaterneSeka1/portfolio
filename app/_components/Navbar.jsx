@@ -3,10 +3,11 @@
 import Link from "next/link"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { ArrowUpRight, Download } from "lucide-react"
+import { ArrowUpRight, Download, Search } from "lucide-react"
 import Logo from "./Logo"
 import RollingText from "@/shared/motion/text/RollingText"
 import { onScrollFrame } from "@/shared/motion/core/motion.loop"
+import { PALETTE_EVENT } from "./CommandPalette"
 import { localePath, stripLocale } from "@/shared/i18n/config"
 
 const ITEMS = [
@@ -36,7 +37,7 @@ function isActive(current, path) {
  *   page behind is inert and does not scroll.
  * Reduced motion: same states, no movement.
  */
-export default function Navbar({ locale, nav, a11y, cvUrl }) {
+export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
   const pathname = usePathname() ?? "/"
   const current = stripLocale(pathname)
   const [open, setOpen] = useState(false)
@@ -220,6 +221,22 @@ export default function Navbar({ locale, nav, a11y, cvUrl }) {
           </ul>
 
           <div className="hidden items-center gap-2 md:flex">
+            {paletteLabel && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))}
+                aria-keyshortcuts="Control+K Meta+K"
+                title={`${paletteLabel} (Ctrl K / ⌘ K)`}
+                className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-white/55 transition-surface hover:bg-white/5 hover:text-white"
+              >
+                {/* Name from content (no aria-label): the visible shortcut stays decorative (WCAG 2.5.3). */}
+                <span className="sr-only">{paletteLabel}</span>
+                <Search size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110" />
+                <kbd aria-hidden="true" className="font-sans text-[11px] font-semibold tracking-wider">
+                  Ctrl K
+                </kbd>
+              </button>
+            )}
             <Link
               href={switchHref}
               hrefLang={otherLocale}

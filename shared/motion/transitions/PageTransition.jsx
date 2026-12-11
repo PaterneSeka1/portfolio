@@ -54,11 +54,15 @@ export default function PageTransition({ children, variant = "fade" }) {
  * new page and morphs one into the other (class `pm-morph` for timing).
  * `name` must be unique on each page (a duplicate cancels the animation, never
  * the navigation). Without View Transitions support it is a plain wrapper.
+ *
+ * V3: also carries `data-shared={name}`, read by TransitionProvider's
+ * cross-browser shared element transition (transitions/shared-element.ts),
+ * which is the one used by the site's layout.
  */
 export function SharedElement({ name, children, className = "" }) {
   if (!name) return children
   return (
-    <div className={className} style={{ viewTransitionName: name, viewTransitionClass: "pm-morph" }}>
+    <div className={className} data-shared={name} style={{ viewTransitionName: name, viewTransitionClass: "pm-morph" }}>
       {children}
     </div>
   )

@@ -1,3 +1,249 @@
+# ANIMATIONS — Référentiel du Motion Design System (Paterne Motion Kit)
+
+Document de référence officiel des animations du portfolio. État au 2026-12-04, après la V3 (« Immersive Motion System », branche `feat/immersive-motion-system`).
+
+- **Partie A** (ce référentiel) : ce qui existe, comment l'utiliser, les règles à respecter.
+- **Partie B** (annexe, plus bas) : le cahier des charges V1 d'origine, conservé intégralement. Ses décisions restent valables sauf mention contraire en partie A. Le cahier V2 est dans `ANIMATIONS_V2.md`.
+- Détails et historique : `docs/motion/` (catalogues, carte des animations, rapports V1, V2, V3).
+
+---
+
+# PARTIE A — RÉFÉRENTIEL
+
+## A1. Références
+
+| Réf. | Site | Statut de l'analyse | Ce qui en est retenu |
+| --- | --- | --- | --- |
+| R1 | `elmachhoune.me` | Mesuré (V1, revérifié le 2026-12-04) | Halos, bordures lumineuses, cartes 3D au survol, marquees. **Aucune transition de page** (vérifié). |
+| R2 | `nenefofana.up.railway.app` | Mesuré (V1, revérifié le 2026-12-04) | Courbes `cubic-bezier(.22,.8,.2,1)` et `(.77,0,.18,1)`, Hero épinglé, cartes empilées, curseur, magnétisme. **Transition de page à rideau** : ~650 ms de recouvrement, route changée une fois l'écran couvert, ~640 ms de révélation. Modèle des transitions V3. |
+| R3 | `dominium-civ.com` | **Non analysable** (challenge anti-robots Anubis, non contourné) | Rien n'est revendiqué. Les intentions du cahier (présentation professionnelle, fluidité de navigation) sont traitées comme des objectifs. |
+
+Détail : `docs/motion/REFERENCE_ANIMATIONS.md` (V1) et `docs/motion/V3_AUDIT.md` § 2 (V3).
+
+## A2. Architecture
+
+Le kit vit dans `app/_components/motion/`. Il n'importe jamais de code applicatif (règle vérifiée par `tests/motion/motion-independence.test.mjs`) : il est prêt à être extrait en paquet (`@paterneseka/motion-kit`, non publié).
+
+```text
+app/_components/motion/
+├── core/            jetons, profils, qualité, politique des transitions, boucle rAF, observer
+├── engines/         moteurs optionnels chargés à la demande (GSAP, Lenis, WebGL)
+├── transitions/     intro, TransitionProvider, élément partagé, TransitionLink
+├── text/ scroll/ scenes/ images/ interactions/ backgrounds/ creative/ visuals/ feedback/
+├── hooks/           useMotion, usePageTransition, useInViewport, usePageVisibility
+├── registry/        registre de toutes les entrées (alimente le Motion Lab)
+└── styles/          CSS du kit (motion, text, interactions, scroll, transitions, route, scenes)
+```
+
+| Moteur | Responsabilité | Chargement |
+| --- | --- | --- |
+| CSS | Micro-interactions, entrées, scroll-driven simple | Toujours |
+| IntersectionObserver (`MotionObserver`) | Révélations, pause hors écran, entrées différées sous l'overlay | Toujours |
+| Web Animations API | Transitions de route (overlay, élément partagé) | Toujours (natif) |
+| Boucle rAF du kit | Progression des scènes, effets au pointeur | Toujours |
+| GSAP + ScrollTrigger | Scènes scrubbées et épinglées | `import()` dynamique |
+| Lenis | Défilement inertiel (pointeur fin) | `import()` dynamique |
+| WebGL | Fonds shader | Après l'idle, niveaux high / balanced |
+
+**Règle** : un seul moteur par propriété et par élément. Motion / Framer Motion n'est pas utilisé (aucun besoin non couvert ; pas de doublon).
+
+## A3. Profils
+
+Neuf profils, un seul jeu de composants. Les quatre familles du cahier V3 correspondent aux profils suivants (`motionFamilies` dans `core/motion.config.ts`) :
+
+| Famille | Profil | Durées | Distances | Capacités | Usage |
+| --- | --- | ---: | ---: | --- | --- |
+| **Cinematic** | `showcase` | × 1,1 | × 1,4 | épinglage, scrub, vélocité, WebGL, smooth scroll, profondeur | Pages publiques de ce portfolio |
+| **Immersive** | `immersive` | × 0,85 | × 0,8 | scrub, vélocité, profondeur | Expériences pédagogiques, interactives |
+| **Premium** | `premium` | × 0,8 | × 0,7 | scrub | Sites vitrines, plateformes publiques |
+| **Functional** | `functional` | × 0,45 | × 0,3 | aucune, rien de continu | Dashboards, applications métier |
+
+Autres profils conservés : `cinematic` (V1), `playful`, `professional`, `minimal`, `reduced`. L'administration du portfolio n'utilise pas le moteur public : son CSS court (`app/admin/admin.css`) applique de fait le comportement Functional.
+
+Niveaux de qualité graphique (`core/motion.quality.ts`) : `high`, `balanced` (téléphones capables : mêmes scènes, canvas allégés), `lightweight` (CSS/SVG seulement, transitions en fondu), `reduced`. Signaux lus localement, jamais stockés ni transmis.
+
+## A4. Jetons
+
+Source unique : `core/motion.tokens.ts`, miroir CSS dans `styles/motion.css` (cohérence vérifiée par un test).
+
+| Jeton | Valeur | Usage |
+| --- | ---: | --- |
+| `feedback` | 120 ms | Pression, bascule |
+| `micro` | 200 ms | Survol, focus |
+| `component` | 380 ms | Menus, accordéons, palette |
+| `section` | 720 ms | Révélation de section |
+| `editorial` | 950 ms | Titres, masques d'images |
+| `cinematic` | 1 200 ms | Intro, Hero |
+| Stagger | 32 / 60 / 90 / 140 ms | Lettres / mots / éléments / sections |
+
+Courbes : `enter` `(.22,.8,.2,1)` (entrées, R2), `mask` `(.77,0,.18,1)` (rideaux, masques, R2), `expo` `(.16,1,.3,1)` (entrées courtes, morphing), `standard`, `exit`, `emphasized`, `linear`.
+
+Transitions de route (`core/motion.transitions.ts` → `routeTimings`) : recouvrement 620 ms, révélation 680 ms, décalage des panneaux 80 ms, maintien 120 ms, variantes rapides 360 ms ; **budget plafonné à 1 400 ms** quel que soit le profil ; attente du contenu plafonnée à 2,5 s ; route non validée après 8 s → rechargement complet.
+
+## A5. Transitions de pages (V3)
+
+### Cycle
+
+1. **Sortie** : clic sur un lien interne ; les animations CSS de l'ancienne page se figent.
+2. **Recouvrement** : l'overlay (`.pm-route`, z-index 95) couvre l'écran ; le titre de destination ou le monogramme apparaît.
+3. **Navigation** : `router.push()` seulement une fois l'écran couvert (préchargement lancé dès le clic).
+4. **Préparation** : attente du chemin validé, du remplacement du squelette `loading.jsx` (`aria-busy`), de deux images peintes ; scroll remis en haut (ou sur l'ancre) sous l'overlay, Lenis et ScrollTrigger resynchronisés.
+5. **Révélation** : l'overlay se retire ; l'événement `pm:route-reveal` libère les révélations de la nouvelle page, qui jouent à ce moment-là.
+6. **Stabilisation** : focus sur `<main>` après une activation clavier ; navigation en attente rejouée.
+
+L'état est exposé sur `<html data-transition-phase="cover|navigating|reveal" data-transition-variant="…">`.
+
+### Variantes et politique
+
+| Variante | Mouvement | Choisie quand |
+| --- | --- | --- |
+| `curtain` | Deux couches (bleu institutionnel puis couleur de page), titre de destination | Entre sections principales (montée en avançant dans le menu, descente en reculant) |
+| `logo` | Panneau + monogramme | Retour à l'accueil |
+| `circle` | Cercle depuis le point de clic, halo institutionnel | Vers Contact |
+| `shared` | Le visuel cliqué grandit au centre puis atterrit sur le hero de destination | Carte projet → étude de cas, et retour à la liste |
+| `expand` | La carte cliquée s'étend à tout l'écran (`clip-path: inset`) | Vers une étude de cas sans visuel cliqué |
+| `horizontal` | Glissement latéral, sens selon précédent / suivant | Étude de cas → étude de cas |
+| `reverse` | Panneau venant du haut | Étude de cas → autre section ; retour / suivant du navigateur |
+| `crossfade` | Fondu | Changement de langue, pages légales, niveau `lightweight` |
+| `vertical`, `mask`, `stagger`, `split` | Volet vertical, lame diagonale, cinq colonnes, deux moitiés | Disponibles via `data-transition` ou `TransitionLink` |
+
+La politique (`chooseTransition`) est **déterministe** : une même paire de pages produit toujours la même transition. Elle est testée dans `tests/motion/motion-transitions.test.mjs`.
+
+### Gardes
+
+- Jamais interceptés : clics avec Ctrl / ⌘ / Maj / Alt, bouton du milieu, `target`, `download`, liens externes, `mailto:` / `tel:`, ancres et changements de requête sur la même page, `/admin`, `/api`, fichiers, `data-transition="none"`, préférence de mouvement réduit.
+- Clics multiples : l'overlay absorbe les clics pendant le recouvrement ; les activations clavier ou programmatiques sont mises en file (la dernière destination l'emporte).
+- Retour / suivant : navigation native (restauration du scroll comprise), page découverte par `reverse` avant la première peinture.
+- Échecs : chaque attente est plafonnée ; chien de garde ; rechargement complet si la route ne se valide pas ; une page restaurée depuis le cache arrière n'est jamais couverte.
+
+## A6. Utilisation
+
+```jsx
+// Layout (reste monté pendant la navigation)
+<MotionProvider profile="showcase">
+  <TransitionProvider labels={{ "/": "Accueil", "/work": "Réalisations" }} mark={<Monogram />}>
+    <Navbar />
+    <main id="main" tabIndex={-1}>{children}</main>
+    <MotionObserver />
+  </TransitionProvider>
+</MotionProvider>
+
+// Élément partagé : le même nom sur la carte et sur le hero de destination
+<SharedElement name={`project-${slug}`}><ProjectVisual … /></SharedElement>
+
+// Lien « retour » qui emporte le visuel du hero
+<Link href="/work" data-transition-source={`project-${slug}`}>Toutes les réalisations</Link>
+
+// Variante imposée, direction explicite
+<TransitionLink href={`/work/${prev}`} transition="horizontal" direction={-1}>Projet précédent</TransitionLink>
+
+// Navigation programmatique (palette de commandes, formulaires…)
+const { navigate, isTransitioning } = usePageTransition()
+navigate("/contact", { variant: "circle" })
+
+// Révélation au scroll, sans JavaScript côté page
+<h2 {...revealProps({ variant: "mask" })}>Titre</h2>
+```
+
+Les autres composants (typographie, scroll, scènes, images, interactions, fonds) et leurs paramètres réels sont décrits dans le registre (`registry/motion.registry.ts`, 48 entrées), consultable dans le Motion Lab et dans `docs/motion/V2_REGISTRY.md` et `COMPONENT_CATALOG.md`.
+
+## A7. Navigation et menu
+
+- Barre masquée à la descente, rappelée à la montée, pilule flottante après le premier écran, indicateurs glissants (survol, page active), libellés roulants.
+- Menu mobile plein écran ouvert en cercle depuis le bouton, liens en cascade, arrière-plan inerte, Échap.
+- **Palette `Ctrl / ⌘ + K`** (V3) : pages, projets publiés, langue, CV ; dialogue natif (piège de focus, Échap), recherche insensible aux accents, motif combobox ; chargée au premier usage ; ses navigations jouent les transitions de route.
+
+## A8. Motion Lab
+
+`/motion-lab` : réservé au développement ; en production, accessible seulement avec une session administrateur (sinon 404, `lib/motion-lab.js`). Hors du bundle des pages publiques. Rejouer chaque entrée, modifier les paramètres, copier le code, comparer les variantes, inspecter les timelines. V3 : entrée **route-transition**, qui rejoue les 12 variantes avec les plans réels et affiche la variante choisie par la politique pour plusieurs paires de pages.
+
+## A9. Accessibilité
+
+- `prefers-reduced-motion` (y compris changé en cours de visite) : aucun overlay, aucune interception de lien, contenu immédiatement visible, aucune boucle, aucune parallaxe.
+- Aucune information transmise uniquement par une animation ; textes découpés lisibles d'un bloc par les lecteurs d'écran (`aria-label` + fragments `aria-hidden`).
+- Overlay, clones et curseur `aria-hidden` et inertes ; l'annonce de changement de page reste celle de Next.js (titre).
+- Focus : `<main>` reçoit le focus après une navigation au clavier ; le lien d'évitement pointe vers la même cible.
+- Pas de lettre par lettre sur les paragraphes longs ; un seul élément en mouvement continu par écran.
+
+## A10. Performances
+
+Règles : n'animer que `transform`, `opacity`, `clip-path` ; moteurs lourds chargés à la demande ; boucles suspendues hors écran et onglet inactif ; nettoyage des timelines et ScrollTriggers (`gsap.context().revert()`) ; pas de `will-change` permanent hors éléments en mouvement.
+
+Mesures (laboratoire local, Chromium headless sous WSL, rendu logiciel ; comparables entre elles uniquement) : voir § A11.
+
+## A11. Mesures avant / après V3
+
+Mesures prises avec `scripts/motion-vitals.cjs` (Playwright Chromium, build de production `next start`, WSL2, base locale). La référence « avant » est le commit `e872aca` servi depuis un worktree. Ces chiffres sont **relatifs à cette machine** : ce ne sont pas des mesures de terrain, et ni Lighthouse ni un appareil réel n'ont été utilisés.
+
+### Web Vitals de laboratoire (avant → après)
+
+| Page | LCP (ms) | JS transféré (Ko) |
+| --- | --- | --- |
+| `/` desktop | 472 → 364 | 214 → 220 |
+| `/` mobile | 232 → 196 | 208 → 214 |
+| `/work` desktop | 192 → 132 | 203 → 210 |
+| `/work` mobile | 176 → 164 | 153 → 160 |
+| `/about` | 192 → 136 | 157 → 163 |
+| `/expertise` | 168 → 132 | 153 → 160 |
+| `/contact` | 104 → 144 | 179 → 186 |
+| `/work/rh-vedem` desktop | 720 → 192 | 158 → 165 |
+| `/work/rh-vedem` mobile | 276 → 176 | 152 → 159 |
+
+- Le CLS vaut 0 sur toutes les pages, avant comme après.
+- La V3 ajoute environ 6 à 7 Ko de JS par page.
+- Les écarts de LCP restent dans le bruit d'une machine chargée. Ils ne doivent pas être présentés comme un gain.
+
+### Défilement de l’accueil (A/B entrelacé, 3 passes chacune)
+
+| | Frames > 20 ms | p95 (ms) | Long tasks |
+| --- | --- | --- | --- |
+| Avant, desktop | 189/678, 196/675, 195/667 | 66,7 / 66,6 / 50,1 | 51 / 14 / 15 |
+| Après, desktop | 173/669, 191/690, 210/681 | 50 / 50 / 50 | 12 / 10 / 14 |
+| Avant, mobile | 238/3182, 242/3202, 194/3220 | 33,3 (×3) | — |
+| Après, mobile | 190/3229, 250/3189, 147/3262 | 33,3 / 33,3 / 16,8 | — |
+
+Conclusion : aucune régression de défilement mesurable. Un écart apparent avec une mesure isolée plus ancienne venait de la charge machine (load average de 4 à 5), d'où le protocole entrelacé.
+
+### Durée de navigation `/` → `/about`
+
+- Avant : l'URL change en 409–553 ms, avec View Transitions et sans overlay.
+- Après : l'URL change en 1 219–1 470 ms et la page est stabilisée en 2 120–2 363 ms.
+
+L'allongement est **voulu** : la route n'est validée qu'une fois la page couverte (modèle R2). Ces durées incluent le surcoût de Playwright. Le budget de chorégraphie reste plafonné à 1 400 ms (`routeTimings.budget`), et le profil `lightweight` ou une requête explicite le raccourcit (fondu enchaîné).
+
+## A12. Problèmes rencontrés et solutions (V3)
+
+| Problème | Solution |
+| --- | --- |
+| Transition V2 dépendante de `<ViewTransition>` (React canary), sans repli | Overlay orchestré en Web Animations API, multi-navigateurs |
+| `usePathname` change dès le squelette `loading.jsx` | Attente de la disparition de `aria-busy`, plafonnée à 2,5 s |
+| Révélations jouées invisiblement sous l'overlay | Mises en attente dans `MotionObserver`, libérées par `pm:route-reveal` |
+| Lenis ramenait la page vers son ancienne cible après le scroll à zéro | `lenis.scrollTo(0, { immediate, force })` sous l'overlay |
+| Curseur contextuel figé sur la nouvelle page (« Voir ») | État du curseur oublié à `pm:route-reveal` |
+| Bord du rideau invisible (même couleur que la page) | Liseré d'accent sur les bords des panneaux |
+| Élément cible masqué si l'atterrissage est interrompu | Visibilité restaurée dans un `finally` |
+
+## A13. Restant à développer
+
+- Mesures sur appareils réels (GPU, iOS Safari, Firefox) et Lighthouse hors WSL.
+- Retour navigateur vers `/work` : l'élément partagé inverse n'est joué que via le lien « Toutes les réalisations », pas via le bouton retour (la page a déjà changé quand l'événement arrive).
+- Galerie horizontale : si la carte de destination est hors écran, le visuel en vol s'efface au lieu d'atterrir.
+- Effets d'images (`LiquidImage`, `ImageTrail`) toujours limités au laboratoire tant qu'aucune capture réelle de projet n'est en base.
+- Extraction en paquet `@paterneseka/motion-kit` (non réalisée, non autorisée à ce stade).
+
+## A14. Réutiliser le kit dans un autre projet
+
+1. Copier `app/_components/motion/` (ou, à terme, installer le paquet) ; importer `styles/index.css`.
+2. Placer `motionBootScript()` en tête de `<body>` et `<MotionProvider profile="…">` autour de l'application (famille : `motionFamilies`).
+3. Ajouter `<MotionObserver />` (révélations) et, pour une application Next.js App Router, `<TransitionProvider>` (transitions de route) ; ailleurs, utiliser `core/motion.transitions.ts` (plans et politique purs) avec son propre routeur.
+4. Choisir les entrées utiles dans le registre : la liste `files` de chaque entrée est sa fermeture d'imports exacte, `dependencies` indique ce qu'il faut installer (GSAP et Lenis restent optionnels).
+5. Thème : surcharger `--pm-accent`, `--pm-surface`, `--route-bg`, `--route-layer`, `--route-fg`.
+6. Dashboards : profil `functional`, pas de `TransitionProvider` (ou `data-transition="none"`), feedback uniquement.
+
+---
+
+# PARTIE B — ANNEXE : CAHIER DES CHARGES V1 (HISTORIQUE, CONSERVÉ INTÉGRALEMENT)
+
 # MISSION — REFONTE IMMERSIVE DU PORTFOLIO ET CRÉATION DU PATERNE MOTION KIT
 
 ## 1. Rôle

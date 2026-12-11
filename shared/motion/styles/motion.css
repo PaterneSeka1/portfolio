@@ -69,6 +69,14 @@
   --pm-parallax: 0.7;
   --pm-pointer: 0.8;
 }
+/* premium (V3): elegant, moderate; no pinned scenes, no WebGL. */
+[data-motion-profile="premium"] {
+  --pm-scale-duration: 0.8;
+  --pm-scale-distance: 0.7;
+  --pm-scale-stagger: 0.8;
+  --pm-parallax: 0.4;
+  --pm-pointer: 0.6;
+}
 [data-motion-profile="playful"] {
   --pm-scale-duration: 0.75;
   --pm-scale-distance: 0.9;
@@ -83,6 +91,14 @@
   --pm-parallax: 0;
   --pm-pointer: 0.3;
   --pm-ease-enter: var(--pm-ease-expo);
+}
+/* functional (V3): business apps, fast feedback, nothing continuous. */
+[data-motion-profile="functional"] {
+  --pm-scale-duration: 0.45;
+  --pm-scale-distance: 0.3;
+  --pm-scale-stagger: 0.5;
+  --pm-parallax: 0;
+  --pm-pointer: 0;
 }
 [data-motion-profile="minimal"] {
   --pm-scale-duration: 0.4;
@@ -306,10 +322,10 @@
 }
 
 /* Profiles without ambient loops / intro (professional, minimal, reduced). */
-:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient],
-:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient] * {
+:is([data-motion-profile="professional"], [data-motion-profile="functional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient],
+:is([data-motion-profile="professional"], [data-motion-profile="functional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) [data-ambient] * {
   animation-play-state: paused !important;
 }
-:is([data-motion-profile="professional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) .pm-intro {
+:is([data-motion-profile="professional"], [data-motion-profile="functional"], [data-motion-profile="minimal"], [data-motion-profile="reduced"]) .pm-intro {
   display: none !important;
 }

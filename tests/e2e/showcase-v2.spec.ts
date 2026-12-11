@@ -135,10 +135,13 @@ test.describe("stacked cards, gallery, velocity", () => {
 })
 
 test.describe("page transitions and cursor", () => {
-  test("circle page transition variant is active and navigation is not delayed", async ({ page, isMobile }) => {
+  // V3: the View Transitions "circle" wrapper was replaced by the orchestrated
+  // TransitionProvider (tests/e2e/transitions.spec.ts); the circle variant now
+  // opens the contact page. Kept here: navigation stays fast and reversible.
+  test("page transition settles quickly and navigation is not delayed", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop navigation bar")
     await page.goto("/")
-    await expect(page.locator("html")).toHaveAttribute("data-page-transition", "circle")
+    await expect(page.locator(".pm-route")).toBeAttached()
     const start = Date.now()
     await page.locator("header").getByRole("link", { name: "Expertise" }).first().click()
     await expect(page).toHaveURL(/\/expertise$/)

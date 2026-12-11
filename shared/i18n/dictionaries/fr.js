@@ -16,6 +16,18 @@ const fr = {
     newTab: "(s'ouvre dans un nouvel onglet)",
     loading: "Chargement de la page…",
   },
+  palette: {
+    open: "Navigation rapide",
+    title: "Navigation rapide",
+    placeholder: "Rechercher une page, un projet…",
+    pages: "Pages",
+    projects: "Projets",
+    actions: "Actions",
+    empty: "Aucun résultat",
+    hint: "Entrée pour ouvrir, Échap pour fermer",
+    legal: "Mentions légales",
+    privacy: "Confidentialité",
+  },
   nav: {
     home: "Accueil",
     work: "Réalisations",

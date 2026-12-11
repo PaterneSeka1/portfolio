@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Paterne Motion Kit — orchestrated route transitions (V3).
+   Overlay played by transitions/TransitionProvider.tsx (Web Animations API);
+   variants and timings: core/motion.transitions.ts. Only transform, opacity
+   and clip-path move. Theme hooks: --route-bg, --route-layer, --route-fg.
+   ========================================================================== */
+
+.pm-route {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: clip;
+  contain: strict;
+}
+/* Covered or being covered: the overlay takes the clicks (no double action). */
+:root[data-transition-phase] .pm-route {
+  visibility: visible;
+}
+:root:is([data-transition-phase="cover"], [data-transition-phase="navigating"]) .pm-route {
+  pointer-events: auto;
+  cursor: progress;
+}
+
+.pm-route-panel {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: var(--route-bg, var(--pm-surface));
+  /* Starts off-screen: no flash before the first keyframe applies. */
+  transform: translateY(100%);
+  will-change: transform;
+}
+.pm-route-panel[data-active] {
+  display: block;
+}
+/* Leading / trailing edges: a thin accent line, so the moving edge reads even
+   when the panel has the page's own colour. */
+.pm-route-panel::before,
+.pm-route-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pm-accent) 70%, transparent), transparent);
+}
+.pm-route-panel::after {
+  inset: auto 0 0;
+}
+.pm-route:is([data-variant="horizontal"], [data-variant="split"]) .pm-route-panel::before,
+.pm-route:is([data-variant="horizontal"], [data-variant="split"]) .pm-route-panel::after {
+  inset: 0 auto 0 0;
+  width: 1px;
+  height: auto;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-accent) 70%, transparent), transparent);
+}
+.pm-route:is([data-variant="horizontal"], [data-variant="split"]) .pm-route-panel::after {
+  inset: 0 0 0 auto;
+}
+.pm-route:is([data-variant="crossfade"], [data-variant="shared"], [data-variant="expand"], [data-variant="circle"], [data-variant="mask"]) .pm-route-panel::before,
+.pm-route:is([data-variant="crossfade"], [data-variant="shared"], [data-variant="expand"], [data-variant="circle"], [data-variant="mask"]) .pm-route-panel::after {
+  display: none;
+}
+
+/* Curtain (R2): an institutional-blue layer first, the page colour on top. */
+.pm-route[data-variant="curtain"] .pm-route-panel:nth-child(1) {
+  background: var(--route-layer, #133a7c);
+}
+/* Stagger: five columns. */
+.pm-route[data-variant="stagger"] .pm-route-panel {
+  inset: 0 auto 0 calc(var(--p) * 20%);
+  width: calc(20% + 1px);
+}
+/* Split: two halves. */
+.pm-route[data-variant="split"] .pm-route-panel {
+  inset: 0 auto 0 calc(var(--p) * 50%);
+  width: calc(50% + 1px);
+}
+/* Clip-path and opacity variants do not start translated. */
+.pm-route:is([data-variant="mask"], [data-variant="circle"], [data-variant="crossfade"], [data-variant="expand"], [data-variant="shared"]) .pm-route-panel {
+  transform: none;
+}
+.pm-route[data-variant="circle"] .pm-route-panel {
+  background: radial-gradient(120% 120% at 50% 40%, #133a7c 0%, var(--pm-surface) 62%);
+}
+
+/* Covered screen: monogram and destination title. */
+.pm-route-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  color: var(--route-fg, var(--pm-on-surface));
+  text-align: center;
+}
+.pm-route-mark {
+  width: clamp(3.25rem, 7vw, 5rem);
+  color: var(--pm-accent);
+  opacity: 0;
+}
+.pm-route-mark svg {
+  width: 100%;
+  height: auto;
+}
+.pm-route-label-mask {
+  overflow: clip;
+  padding-bottom: 0.08em;
+}
+.pm-route-label {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(2.5rem, 9vw, 7.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  transform: translateY(110%);
+  text-wrap: balance;
+}
+.pm-route-label:empty {
+  display: none;
+}
+
+/* Shared element flights (clone of the clicked visual). */
+.pm-route-flights {
+  position: absolute;
+  inset: 0;
+}
+.pm-shared-flight {
+  position: fixed;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.7);
+  will-change: transform;
+}
+
+/* Navigation progress: shown only when the route is slow (> 250 ms), with no
+   fake percentage — it creeps towards 90 % and completes at the reveal. */
+.pm-route-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pm-accent-strong), var(--pm-accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+:root[data-transition-phase="navigating"] .pm-route-progress {
+  animation:
+    pm-progress-creep 8s cubic-bezier(0.1, 0.6, 0.2, 1) 250ms both,
+    pm-progress-show 200ms linear 250ms both;
+}
+:root[data-transition-phase="reveal"] .pm-route-progress {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 200ms ease-out,
+    opacity 300ms ease-out 150ms;
+}
+@keyframes pm-progress-creep {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+@keyframes pm-progress-show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* While the page is covered, its CSS entrances wait: they play during the
+   reveal, so the new page is seen arriving (PageEntrance). */
+:root:is([data-transition-phase="cover"], [data-transition-phase="navigating"]) #main :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-route {
+    display: none;
+  }
+}
+
+/* Motion Lab stage (local overlay, same panels as .pm-route). */
+.mlab-route .pm-route-panel {
+  z-index: 1;
+}
+.mlab-route[data-variant="curtain"] .pm-route-panel:nth-child(2) {
+  background: var(--route-layer, #133a7c);
+}
+.mlab-route[data-variant="stagger"] .pm-route-panel {
+  inset: 0 auto 0 calc(var(--p) * 20%);
+  width: calc(20% + 1px);
+}
+.mlab-route[data-variant="split"] .pm-route-panel {
+  inset: 0 auto 0 calc(var(--p) * 50%);
+  width: calc(50% + 1px);
+}
+.mlab-route:is([data-variant="mask"], [data-variant="circle"], [data-variant="crossfade"], [data-variant="expand"], [data-variant="shared"]) .pm-route-panel {
+  transform: none;
+}

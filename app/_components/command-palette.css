@@ -1,0 +1,174 @@
+/* Command palette (V3) — loaded with CommandPaletteDialog only. */
+.pm-palette {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(32rem, calc(100dvh - 6rem));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pm-on-surface);
+  overflow: visible;
+}
+.pm-palette::backdrop {
+  background: rgb(5 10 18 / 0.6);
+  backdrop-filter: blur(6px);
+}
+.pm-palette-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #11233a 0%, #0b1726 100%);
+  box-shadow:
+    0 30px 80px -20px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.pm-palette-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.pm-palette-search input {
+  flex: 1;
+  min-height: 3.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+.pm-palette-search input::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.pm-palette kbd {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 0.35rem;
+  color: rgb(255 255 255 / 0.55);
+  font-size: 0.7rem;
+  font-family: inherit;
+}
+.pm-palette-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+.pm-palette-group {
+  margin: 0.6rem 0.65rem 0.3rem;
+  color: rgb(255 255 255 / 0.45);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.pm-palette-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.6rem;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.925rem;
+  cursor: pointer;
+  transition:
+    background-color var(--pm-duration-micro) var(--pm-ease-standard),
+    color var(--pm-duration-micro) var(--pm-ease-standard);
+}
+.pm-palette-option > span:first-of-type {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-palette-option[aria-selected="true"] {
+  background: rgb(124 178 255 / 0.12);
+  color: #fff;
+}
+/* Active option: an accent bar slides in from the left edge. */
+.pm-palette-option::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem auto 0.6rem 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--pm-accent);
+  transform: scaleY(0);
+  transition: transform var(--pm-duration-micro) var(--pm-ease-expo);
+}
+.pm-palette-option[aria-selected="true"]::before {
+  transform: scaleY(1);
+}
+.pm-palette-enter {
+  opacity: 0;
+  translate: -4px 0;
+  transition:
+    opacity var(--pm-duration-micro) var(--pm-ease-standard),
+    translate var(--pm-duration-micro) var(--pm-ease-expo);
+}
+.pm-palette-option[aria-selected="true"] .pm-palette-enter {
+  opacity: 0.7;
+  translate: 0 0;
+}
+.pm-palette-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pm-accent);
+}
+.pm-palette-empty {
+  padding: 1.5rem 0.75rem;
+  color: rgb(255 255 255 / 0.5);
+  text-align: center;
+}
+.pm-palette-hint {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.4);
+  font-size: 0.75rem;
+}
+
+/* Entrance (motion allowed only): panel rises and sharpens, options follow. */
+:root[data-motion-active] .pm-palette[open] .pm-palette-panel {
+  animation: pm-palette-in var(--pm-duration-component) var(--pm-ease-expo) both;
+}
+:root[data-motion-active] .pm-palette[open]::backdrop {
+  animation: pm-palette-fade var(--pm-duration-component) var(--pm-ease-standard) both;
+}
+:root[data-motion-active] .pm-palette[open] .pm-palette-option {
+  animation: pm-palette-item 320ms var(--pm-ease-enter) both;
+  animation-delay: calc(60ms + var(--i, 0) * 18ms);
+}
+@keyframes pm-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    filter: blur(4px);
+  }
+}
+@keyframes pm-palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pm-palette-item {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-palette-panel,
+  .pm-palette-option,
+  .pm-palette::backdrop {
+    animation: none !important;
+  }
+}

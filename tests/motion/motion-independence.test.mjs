@@ -6,7 +6,14 @@ import { join, relative } from "node:path"
 const ROOT = new URL("../../shared/motion/", import.meta.url).pathname
 const ALLOWED_PACKAGES = new Set(["react", "next/navigation"])
 // Router-aware adapters (future @paterne/motion-next) may import next/*.
-const NEXT_ADAPTERS = new Set(["core/MotionObserver.jsx", "transitions/PageTransition.jsx", "scroll/ToneShift.tsx"])
+const NEXT_ADAPTERS = new Set([
+  "core/MotionObserver.jsx",
+  "transitions/PageTransition.jsx",
+  "scroll/ToneShift.tsx",
+  // V3 orchestrated route transitions (router-aware by nature).
+  "transitions/TransitionProvider.tsx",
+  "transitions/TransitionLink.tsx",
+])
 // Optional engines (V2): only their adapter may import them, always lazily,
 // so an app using only buttons never loads GSAP or Lenis.
 const OPTIONAL_ENGINES = new Map([

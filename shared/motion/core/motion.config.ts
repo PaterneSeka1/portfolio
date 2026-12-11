@@ -8,8 +8,12 @@ const NONE: MotionCapabilities = { pin: false, scrub: false, velocity: false, we
  *   pinned scenes, scrubbed timelines, scroll velocity, WebGL, smooth scroll
  * - cinematic: creative portfolio (V1 public pages)
  * - immersive: marketing / showcase site
+ * - premium: public showcase / institutional site (V3): elegant reveals and
+ *   route transitions, moderate scrubbing, no pinned scenes or WebGL
  * - playful: educational app (springier, quicker)
  * - professional: business app (short, no parallax)
+ * - functional: business apps and back-offices (V3): fast feedback and
+ *   discreet transitions, nothing continuous
  * - minimal: dashboards (feedback only)
  * - reduced: accessibility, everything static
  */
@@ -50,6 +54,18 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     ease: "enter",
     capabilities: { ...NONE, scrub: true, velocity: true, depth: true },
   },
+  premium: {
+    name: "premium",
+    duration: 0.8,
+    distance: 0.7,
+    stagger: 0.8,
+    parallax: 0.4,
+    pointer: 0.6,
+    ambient: true,
+    intro: "short",
+    ease: "enter",
+    capabilities: { ...NONE, scrub: true },
+  },
   playful: {
     name: "playful",
     duration: 0.75,
@@ -69,6 +85,18 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     stagger: 0.6,
     parallax: 0,
     pointer: 0.3,
+    ambient: false,
+    intro: "none",
+    ease: "expo",
+    capabilities: NONE,
+  },
+  functional: {
+    name: "functional",
+    duration: 0.45,
+    distance: 0.3,
+    stagger: 0.5,
+    parallax: 0,
+    pointer: 0,
     ambient: false,
     intro: "none",
     ease: "expo",
@@ -99,6 +127,25 @@ export const motionProfiles: Record<MotionProfileName, MotionProfile> = {
     capabilities: NONE,
   },
 }
+
+/**
+ * The four families of the V3 brief, mapped onto the kit's profiles (no
+ * rename: existing profiles keep their behaviour and their tests).
+ * - Cinematic → `showcase`: everything unlocked (pinned scenes, scrub, WebGL,
+ *   smooth scroll, depth). This portfolio's public pages.
+ * - Immersive → `immersive`: educational / interactive experiences.
+ * - Premium → `premium`: showcase sites and public platforms.
+ * - Functional → `functional`: dashboards and business apps (this site's admin
+ *   already behaves this way through plain CSS: admin.css).
+ */
+export const motionFamilies = {
+  cinematic: "showcase",
+  immersive: "immersive",
+  premium: "premium",
+  functional: "functional",
+} as const satisfies Record<string, MotionProfileName>
+
+export type MotionFamily = keyof typeof motionFamilies
 
 export const DEFAULT_PROFILE: MotionProfileName = "cinematic"
 

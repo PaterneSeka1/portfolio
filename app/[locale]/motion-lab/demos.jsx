@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import SplitText from "@/shared/motion/text/SplitText"
 import MaskedText from "@/shared/motion/text/MaskedText"
@@ -43,6 +43,7 @@ import InfiniteMarquee from "@/shared/motion/visuals/InfiniteMarquee"
 import { trackVelocity } from "@/shared/motion/core/motion.velocity"
 import { useMotionQuality } from "@/shared/motion/hooks/useMotion"
 import { easings } from "@/shared/motion/core/motion.tokens"
+import { TRANSITION_VARIANTS, chooseTransition, scaleTimings, transitionPlan } from "@/shared/motion/core/motion.transitions"
 import { MonogramShapes } from "../../_components/Logo"
 import TimelineInspector, { inspectorCode } from "./TimelineInspector"
 
@@ -229,6 +230,100 @@ function IntroDemo({ p }) {
         Jouer l&apos;intro
       </button>
       <p className={hint}>Rejoué en posant temporairement &lt;html data-intro=&quot;full&quot;&gt; (restauré après 2,6 s) ; overlay limité à l&apos;aperçu.</p>
+    </div>
+  )
+}
+
+/**
+ * V3 route transitions, replayed on a local stage with the real plans
+ * (core/motion.transitions.ts): cover → swap → reveal, Web Animations API.
+ * Also shows which variant the policy picks for a few page pairs.
+ */
+function RouteTransitionDemo({ p }) {
+  const stageRef = useRef(null)
+  const [page, setPage] = useState(0)
+  const [running, setRunning] = useState(false)
+  const pages = ["Accueil", "Réalisations", "Étude de cas"]
+
+  const play = async (event) => {
+    const stage = stageRef.current
+    if (!stage || running) return
+    setRunning(true)
+    const box = stage.getBoundingClientRect()
+    const reduced = !document.documentElement.hasAttribute("data-motion-active")
+    const plan = transitionPlan(p.variant, {
+      direction: Number(p.direction) === -1 ? -1 : 1,
+      x: event.clientX - box.left,
+      y: event.clientY - box.top,
+      width: box.width,
+      height: box.height,
+      rect: { top: box.height * 0.3, left: box.width * 0.35, width: box.width * 0.3, height: box.height * 0.4 },
+    })
+    const t = scaleTimings(plan, Number(p.speed))
+    const panels = [...stage.querySelectorAll(".mlab-route-panel")].slice(0, plan.panels)
+    stage.dataset.variant = p.variant
+    panels.forEach((panel) => panel.setAttribute("data-active", ""))
+    const run = (frames, duration, index) =>
+      panels[index].animate(frames, { duration: reduced ? 0 : duration, delay: reduced ? 0 : t.delay(index), easing: plan.easing, fill: "both" })
+    const cover = panels.map((_, index) => run(plan.cover(index), t.cover, index))
+    await Promise.all(cover.map((animation) => animation.finished.catch(() => {})))
+    setPage((value) => (value + 1) % pages.length)
+    await new Promise((resolve) => setTimeout(resolve, reduced ? 0 : t.hold))
+    cover.forEach((animation) => animation.cancel())
+    const reveal = panels.map((_, index) => run(plan.reveal(index), t.reveal, index))
+    await Promise.all(reveal.map((animation) => animation.finished.catch(() => {})))
+    reveal.forEach((animation) => animation.cancel())
+    panels.forEach((panel) => panel.removeAttribute("data-active"))
+    setRunning(false)
+  }
+
+  const pairs = [
+    ["/", "/work"],
+    ["/about", "/work"],
+    ["/work", "/"],
+    ["/", "/contact"],
+    ["/work", "/work/projet"],
+    ["/work/a", "/work/b"],
+    ["/", "/legal"],
+  ]
+  return (
+    <div className="grid gap-4">
+      <div ref={stageRef} className="mlab-route relative h-72 overflow-hidden rounded-card border border-line bg-ink">
+        <div className="grid h-full place-content-center text-center">
+          <p className="text-xs tracking-widest text-white/45 uppercase">Page {page + 1}</p>
+          <p className="mt-2 font-heading text-4xl font-bold text-white">{pages[page]}</p>
+        </div>
+        {[0, 1, 2, 3, 4].map((index) => (
+          <i key={index} className="mlab-route-panel pm-route-panel" style={{ "--p": index }} />
+        ))}
+      </div>
+      <button type="button" onClick={play} disabled={running} className="justify-self-start rounded-control bg-accent px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+        Jouer « {p.variant} »
+      </button>
+      <table className="w-full text-left text-xs text-white/65">
+        <caption className="sr-only">Variante choisie par la politique selon la paire de pages</caption>
+        <thead>
+          <tr className="text-white/45">
+            <th className="py-1 font-medium">De</th>
+            <th className="py-1 font-medium">Vers</th>
+            <th className="py-1 font-medium">Variante (politique)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pairs.map(([from, to]) => {
+            const decision = chooseTransition({ from: { path: from, locale: "fr" }, to: { path: to, locale: "fr" }, hasSharedSource: to === "/work/projet" })
+            return (
+              <tr key={from + to} className="border-t border-line">
+                <td className="py-1.5 font-mono">{from}</td>
+                <td className="py-1.5 font-mono">{to}</td>
+                <td className="py-1.5">
+                  {decision.variant} {decision.direction === -1 ? "(retour)" : ""}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -792,6 +887,18 @@ export const DEMOS = {
     replayless: true,
     render: (p) => <IntroDemo p={p} />,
     code: (p) => `<IntroSequence${a("variant", p.variant)}${a("layers", p.layers)}${p.label ? a("label", p.label) : ""} mark={<Logo className="pm-intro-mark" />} />`,
+  },
+  "route-transition": {
+    controls: {
+      variant: select("Variante", [...TRANSITION_VARIANTS]),
+      direction: select("Direction", ["1", "-1"]),
+      speed: range("Facteur de durée", 0.45, 1.5, 0.05),
+    },
+    defaults: { variant: "curtain", direction: "1", speed: 1.1 },
+    scope: "page",
+    render: (p) => <RouteTransitionDemo p={p} />,
+    code: (p) =>
+      `// Layout (reste monté) :\n<TransitionProvider labels={labels} mark={<Monogram />}>…</TransitionProvider>\n\n// Variante imposée sur un lien :\n<TransitionLink href="/work"${a("transition", p.variant)}${Number(p.direction) === -1 ? " direction={-1}" : ""}>Réalisations</TransitionLink>\n\n// Navigation programmatique :\nconst { navigate } = usePageTransition()\nnavigate("/work", { variant: "${p.variant}" })`,
   },
   "page-transition": {
     controls: { variant: select("Variante", ["fade", "circle"]) },

@@ -6,12 +6,15 @@ import Footer from "../_components/Footer";
 import MotionObserver from "@/shared/motion/core/MotionObserver"
 import MotionProvider from "@/shared/motion/core/MotionProvider"
 import BackToTop from "../_components/BackToTop"
-import PageTransition from "@/shared/motion/transitions/PageTransition"
+import TransitionProvider from "@/shared/motion/transitions/TransitionProvider"
+import { Monogram } from "../_components/Logo"
 import CustomCursor from "@/shared/motion/interactions/CustomCursor"
 import SmoothScroll from "@/shared/motion/engines/smooth-scroll"
 import ToneShift from "@/shared/motion/scroll/ToneShift"
 import { motionBootScript } from "@/shared/motion/core/motion.utils";
 import AnalyticsListener from "../_components/AnalyticsListener";
+import CommandPalette from "../_components/CommandPalette";
+import { getProjects } from "@/features/projects/server/db";
 import { getDictionary } from "@/shared/i18n";
 import { isLocale, locales } from "@/shared/i18n/config";
 import { buildMetadata } from "@/shared/seo/seo";
@@ -62,10 +65,12 @@ export default async function LocaleLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   const dict = getDictionary(locale);
-  const [profile, appearance] = await Promise.all([getLocalizedProfile(locale), getPublicAppearance(locale)]);
+  const [profile, appearance, projects] = await Promise.all([getLocalizedProfile(locale), getPublicAppearance(locale), getProjects(locale)]);
   const eventTheme = appearance.theme !== "normal";
   // Event palette applied before the first paint (server decision, no flash).
   const htmlStyle = eventTheme ? { "--color-accent": appearance.colors.accent, "--color-accent-light": appearance.colors.accentLight } : undefined;
+  // Command palette: published projects only, title and slug (nothing else is sent).
+  const paletteProjects = projects.map(({ slug, title }) => ({ slug, title }));
 
   return (
     // suppressHydrationWarning: the boot script sets data-motion* on <html> before hydration.
@@ -82,16 +87,20 @@ export default async function LocaleLayout({ children, params }) {
         <script dangerouslySetInnerHTML={{ __html: motionBootScript({ pin: true }) }} />
         {eventTheme && <script dangerouslySetInnerHTML={{ __html: eventBootScript(`${appearance.theme}:${appearance.eventSlug ?? ""}:${appearance.message}`) }} />}
         <MotionProvider profile="showcase">
+        <TransitionProvider
+          labels={{ "/": dict.nav.home, "/work": dict.nav.work, "/expertise": dict.nav.expertise, "/about": dict.nav.about, "/contact": dict.nav.contact }}
+          mark={<Monogram />}
+        >
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
         >
           {dict.a11y.skipToContent}
         </a>
-        <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} />
+        <Navbar locale={locale} nav={dict.nav} a11y={dict.a11y} cvUrl={profile?.cvUrl} paletteLabel={dict.palette.open} />
         <EventLayer view={appearance} labels={EVENT_LABELS[locale] ?? EVENT_LABELS.fr} />
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
-          <PageTransition variant="circle">{children}</PageTransition>
+          {children}
         </main>
         <Footer locale={locale} dict={dict} profile={profile} />
         <BackToTop label={dict.footer.backToTop} />
@@ -100,6 +109,8 @@ export default async function LocaleLayout({ children, params }) {
         <SmoothScroll />
         <ToneShift />
         <AnalyticsListener />
+        <CommandPalette locale={locale} nav={dict.nav} palette={dict.palette} projects={paletteProjects} cvUrl={profile?.cvUrl} />
+        </TransitionProvider>
         </MotionProvider>
       </body>
     </html>
