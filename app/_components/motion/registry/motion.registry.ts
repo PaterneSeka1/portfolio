@@ -277,7 +277,7 @@ export const motionRegistry: MotionRegistryEntry[] = [
     since: "v2",
     kind: "component",
     exportName: "VelocityMarquee",
-    files: ["text/VelocityMarquee.tsx", "core/motion.velocity.ts"],
+    files: ["text/VelocityMarquee.tsx", "core/motion.velocity.ts", ...HOOKS],
     styles: ["styles/motion.css", "styles/scenes.css"],
     companions: [BOOT],
     dependencies: { required: REACT, optional: NONE },

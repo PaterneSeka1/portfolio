@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, type CSSProperties, type ElementType, type ReactNode } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react"
 import { useGsapScene } from "../engines/gsap-adapter.ts"
 import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
 
@@ -16,6 +16,9 @@ import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
  * recede effect when the profile allows scrubbing. The root exposes
  * data-stack-index (active card) and --stack-progress for an indicator.
  * Reduced motion: a plain list, nothing sticks, nothing is covered.
+ * Fit check (audit M4): when a card's content is taller than the space left
+ * under the stack (landscape phone, 200 % text, long title), the list falls
+ * back to natural height (data-stack-loose): no card is cut or covered.
  *
  * Props: depth (scale lost per covered level, default 0.06), tilt (deg, default 6).
  */
@@ -39,7 +42,29 @@ export default function StackedCards({
   const ref = useRef<HTMLElement>(null)
   const { settings, profile } = useMotionQuality()
   const reduced = useReducedMotion()
-  const enabled = !reduced && profile.capabilities.scrub && settings.quality !== "lightweight"
+  const [loose, setLoose] = useState(false)
+  const enabled = !reduced && !loose && profile.capabilities.scrub && settings.quality !== "lightweight"
+
+  useEffect(() => {
+    const root = ref.current
+    if (!root || reduced) return
+    const check = () => {
+      const top = parseFloat(getComputedStyle(root).getPropertyValue("--stack-top")) || 6
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      const available = window.innerHeight - top * rem - 2 * rem
+      const cards = Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-stack-item] [data-stack-card]"))
+      // scrollHeight is the natural content height, even when max-height clips it.
+      setLoose(cards.some((card) => card.scrollHeight > available + 1))
+    }
+    const observer = new ResizeObserver(check)
+    observer.observe(root)
+    window.addEventListener("resize", check)
+    check()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", check)
+    }
+  }, [reduced])
 
   useGsapScene(
     ref,
@@ -79,7 +104,7 @@ export default function StackedCards({
   )
 
   return (
-    <Tag ref={ref} data-stack="" className={`pm-stacked ${className}`} style={{ perspective: "1600px", ...style }} {...props}>
+    <Tag ref={ref} data-stack="" data-stack-loose={loose ? "" : undefined} className={`pm-stacked ${className}`} style={{ perspective: "1600px", ...style }} {...props}>
       {children}
     </Tag>
   )

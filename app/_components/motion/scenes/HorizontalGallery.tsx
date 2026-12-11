@@ -1,6 +1,6 @@
 "use client"
 
-import { Children, useRef, type CSSProperties, type ReactNode } from "react"
+import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useGsapScene } from "../engines/gsap-adapter.ts"
 import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
 
@@ -17,9 +17,14 @@ import { useMotionQuality, useReducedMotion } from "../hooks/useMotion.ts"
  * - Otherwise (phones, tablets, lightweight tier): a native horizontal
  *   scroller with scroll-snap — swipe, trackpad, or keyboard (focusable).
  * - Reduced motion: the same native scroller, no pin.
+ * - Local fallback (audit M3): if the GSAP chunk fails or is not ready within
+ *   GSAP_TIMEOUT_MS, this gallery alone returns to the native scroller
+ *   (data-gallery-fallback), so no slide stays out of reach.
  * The vertical scroll is only borrowed for the length of the track and gives
  * back control immediately after; links stay ordinary links.
  */
+const GSAP_TIMEOUT_MS = 8000
+
 export default function HorizontalGallery({
   label,
   slideWidth = "min(72vw, 68rem)",
@@ -47,7 +52,17 @@ export default function HorizontalGallery({
   const ref = useRef<HTMLElement>(null)
   const { settings } = useMotionQuality()
   const reduced = useReducedMotion()
-  const enabled = settings.pin && !reduced
+  const [failed, setFailed] = useState(false)
+  const wanted = settings.pin && !reduced
+  const enabled = wanted && !failed
+
+  useEffect(() => {
+    if (!enabled) return
+    const timer = window.setTimeout(() => {
+      if (!ref.current?.hasAttribute("data-gallery-pinned")) setFailed(true)
+    }, GSAP_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
+  }, [enabled])
 
   useGsapScene(
     ref,
@@ -88,13 +103,14 @@ export default function HorizontalGallery({
       }
       return () => root.removeAttribute("data-gallery-pinned")
     },
-    { enabled },
+    { enabled, onError: () => setFailed(true) },
   )
 
   return (
     <section
       ref={ref}
       data-gallery=""
+      data-gallery-fallback={wanted && failed ? "" : undefined}
       aria-label={label}
       className={`pm-gallery ${className}`}
       style={{ "--gallery-count": Children.count(children), "--slide-w": slideWidth, "--gallery-gap": gap, ...style } as CSSProperties}

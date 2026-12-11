@@ -22,6 +22,8 @@ export interface GLSurfaceOptions {
   /** Render a single frame then stop (static fallback / reduced motion). */
   still?: boolean
   onContextLost?: () => void
+  /** Called when a lost context has been restored and drawing resumed (audit M6). */
+  onRestored?: () => void
   onError?: (error: Error) => void
 }
 
@@ -59,7 +61,30 @@ export function createGLSurface(canvas: HTMLCanvasElement, options: GLSurfaceOpt
     return locations.get(name) ?? null
   }
 
+  /** Releases GPU resources, including those of a partial init (audit M6). Idempotent. */
+  function releaseGpu({ loseContext = false } = {}) {
+    if (gl && !gl.isContextLost()) {
+      glTextures.forEach((texture) => gl!.deleteTexture(texture))
+      if (buffer) gl.deleteBuffer(buffer)
+      if (program) gl.deleteProgram(program)
+      if (loseContext) gl.getExtension("WEBGL_lose_context")?.loseContext()
+    }
+    glTextures = []
+    buffer = null
+    program = null
+    locations = new Map()
+  }
+
   function init() {
+    try {
+      setup()
+    } catch (error) {
+      releaseGpu()
+      throw error
+    }
+  }
+
+  function setup() {
     gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" })
     if (!gl) throw new Error("WebGL unavailable")
     const vs = compile(gl, gl.VERTEX_SHADER, VERTEX)
@@ -156,9 +181,12 @@ export function createGLSurface(canvas: HTMLCanvasElement, options: GLSurfaceOpt
     options.onContextLost?.()
   }
   const onRestored = () => {
+    if (destroyed) return
     try {
       init()
-      play()
+      if (still) render(performance.now())
+      else play()
+      options.onRestored?.()
     } catch (error) {
       options.onError?.(error as Error)
     }
@@ -173,6 +201,8 @@ export function createGLSurface(canvas: HTMLCanvasElement, options: GLSurfaceOpt
   try {
     init()
   } catch (error) {
+    releaseGpu({ loseContext: true })
+    gl = null
     options.onError?.(error as Error)
     return { destroy() {}, ok: false as const }
   }
@@ -196,12 +226,7 @@ export function createGLSurface(canvas: HTMLCanvasElement, options: GLSurfaceOpt
       window.removeEventListener("pointermove", onPointer)
       canvas.removeEventListener("webglcontextlost", onLost)
       canvas.removeEventListener("webglcontextrestored", onRestored)
-      if (gl && !gl.isContextLost()) {
-        glTextures.forEach((texture) => gl!.deleteTexture(texture))
-        if (buffer) gl.deleteBuffer(buffer)
-        if (program) gl.deleteProgram(program)
-        gl.getExtension("WEBGL_lose_context")?.loseContext()
-      }
+      releaseGpu({ loseContext: true })
       gl = null
     },
   }

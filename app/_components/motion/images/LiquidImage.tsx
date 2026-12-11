@@ -90,6 +90,7 @@ export default function LiquidImage({
             return { u_hover: state.hover * state.intensity, u_mix: eased, u_img: [first.naturalWidth, first.naturalHeight] }
           },
           onContextLost: () => setReady(false),
+        onRestored: () => !cancelled && setReady(true),
           onError: () => setReady(false),
         })
         if (surface.ok) requestAnimationFrame(() => !cancelled && setReady(true))

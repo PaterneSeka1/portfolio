@@ -78,3 +78,13 @@ test("boot script: quality and pin attributes before first paint", () => {
   assert.doesNotMatch(motionBootScript(), /data-pin/, "pin is opt-in")
   assert.doesNotThrow(() => new Function(withPin))
 })
+
+test("audit M5: WebGL detected as unavailable is never re-enabled by the tier", () => {
+  const profile = motionProfiles.showcase
+  const signals = { motionAllowed: true, webgl: false, cores: 8, memory: 8, width: 1440, finePointer: true }
+  const tier = detectQuality(signals, profile)
+  const settings = qualitySettings(tier, profile, signals)
+  assert.equal(tier, "balanced", "non-WebGL animations keep the balanced tier")
+  assert.equal(settings.webgl, false)
+  assert.equal(qualitySettings("high", profile, { ...signals, webgl: true }).webgl, true)
+})

@@ -76,6 +76,7 @@ export default function ShaderBackground({
           return { u_progress: progress(), u_velocity: velocity, u_intensity: intensity, u_c1: palette[0], u_c2: palette[1], u_c3: palette[2] }
         },
         onContextLost: () => setReady(false),
+        onRestored: () => !cancelled && setReady(true),
         onError: () => setReady(false),
       })
       if (surface.ok) requestAnimationFrame(() => !cancelled && setReady(true))

@@ -2,6 +2,7 @@
 
 import { Children, useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import { getVelocity, trackVelocity } from "../core/motion.velocity.ts"
+import { useReducedMotion } from "../hooks/useMotion.ts"
 
 /**
  * Marquee driven by the scroll (V2, R1-07 + R2 editorial band).
@@ -11,7 +12,9 @@ import { getVelocity, trackVelocity } from "../core/motion.velocity.ts"
  *
  * - Pauses off-screen (IntersectionObserver), in hidden tabs (rAF), on hover
  *   and on focus (`pauseOnHover`).
- * - Reduced motion / no JS: a static row (first copy only, clipped).
+ * - Reduced motion / no JS: a static row (first copy only, clipped). The
+ *   preference is followed live (audit M1): switching it stops the loop and
+ *   removes the transform; switching back restarts it.
  * - Children are rendered once for assistive technologies; the copies needed
  *   for the loop are aria-hidden.
  *
@@ -48,13 +51,12 @@ export default function VelocityMarquee({
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     const root = rootRef.current
     const track = trackRef.current
-    if (!root || !track) return
-    const html = document.documentElement
-    if (!html.hasAttribute("data-motion-active")) return
+    if (!root || !track || reduced) return
     let frame = 0
     let last = 0
     let offset = 0
@@ -113,7 +115,7 @@ export default function VelocityMarquee({
       root.removeAttribute("data-running")
       track.style.transform = ""
     }
-  }, [speed, boost, direction, followDirection, skew, pauseOnHover])
+  }, [reduced, speed, boost, direction, followDirection, skew, pauseOnHover])
 
   const items = Children.toArray(children)
   const copy = (hidden: boolean, key: string) => (

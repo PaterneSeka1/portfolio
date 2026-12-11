@@ -35,6 +35,15 @@
   will-change: transform, filter;
   transform-style: preserve-3d;
 }
+/* Not enough height for a card (fit check): natural list, nothing cut. */
+:root[data-motion-active] .pm-stacked[data-stack-loose] > [data-stack-item] {
+  position: static;
+}
+:root[data-motion-active] .pm-stacked[data-stack-loose] [data-stack-card] {
+  max-height: none;
+  transform: none !important;
+  filter: none !important;
+}
 /* Leave room after the last card so it can settle before the next section. */
 :root[data-motion-active] .pm-stacked {
   padding-bottom: 12vh;
@@ -77,6 +86,22 @@
   overflow: visible;
   scroll-snap-type: none;
   will-change: transform;
+}
+/* Local fallback when the scroll engine failed: native scroller again. */
+:root[data-pin][data-motion-active] .pm-gallery[data-gallery-fallback] {
+  height: auto;
+  padding-block: revert-layer;
+}
+:root[data-pin][data-motion-active] .pm-gallery[data-gallery-fallback] .pm-gallery-sticky {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+:root[data-pin][data-motion-active] .pm-gallery[data-gallery-fallback] .pm-gallery-track {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  will-change: auto;
+  transform: none !important;
 }
 
 /* ---------------------------------------------------------- VelocityMarquee */

@@ -54,14 +54,16 @@ export function detectQuality(signals: DeviceSignals, profile: MotionProfile): G
   return "high"
 }
 
-export function qualitySettings(quality: GraphicsQuality, profile: MotionProfile, signals: Pick<DeviceSignals, "finePointer" | "width"> = {}): QualitySettings {
+export function qualitySettings(quality: GraphicsQuality, profile: MotionProfile, signals: Pick<DeviceSignals, "finePointer" | "width" | "webgl"> = {}): QualitySettings {
   const caps = profile.capabilities
   const wide = (signals.width ?? 1280) >= PIN_MIN_WIDTH
+  // Audit M5: WebGL needs the profile capability AND the detected support.
+  const webgl = caps.webgl && signals.webgl !== false
   switch (quality) {
     case "high":
-      return { quality, webgl: caps.webgl, dprMax: 2, particles: 1, pin: caps.pin && wide, smoothScroll: caps.smoothScroll && Boolean(signals.finePointer) }
+      return { quality, webgl, dprMax: 2, particles: 1, pin: caps.pin && wide, smoothScroll: caps.smoothScroll && Boolean(signals.finePointer) }
     case "balanced":
-      return { quality, webgl: caps.webgl, dprMax: 1.25, particles: 0.5, pin: caps.pin && wide, smoothScroll: caps.smoothScroll && Boolean(signals.finePointer) }
+      return { quality, webgl, dprMax: 1.25, particles: 0.5, pin: caps.pin && wide, smoothScroll: caps.smoothScroll && Boolean(signals.finePointer) }
     case "lightweight":
       return { quality, webgl: false, dprMax: 1, particles: 0.25, pin: false, smoothScroll: false }
     default:
