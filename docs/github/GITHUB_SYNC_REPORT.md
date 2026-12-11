@@ -92,7 +92,7 @@ Nouveaux : `features/github/server/*` (12 modules), `features/projects/domain/ed
 `vercel.json`, `.env.example`, `docs/github/*`, tests.
 
 Modifiés : `prisma/schema.prisma`, `features/media/server/storage.js`, `features/projects/domain/presentation.js`, `features/projects/server/db.js`,
-`lib/actions/{projects,project-images,media,settings}.js`, `storage-server/{server.js,docker-compose.yml}`,
+`features/projects/actions/{projects,images}.js`, `features/{media,settings}/actions.js`, `storage-server/{server.js,docker-compose.yml}`,
 `app/admin/_ui/primitives.jsx` (contrastes), pages admin (tableau de bord, paramètres, réalisations,
 éditeur, captures), `app/[locale]/work/[slug]/page.jsx`, `tests/projects.test.mjs`, `README.md`,
 `.gitignore`, `package.json` (script `test:integration`).

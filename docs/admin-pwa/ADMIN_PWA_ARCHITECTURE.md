@@ -26,12 +26,13 @@ public/admin/
 ├── sw.js                              Service Worker (scope /admin)
 └── icons/                             Icônes générées (scripts/pwa-icons.mjs)
 
-lib/
-├── pwa/        config.js (manifest, scope), attention.js + badge.js (compteurs réels), image-prep.js
-├── push/       endpoint.js (validation, SSRF), messages.js (textes génériques), send.js (VAPID), github-events.js
-├── auth/       session.js (JWT, durée, révocation), current-user.js, safe-next.js, logout.js
-├── actions/push.js                    Server Actions des abonnements
-└── db/push.js                         Liste des appareils
+shared/pwa/config.js                   Manifest, scope, icônes (source unique)
+features/notifications/
+├── domain/     endpoint.js (validation, SSRF), messages.js (textes génériques), badge.js (compteur pur)
+├── server/     send.js (VAPID), attention.js (compteurs réels), github-events.js, subscriptions.js (appareils)
+└── actions.js                         Server Actions des abonnements
+features/media/client/image-prep.js    Préparation des photos sur l'appareil
+server/auth/    session.js (JWT, durée, révocation), current-user.js, safe-next.js, logout.js
 ```
 
 ## Manifest et scope

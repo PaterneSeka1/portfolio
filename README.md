@@ -11,8 +11,15 @@ Portfolio professionnel de Paterne SEKA (Full-Stack Engineer — applications m�
 
 ## Structure du dépôt
 
-- `app/` — routes, layouts et composants Next.js du site et de l’administration.
-- `lib/` — logique métier, accès aux données, validations et intégrations.
+- `app/` — routage Next.js : pages, layouts, routes API et composants propres à une page.
+- `features/` — une fonctionnalité par dossier (`projects`, `github`, `ai`, `media`, `appearance`,
+  `profile`, `content`, `messages`, `settings`, `notifications`, `dashboard`), découpée en
+  `domain/` (règles pures), `server/` (Prisma, fournisseurs), `actions` (Server Actions),
+  `components/` et `data/` (contenu de départ du seed).
+- `shared/` — briques sans métier : `motion/` (Motion Kit), `ui/`, `i18n/`, `seo/`, `format/`,
+  `forms/`, `pwa/`, `analytics/`.
+- `server/` — socle serveur : Prisma et client généré (`server/db`), authentification,
+  sécurité (limitation de débit, chiffrement), fetch sortant protégé.
 - `prisma/` — schéma, migrations et données de départ.
 - `public/` — ressources statiques servies par Next.js.
 - `scripts/` — outils de capture, de profilage et de génération.
@@ -194,7 +201,7 @@ médias, galeries projets) passent par un petit service de stockage séparé —
    pendant le build Vercel.)
 
    ⚠️ Le seed **remplace** projets, expertises, compétences et expériences par le contenu de
-   `lib/data/*` (le profil et les réglages SEO sont mis à jour) et **réinitialise le mot de passe
+   `features/*/data/*` (le profil et les réglages SEO sont mis à jour) et **réinitialise le mot de passe
    admin** avec `ADMIN_PASSWORD`. Exportez d'abord vos données depuis `/admin/parametres` si vous
    avez modifié du contenu dans l'admin. Pour une base existante, `prisma migrate deploy` suffit :
    les migrations conservent le contenu (l'ancien « publié » devient le statut *Publié*).

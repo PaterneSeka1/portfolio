@@ -1,6 +1,6 @@
 # Captures avant / après
 
-Captures réalisées avec Playwright (Chrome installé localement) sur une **base de test jetable**, alimentée par le contenu public du dépôt (`lib/data`) et par quelques données **fictives** de démonstration (dépôt GitHub « compte-fictif/demo-portfolio », exécution IA simulée). Aucune donnée de production, aucun fournisseur réel.
+Captures réalisées avec Playwright (Chrome installé localement) sur une **base de test jetable**, alimentée par le contenu public du dépôt (dossiers `data/` des fonctionnalités) et par quelques données **fictives** de démonstration (dépôt GitHub « compte-fictif/demo-portfolio », exécution IA simulée). Aucune donnée de production, aucun fournisseur réel.
 
 - **Avant** : commit `a658261` (dépendances à jour, avant les lots de la refonte).
 - **Après** : branche `refonte/fiabilite-admin-evenements`.

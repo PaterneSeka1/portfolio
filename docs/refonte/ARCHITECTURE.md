@@ -1,23 +1,56 @@
 # Architecture après la refonte
 
-Le dépôt reste un **monolithe modulaire Next.js + Prisma** : pas de backend supplémentaire, pas de Redis. La logique métier nouvelle ou extraite vit dans `features/`, organisée par domaine et par couche.
+Le dépôt reste un **monolithe modulaire Next.js + Prisma** : pas de backend supplémentaire, pas de Redis. Le dossier `lib/` a disparu ; chaque module appartient à l’une des quatre zones suivantes.
+
+| Zone | Contenu | Peut importer |
+|---|---|---|
+| `app/` | Routage Next.js : pages, layouts, routes API, composants propres à une page ou au site public (`app/_components`), interface d’administration (`app/admin`). | tout |
+| `features/<domaine>/` | Une fonctionnalité : règles, accès aux données, actions, composants. | `shared/`, `server/`, `domain/` et `server/` d’une autre fonctionnalité |
+| `shared/` | Briques sans métier : Motion Kit (`motion/`), primitives d’interface et bento (`ui/`), i18n, SEO et JSON-LD, formats de date, champs de formulaire, configuration PWA, suivi analytique, types. | `shared/` |
+| `server/` | Socle serveur : Prisma et client généré (`db/`), authentification et sessions (`auth/`), limitation de débit et chiffrement (`security/`), fetch sortant protégé et adresse cliente (`http/`). | `server/`, `shared/` |
+
+Une fonctionnalité suit toujours le même découpage, sans dossier vide :
 
 ```
 features/<domaine>/
-  domain/      fonctions pures, sans I/O, testées par node --test
-  server/      services serveur (Prisma, fournisseurs) appelés par les actions et les pages
-  components/  composants React du domaine
+  domain/      règles pures, sans I/O ni React/Next/Prisma ; testées par node --test
+  server/      services serveur : Prisma, fournisseurs externes, stockage
+  actions.js   Server Actions ("use server") ; actions/ quand il y en a plusieurs
+  components/  composants React propres au domaine
+  client/      utilitaires navigateur (par exemple préparation des photos)
+  data/        contenu de départ utilisé par le seed
 ```
 
 | Domaine | Rôle |
 |---|---|
-| `projects` | Formulaire (`project-form`), révisions et captures (`revision-images`), écritures atomiques (`project-writes` : brouillon, sauvegarde, publication, abandon, restauration), contrôleur de sauvegarde côté client (`useProjectSave`). |
-| `ai` | Propositions champ par champ (`domain/proposals`), exécutions persistées (`server/project-ai`), traduction bornée (`server/translation`), panneau de revue (`components/AiProposalsPanel`). |
-| `appearance` | Calendrier, Pâques, fuseaux, résolveur, registre des thèmes (`domain/`), configuration, cache et validation (`server/`), calque public et décors (`components/`). |
-| `media` | Inventaire des références de fichiers et suppression conditionnelle (`server/references`). |
-| `settings` | Plan d’import vérifié avant application (`domain/import-plan`). |
+| `projects` | Présentation et règles éditoriales, validation, formulaire, révisions et captures (`domain/`) ; écritures atomiques, lecture publique, requêtes (`server/`) ; actions fiche et captures (`actions/`) ; contrôleur de sauvegarde (`components/useProjectSave`). |
+| `github` | Normalisation, qualification, README, détection de pile, préremplissage (`domain/`) ; client API, OAuth, comptes, découverte, synchronisation, webhooks, requêtes (`server/`) ; actions d’administration. |
+| `ai` | Propositions champ par champ (`domain/proposals`) ; brouillon de fiche depuis un dépôt (`server/project-draft`), fournisseur Groq, exécutions persistées (`server/project-ai`), traduction bornée ; actions d’exécution et de traduction ; panneau de revue. |
+| `media` | URL publiques sûres côté client (`domain/media-url`) ; jetons d’aperçu, stockage, requêtes, inventaire des références (`server/`) ; préparation des photos (`client/`). |
+| `appearance` | Calendrier, Pâques, fuseaux, résolveur, registre des thèmes, script de démarrage (`domain/`) ; configuration et vue d’administration (`server/`) ; calque public, décors et styles (`components/`, `appearance.css`). |
+| `notifications` | Validation des abonnements, textes génériques, compteur de badge (`domain/`) ; envoi Web Push, compteurs d’attention, évènements GitHub, appareils (`server/`). |
+| `profile`, `content` | Profil d’une part ; expériences, expertises et compétences d’autre part : validation, requêtes, actions, contenu de départ. |
+| `messages` | Validation du formulaire de contact, enregistrement et lecture des messages. |
+| `settings` | Plan d’import vérifié avant application, réglages, export et import. |
+| `dashboard` | Agrégats du tableau de bord d’administration. |
 
-Les **actions serveur** restent dans `lib/actions/` (`"use server"`), comme adaptateurs fins : authentification (`requireAdmin`), validation, appel du service, revalidation, messages en français. Les pages de `app/` ne contiennent pas de règles métier.
+Les **actions serveur** sont des adaptateurs fins : authentification (`requireAdmin`), validation, appel du service, revalidation, messages en français. Les pages de `app/` ne contiennent pas de règles métier.
+
+### Imports
+
+- Entre zones ou entre fonctionnalités : alias `@/` (par exemple `@/server/db/prisma.js`). À l’intérieur d’une même fonctionnalité ou d’un même dossier de `shared/` ou `server/` : chemins relatifs.
+- `node --test` résout l’alias grâce à `tests/support/register-alias.mjs` (chargé par `npm test`) ; tsx, Next et Playwright lisent les `paths` de `tsconfig.json`. Les scripts lancés directement par `node` (`scripts/`) gardent des chemins relatifs.
+- Les modules importés par les tests unitaires gardent l’extension explicite (`.js`, `.ts`), exigée par Node.
+
+### Garde-fous automatiques
+
+`tests/architecture.test.mjs` échoue si :
+
+- un module `"use client"` atteint, même indirectement, `server/`, un dossier `features/*/server/`, Prisma ou un module Node (une Server Action importée par un client n’est pas suivie : elle devient une référence) ;
+- un module `domain/` importe React, Next, Prisma, un module Node, un service serveur ou un composant ;
+- une fonctionnalité importe les `components/` ou `client/` d’une autre ;
+- `shared/` ou `server/` importent `features/` ou `app/` ;
+- le dossier `lib/` réapparaît.
 
 ## Invariants principaux
 
@@ -35,4 +68,4 @@ Les **actions serveur** restent dans `lib/actions/` (`"use server"`), comme adap
 
 ## Ce qui n’a pas été migré
 
-La migration progressive vers TypeScript strict des contrats critiques, demandée par le cahier des charges, **n’est pas faite** : les nouveaux modules sont en JavaScript documenté par JSDoc et vérifié par `tsc` (`checkJs` n’est pas activé globalement). De même, `lib/` contient encore des services historiques (synchronisation GitHub, authentification, stockage) qui n’ont pas été déplacés dans `features/`.
+La migration progressive vers TypeScript strict des contrats critiques, demandée par le cahier des charges, **n’est pas faite** : les nouveaux modules sont en JavaScript documenté par JSDoc et vérifié par `tsc` (`checkJs` n’est pas activé globalement). Les composants des pages publiques (`app/_components`) et de l’administration (`app/admin`) restent dans `app/` : ils ne servent qu’à une route et les déplacer n’apporterait rien d’autre qu’un changement de chemin.

@@ -4,7 +4,7 @@
 |---|---|---|
 | `npm run lint` | ESLint (dont les règles React Hooks) | — |
 | `npm run typecheck` | `tsc --noEmit` | — |
-| `npm test` | Tests unitaires `node --test` : règles éditoriales, révisions et captures, sécurité (SSRF, JSON-LD, sessions, URL GitHub), import, traduction, propositions IA, calendrier et résolveur des thèmes, contraste des palettes, motion | aucune |
+| `npm test` | Tests unitaires `node --test` : règles éditoriales, révisions et captures, sécurité (SSRF, JSON-LD, sessions, URL GitHub), import, traduction, propositions IA, calendrier et résolveur des thèmes, contraste des palettes, motion, frontières d’architecture (`tests/architecture.test.mjs`). L’alias `@/` est résolu par `tests/support/register-alias.mjs` | aucune |
 | `npm run test:integration` | Révisions concurrentes, captures en attente, restauration, limitation de débit, bail des webhooks, exécutions IA avec fournisseurs simulés, apparence, moteur de synchronisation GitHub (faux GitHub) | **`TEST_DATABASE_URL` uniquement** |
 | `npm run build` | Build de production | lecture seule au rendu |
 | `npm run test:e2e` | Playwright + axe sur le site construit | base locale |

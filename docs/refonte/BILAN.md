@@ -11,6 +11,9 @@ Branche : `refonte/fiabilite-admin-evenements`, à partir de `main` (`4ff72ee`).
 | `ed18bf5` | Animations : corrections M1, M3 à M6 |
 | `5cfdea8` | Thèmes événementiels administrables, et M2 |
 | `33f5756` | CI, documentation, captures |
+| `cbb1aa0` | Réorganisation : `lib/` réparti entre `server/`, `shared/` et `features/` |
+| `f72c87c` | Réorganisation : Motion Kit dans `shared/motion`, test d’architecture |
+| `868f4f1` | Réorganisation : styles des thèmes événementiels dans `features/appearance` |
 
 ## Correspondance avec l’audit
 
@@ -45,9 +48,9 @@ Toutes sur la machine locale, dernières exécutions sur l’état final de la b
 
 - `npm run lint` : aucun problème ;
 - `npm run typecheck` : aucune erreur ;
-- `npm test` : 167 tests réussis, 0 échec (132 au départ) ;
+- `npm test` : 172 tests réussis, 0 échec (132 au départ ; dont 5 tests d’architecture) ;
 - `npm run test:integration` sur la base jetable : 16 réussis, 1 ignoré (clés VAPID absentes), 0 échec ;
-- `npm run build` (variables de test, fournisseurs non configurés) : réussi, sans avertissement ;
+- `npm run build` (variables de test, fournisseurs non configurés) : réussi ; seul avertissement, la dépréciation de `module.register()` émise par la chaîne Next sous Node 26, déjà présente sur `main` ;
 - captures Playwright avant/après sur la base jetable : voir [CAPTURES.md](CAPTURES.md). Elles ont révélé un vrai défaut (le site public plantait dès qu’un thème était actif, à cause d’une fonction appelée par le serveur depuis un module client) ; il est corrigé et couvert par un test.
 
 ## Non exécuté ou non livré
@@ -58,7 +61,7 @@ Toutes sur la machine locale, dernières exécutions sur l’état final de la b
 - **Enrichissement des animations** au-delà des corrections et des décors événementiels : non fait.
 - **Lot 3, administration** : pagination et recherche côté serveur (projets, messages, médiathèque au-delà de 60 éléments), tableau de bord des exécutions IA ou synchronisations bloquées, SEO anglais éditable, page de santé des intégrations : non faits.
 - **TypeScript strict** pour les contrats critiques : non fait (JSDoc vérifié par `tsc`).
-- **Réorganisation complète de `lib/`** : partielle (nouveaux domaines dans `features/` ; synchronisation GitHub, authentification et stockage restent dans `lib/`).
+- **Réorganisation** : `lib/` a disparu (voir [ARCHITECTURE.md](ARCHITECTURE.md)) ; les composants de pages (`app/_components`, `app/admin`) restent volontairement dans `app/`. Après les déplacements, seule une capture (accueil avec thème de Noël forcé) a été refaite et comparée ; la suite E2E n’a pas été relancée.
 - **Navigation au clavier dans la galerie épinglée** : non vérifiée.
 - **Test d’intégration de l’annulation de synchronisation** : non écrit (le comportement est couvert indirectement par les tests existants du verrou).
 

@@ -95,7 +95,7 @@ l'administration (`app/admin/layout.jsx`). Détails : [`ADMIN_PWA_ARCHITECTURE.m
 Nouveaux : `app/admin/_pwa/*`, `app/admin/admin.css`, `app/admin/manifest.webmanifest/route.js`,
 `app/admin/deconnexion/route.js`, `app/admin/session-terminee/route.js`,
 `app/admin/(dashboard)/projets/[id]/apercu/*`, `app/admin/(dashboard)/parametres/{PushSettings,ApplicationPanel,RevokeSessions}.jsx`,
-`lib/pwa/*`, `lib/push/*`, `features/notifications/actions.js`, `features/notifications/server/subscriptions.js`, `server/auth/{safe-next,logout}.js`,
+`shared/pwa/config.js`, `features/notifications/{domain,server}/*`, `features/media/client/image-prep.js`, `features/notifications/actions.js`, `features/notifications/server/subscriptions.js`, `server/auth/{safe-next,logout}.js`,
 `public/admin/sw.js`, `public/admin/icons/*`, `scripts/pwa-icons.mjs`,
 `prisma/migrations/20261128090000_admin_pwa/`, `tests/admin-pwa/*`, `tests/e2e/admin-pwa.spec.ts`,
 `tests/integration/push.integration.mjs`, `docs/admin-pwa/*`.
