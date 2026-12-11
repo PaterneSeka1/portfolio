@@ -7,7 +7,12 @@ Cette page sert de point d’entrée pour la documentation du dépôt.
 - [README du dépôt](../README.md) — installation, développement, tests et déploiement.
 - [Prompt d’origine du portfolio](project/ORIGINAL_PROMPT.md) — brief initial du projet.
 
-## Fonctionnalités
+## Guides actuels (refonte de décembre 2026)
+
+- [Refonte](refonte/README.md) — bilan, architecture, migrations et retour arrière, parcours GitHub + IA,
+  calendrier des thèmes, stockage, tests, captures avant/après.
+
+## Fonctionnalités (briefs et rapports historiques)
 
 - [Motion](motion/ANIMATIONS.md) — cahier des charges initial.
 - [Motion V2](motion/ANIMATIONS_V2.md) — brief de la phase Creative Showcase et du Motion Kit V2.

@@ -1,0 +1,59 @@
+# Intégration continue : lint, types, tests unitaires, migrations et tests
+# d'intégration sur une base PostgreSQL jetable, puis build de production.
+# Aucun secret réel : fournisseurs (IA, e-mail, stockage, GitHub) non configurés.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: portfolio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d portfolio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base jetable du job : la seule que les tests d'intégration acceptent.
+      DATABASE_URL: postgresql://test:test@127.0.0.1:5432/portfolio_test
+      TEST_DATABASE_URL: postgresql://test:test@127.0.0.1:5432/portfolio_test
+      SESSION_SECRET: ci-session-secret-factice-0123456789abcdef
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migrations (base jetable)
+        run: npx prisma migrate deploy
+      - name: Tests d'intégration (base jetable)
+        run: npm run test:integration
+      - run: npm run build
+      - name: Audit des dépendances de production (informatif)
+        run: npm audit --omit=dev || true

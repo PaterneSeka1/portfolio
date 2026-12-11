@@ -33,7 +33,7 @@ const form = (entries) => {
   return data
 }
 
-// ── S02 : cases à cocher ─────────────────────────────────────────────────────
+// ── ADM-01 : cases à cocher ─────────────────────────────────────────────────────
 
 test("an unchecked toggle rendered in the form is read as false", () => {
   assert.equal(readCheckbox(form([[CHECKBOX_PRESENT, "showScreenshots"]]), "showScreenshots", true), false)
@@ -85,7 +85,7 @@ test("a token without version is only accepted for an account never revoked", ()
   assert.equal(isSessionRevoked({ iat: 100, version: null }, { sessionVersion: 1, sessionsRevokedAt: null }), true)
 })
 
-// ── S10 : URL de l'API GitHub ────────────────────────────────────────────────
+// ── S07 : URL de l'API GitHub ────────────────────────────────────────────────
 
 test("GitHub API URLs keep the configured origin and base path", () => {
   assert.equal(resolveApiUrl("/user/repos?per_page=100", "https://api.github.com"), "https://api.github.com/user/repos?per_page=100")
@@ -229,7 +229,7 @@ test("filling an empty field and replacing a written one are distinguished", () 
   assert.equal(patch.en.title, "Title")
 })
 
-// ── ADM-03 : import vérifié avant application ────────────────────────────────
+// ── S10 : import vérifié avant application ────────────────────────────────
 
 test("unknown formats and foreign files are refused", () => {
   assert.equal(planImport({ format: 9, projects: [] }).ok, false)

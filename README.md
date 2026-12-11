@@ -132,10 +132,23 @@ Site public : http://localhost:3000 — Administration : http://localhost:3000/a
 npm run lint
 npm run typecheck
 npm test        # tests unitaires (node:test, sans dépendance) : helpers projets, SEO, analytics, parité FR/EN, GitHub, règles éditoriales
-npm run test:integration   # moteur de synchronisation GitHub contre une base LOCALE jetable (faux GitHub, aucun appel réseau)
+npm run test:integration   # base LOCALE jetable obligatoire : TEST_DATABASE_URL (≠ DATABASE_URL), voir docs/refonte/TESTS.md
 npm run build
 npm run test:e2e           # Playwright + axe (base locale ; parcours admin : ADMIN_EMAIL/ADMIN_PASSWORD ; PWA : tests/e2e/admin-pwa.spec.ts)
 ```
+
+## Refonte de décembre 2026
+
+Fiabilité des révisions et des captures, confidentialité, parcours GitHub + IA avec revue champ par champ,
+thèmes événementiels programmables (*Admin › Apparence*), corrections d’animations, CI versionnée.
+Guides, migrations, retour arrière, captures et bilan : [`docs/refonte/`](docs/refonte/README.md).
+
+## Thèmes événementiels
+
+*Admin › Apparence* : Noël, Nouvel An, Pâques (calculée chaque année) et événements personnalisés,
+selon un calendrier explicite (fuseau `Africa/Abidjan` par défaut, début inclus, fin exclue).
+L’identité du site ne change pas ; seuls l’accent, un décor discret, un badge et un message traduit
+varient. Les événements fournis sont en brouillon. Voir [`docs/refonte/CALENDRIER_THEMES.md`](docs/refonte/CALENDRIER_THEMES.md).
 
 ## Synchronisation GitHub des réalisations
 

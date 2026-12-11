@@ -22,8 +22,8 @@ after(async () => {
   if (skip || !prisma) return
   await prisma.appearanceEvent.deleteMany({ where: { slug: { startsWith: "zz-app-" } } })
   if (savedSettings) {
-    const { id, updatedAt: _updatedAt, ...rest } = savedSettings
-    await prisma.appearanceSettings.update({ where: { id }, data: rest })
+    const { timezone, mode, overrideTheme, overrideEventId, overrideUntil } = savedSettings
+    await prisma.appearanceSettings.update({ where: { id: "site" }, data: { timezone, mode, overrideTheme, overrideEventId, overrideUntil } })
   }
   service.resetAppearanceCache()
   await prisma.$disconnect()

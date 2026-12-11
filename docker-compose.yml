@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: portfolio
       POSTGRES_DB: portfolio
     ports:
-      - "5436:5432"
+      # Local only (audit S15): never published on every host interface.
+      - "127.0.0.1:5436:5432"
     volumes:
       - paterne_portfolio_db_data:/var/lib/postgresql/data
 
