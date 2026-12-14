@@ -53,3 +53,14 @@ test("remoteImageProps keeps the optimiser only for the configured storage host"
     else process.env.NEXT_PUBLIC_IMAGE_HOST = previous
   }
 })
+
+test("an export with an SEO description over the recommended length stays importable, with a warning", async () => {
+  const { planImport } = await import("@/features/settings/domain/import-plan.js")
+  const long = "x".repeat(180)
+  const plan = planImport({ format: 2, skills: [], settings: { seoTitle: "Titre", seoDescription: long } })
+  assert.equal(plan.ok, true, plan.errors.join(" "))
+  assert.equal(plan.data.settings.seoDescription, long)
+  assert.ok(plan.warnings.some((warning) => warning.includes("180 caractères")))
+  const tooLong = planImport({ format: 2, skills: [], settings: { seoDescription: "x".repeat(501) } })
+  assert.equal(tooLong.ok, false)
+})
