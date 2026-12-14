@@ -4,7 +4,8 @@
  *
  * Field kinds:
  *   text  -> string
- *   lines -> string[] (one item per line)
+ *   lines -> string[] (one item per line). With `list`, the editor shows one input per item
+ *            (app/admin/_ui/ListField.jsx) and still sends one item per line.
  *   csv   -> string[] (comma separated)
  */
 export const lines = (value) =>
@@ -62,11 +63,11 @@ export const CASE_STUDY_FIELDS = [
   { key: "headline", kind: "text", group: "story", label: "Titre métier", description: "Le problème résolu, avant le nom du produit. Ex. « Digitalisation de la gestion RH ».", rows: 1 },
   { key: "context", kind: "text", group: "story", label: "Contexte", description: "Pour qui, dans quel cadre. Évitez tout détail interne sensible.", rows: 2 },
   { key: "problem", kind: "text", group: "story", label: "Problème", description: "Ce qui ne fonctionnait pas ou manquait, en langage métier.", rows: 2 },
-  { key: "objectives", kind: "lines", group: "story", label: "Objectifs", description: "Un objectif par ligne.", rows: 3 },
-  { key: "constraints", kind: "lines", group: "story", label: "Contraintes", description: "Une contrainte par ligne (données sensibles, délais, existant…).", rows: 2 },
+  { key: "objectives", kind: "lines", group: "story", label: "Objectifs", description: "Ce que le projet devait permettre, un objectif par élément.", rows: 3, list: { item: "Objectif", add: "Ajouter un objectif" } },
+  { key: "constraints", kind: "lines", group: "story", label: "Contraintes", description: "Données sensibles, délais, existant… une contrainte par élément.", rows: 2, list: { item: "Contrainte", add: "Ajouter une contrainte" } },
   { key: "solution", kind: "text", group: "solution", label: "Solution", description: "Ce que la solution permet, compréhensible par un non-développeur.", rows: 3 },
   { key: "highlights", kind: "lines", group: "solution", label: "Points clés", description: "2 à 4 forces techniques ou métier, très courtes (ex. « Messagerie en temps réel », « Droits par rôle et par BU »). Affichées sur la carte, le projet à la une et en tête de l'étude de cas. Faits vérifiables uniquement.", rows: 4 },
-  { key: "features", kind: "lines", group: "solution", label: "Fonctionnalités principales", description: "Une par ligne. Sans points clés renseignés, les trois premières apparaissent sur la carte du projet.", rows: 4 },
+  { key: "features", kind: "lines", group: "solution", label: "Fonctionnalités principales", description: "Une fonctionnalité par élément, dans l'ordre d'importance. Sans points clés renseignés, les trois premières apparaissent sur la carte du projet.", rows: 4, list: { item: "Fonctionnalité", add: "Ajouter une fonctionnalité" } },
   { key: "users", kind: "lines", group: "solution", label: "Utilisateurs", description: "Un profil par ligne.", rows: 2 },
   { key: "role", kind: "lines", group: "role", label: "Mon rôle", description: "Ce que vous avez fait personnellement, une responsabilité par ligne. Ne vous attribuez pas le travail des autres.", rows: 3 },
   { key: "collaboration", kind: "text", group: "role", label: "Collaboration", description: "Qui a fait quoi (ex. briques IA conçues avec les ingénieurs IA).", rows: 2 },

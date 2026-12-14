@@ -19,7 +19,8 @@ const labelOf = (form, name) => {
   const element = form.elements.namedItem(name)
   const id = element?.id
   const label = id ? form.querySelector(`label[for="${CSS.escape(id)}"]`) : null
-  return (label?.textContent || name).replace(/\s*\(facultatif\)\s*$/i, "").trim()
+  // Structured lists (ListField) carry their label on the hidden field.
+  return (element?.dataset?.label || label?.textContent || name).replace(/\s*\(facultatif\)\s*$/i, "").trim()
 }
 
 /**

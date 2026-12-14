@@ -18,6 +18,7 @@ import {
   cx,
 } from "../../_ui/primitives"
 import TagInput from "../../_ui/TagInput"
+import ListField from "../../_ui/ListField"
 import { discardPendingRevisionAction, restorePreviousRevisionAction, saveProjectAction } from "@/features/projects/actions/projects"
 import { clearReviewReasonAction } from "@/features/github/actions"
 import AiProposalsPanel from "../../../../features/ai/components/AiProposalsPanel"
@@ -80,10 +81,25 @@ const GROUP_TITLES = {
   outcome: { title: "Résultat & décisions", description: "Les sections vides ne s'affichent pas sur le site." },
 }
 
-function CaseStudyGroup({ group, values, prefix = "cs_" }) {
+function CaseStudyGroup({ group, values, prefix = "cs_", onEdit }) {
   return CASE_STUDY_FIELDS.filter((field) => field.group === group).map((field) => {
     const name = `${prefix}${field.key}`
     const defaultValue = formatField(field.kind, values?.[field.key])
+    // French lists are edited item by item; the English version keeps plain text (filled by AutoTranslate).
+    if (field.list && prefix === "cs_") {
+      return (
+        <ListField
+          key={name}
+          name={name}
+          label={field.label}
+          description={field.description}
+          defaultValue={defaultValue}
+          itemLabel={field.list.item}
+          addLabel={field.list.add}
+          onChange={onEdit}
+        />
+      )
+    }
     return field.rows === 1 ? (
       <TextInput key={name} name={name} label={field.label} description={field.description} defaultValue={defaultValue} optional />
     ) : (
@@ -517,7 +533,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
             <p className="-mt-1 mb-2 text-xs text-navy/65">Indépendant de la catégorie technique. Plusieurs choix possibles.</p>
             <div className="flex flex-wrap gap-2">
               {PROJECT_CONTEXTS.map((context) => (
-                <label key={context.value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/30">
+                <label key={context.value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-checked:border-accent has-checked:bg-accent/5 has-focus-visible:ring-2 has-focus-visible:ring-accent/30">
                   <input
                     type="checkbox"
                     name="contexts"
@@ -540,7 +556,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
 
         {["role", "story", "solution", "architecture"].map((group) => (
           <FormSection key={group} id={group} title={GROUP_TITLES[group].title} description={GROUP_TITLES[group].description} {...sectionProps(group)}>
-            <CaseStudyGroup group={group} values={cs} />
+            <CaseStudyGroup group={group} values={cs} onEdit={markDirty} />
           </FormSection>
         ))}
 
@@ -564,7 +580,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
         </FormSection>
 
         <FormSection id="outcome" title={GROUP_TITLES.outcome.title} description={GROUP_TITLES.outcome.description} {...sectionProps("outcome")}>
-          <CaseStudyGroup group="outcome" values={cs} />
+          <CaseStudyGroup group="outcome" values={cs} onEdit={markDirty} />
         </FormSection>
 
         <section id="media" className="scroll-mt-36 lg:scroll-mt-24" {...sectionProps("media")}>

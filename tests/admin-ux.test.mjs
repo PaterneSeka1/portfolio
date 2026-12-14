@@ -64,3 +64,19 @@ test("an export with an SEO description over the recommended length stays import
   const tooLong = planImport({ format: 2, skills: [], settings: { seoDescription: "x".repeat(501) } })
   assert.equal(tooLong.ok, false)
 })
+
+test("structured lists keep the stored format: one item per line, round trip with lines()", async () => {
+  const { serializeItems, moveItem, insertItems, cleanItem } = await import("@/shared/forms/list-items.js")
+  const { parseField, formatField } = await import("@/shared/forms/form-fields.js")
+  const stored = ["Centraliser les dossiers RH", "Réduire les saisies en double"]
+  const texts = parseField("lines", formatField("lines", stored))
+  assert.deepEqual(texts, stored)
+  assert.equal(serializeItems(["  a ", "", "b\nc", "   "]), "a\nb c")
+  assert.deepEqual(parseField("lines", serializeItems(texts)), stored)
+  assert.equal(cleanItem("x\r\ny"), "x y")
+  assert.deepEqual(moveItem(["a", "b", "c"], 2, -1), ["a", "c", "b"])
+  const list = ["a"]
+  assert.equal(moveItem(list, 0, -1), list)
+  assert.deepEqual(insertItems(["a", "", "d"], 1, ["b", "c"], true), ["a", "b", "c", "d"])
+  assert.deepEqual(insertItems(["a", "d"], 0, ["b"]), ["a", "b", "d"])
+})
