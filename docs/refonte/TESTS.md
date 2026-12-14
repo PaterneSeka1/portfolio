@@ -24,6 +24,10 @@ docker rm -f portfolio_test_db
 
 Les fixtures sont fictives (préfixes `zz-fiab-`, `zz-app-`, identifiants `990…`) et supprimées en fin de test.
 
+## Sans Docker : base PGlite
+
+Quand Docker n’est pas disponible, une base PostgreSQL embarquée (paquets `@electric-sql/pglite` et `@electric-sql/pglite-socket`, installés **hors du dépôt**) peut servir de base jetable locale : serveur sur `127.0.0.1`, puis `prisma migrate deploy` et le seed avec des identifiants de test. Elle est mono-processus : lancer la suite E2E avec `--workers=1` ou `2`, sinon des délais dépassés apparaissent sans lien avec le code.
+
 ## Intégration continue
 
 `.github/workflows/ci.yml` exécute lint, types, tests unitaires, migrations et tests d’intégration sur un service PostgreSQL éphémère, puis le build, sans aucun secret réel.
