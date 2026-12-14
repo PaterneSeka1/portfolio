@@ -78,7 +78,9 @@ function ImportPanel() {
   const [confirming, setConfirming] = useState(false)
   const [mode, setMode] = useState("preview")
   const formRef = useRef(null)
-  const preview = state?.preview ? state : null
+  // The plan shown and the "Importer" button belong to the file that was checked, not to a newer choice.
+  const [checkedFile, setCheckedFile] = useState(null)
+  const preview = state?.preview && checkedFile === file ? state : null
 
   useEffect(() => {
     if (!state?.at || state.preview) return
@@ -89,17 +91,23 @@ function ImportPanel() {
     }
   }, [state, router])
 
+  const [, startImport] = useTransition()
+  /**
+   * Sends the file kept in state, not the form: React resets a form after each action, so after
+   * "Vérifier le fichier" the file input is empty and "Importer" would send no file at all.
+   */
   const submit = (value) => {
+    if (!file) return
     setMode(value)
-    // The hidden "mode" input must hold the new value at submission time.
-    const input = formRef.current?.elements.namedItem("mode")
-    if (input) input.value = value
-    formRef.current?.requestSubmit()
+    if (value === "preview") setCheckedFile(file)
+    const data = new FormData()
+    data.set("mode", value)
+    data.set("file", file)
+    startImport(() => formAction(data))
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3">
-      <input type="hidden" name="mode" defaultValue="preview" />
+    <form ref={formRef} onSubmit={(event) => event.preventDefault()} className="space-y-3">
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/60 px-4 py-3 text-sm text-navy/70 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
         <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/65" />
         <span className="min-w-0 flex-1 truncate">{file ? file.name : "Choisir un fichier d'export (.json)"}</span>

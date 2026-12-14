@@ -287,6 +287,9 @@ test("sauvegarde JSON — associations et exclusions restaurées, aucun secret e
   for (const secret of ["accessTokenEnc", "refreshTokenEnc", "github_pat_", "GitHubAccount"]) expect(text).not.toContain(secret)
 
   await page.locator('input[type="file"][name="file"]').setInputFiles({ name: "export.json", mimeType: "application/json", buffer: Buffer.from(text) })
+  // Import in two steps (audit S10): check the file and read the before/after plan, then import.
+  await page.getByRole("button", { name: "Vérifier le fichier" }).click()
+  await expect(page.getByText("Fichier valide. Contenu qui sera remplacé :")).toBeVisible({ timeout: 30_000 })
   await page.getByRole("button", { name: "Importer" }).click()
   await page.getByRole("button", { name: "Remplacer le contenu" }).click()
   await expect(page.getByText(/Import terminé/).first()).toBeVisible({ timeout: 30_000 })
