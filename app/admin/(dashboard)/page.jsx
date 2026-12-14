@@ -105,33 +105,54 @@ function GitHubMini({ github }) {
   )
 }
 
-function QuickActions({ github, missingImages, recentProjects }) {
-  const capturesHref = missingImages[0] ? `/admin/projets/${missingImages[0].id}#media-section` : recentProjects[0] ? `/admin/projets/${recentProjects[0].id}#media-section` : "/admin/projets"
+const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`
+
+/**
+ * Quick actions: one full-width row per action on phones (natural vertical scroll, no carousel),
+ * a grid from 768px. Each row says what it does and, when useful, how much is waiting.
+ */
+function QuickActions({ github, counts, missingImages, recentProjects }) {
+  const lastProject = recentProjects[0]
+  const capturesHref = missingImages[0] ? `/admin/projets/${missingImages[0].id}#media-section` : lastProject ? `/admin/projets/${lastProject.id}#media-section` : "/admin/projets"
   const actions = [
-    { href: capturesHref, label: "Ajouter des captures", icon: ImagePlus },
-    { href: "/admin/projets?vue=detectes", label: "Nouveaux projets", icon: FolderSearch },
-    { href: "/admin/messages", label: "Messages", icon: Inbox },
-    recentProjects[0] && { href: `/admin/projets/${recentProjects[0].id}/apercu`, label: "Prévisualiser", icon: Eye },
-    { href: "/admin/projets/nouveau", label: "Nouvelle réalisation", icon: Plus },
+    { href: "/admin/projets/nouveau", label: "Nouvelle réalisation", description: "Partir d'une fiche vide", icon: Plus, primary: true },
+    {
+      href: capturesHref,
+      label: "Ajouter des captures",
+      description: missingImages.length ? `${plural(missingImages.length, "réalisation", "réalisations")} sans capture` : "Compléter une galerie",
+      icon: ImagePlus,
+    },
+    {
+      href: "/admin/projets?vue=detectes",
+      label: "Examiner les projets détectés",
+      description: !github.hasAccount ? "GitHub non connecté" : github.detected ? `${plural(github.detected, "projet", "projets")} à examiner` : "Aucun nouveau projet",
+      icon: FolderSearch,
+    },
+    { href: "/admin/messages", label: "Lire les messages", description: counts.unread ? `${plural(counts.unread, "message non lu", "messages non lus")}` : "Tout est lu", icon: Inbox },
+    lastProject && { href: `/admin/projets/${lastProject.id}/apercu`, label: "Prévisualiser", description: lastProject.title, icon: Eye },
   ].filter(Boolean)
   return (
     <section aria-labelledby="quick-actions" className="mt-6">
       <h2 id="quick-actions" className="mb-2.5 font-heading text-[15px] font-semibold text-navy">
-        Accès rapides
+        Actions rapides
       </h2>
-      <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [scrollbar-width:none]">
-        {github.hasAccount && (
-          <li className="snap-start">
-            <GitHubSyncButton size="md" variant="secondary" />
-          </li>
-        )}
-        {actions.map((action) => {
+      <ul className="admin-stagger grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {actions.map((action, index) => {
           const Icon = action.icon
           return (
-            <li key={action.label} className="snap-start">
-              <Link href={action.href} className="admin-press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-navy hover:bg-gray-50">
-                <Icon size={16} aria-hidden="true" className="text-accent" />
-                {action.label}
+            <li key={action.label} style={{ "--n": index }}>
+              <Link
+                href={action.href}
+                className="admin-press group flex min-h-16 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 hover:border-gray-300 hover:bg-gray-50"
+              >
+                <span className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", action.primary ? "bg-accent text-white" : "bg-accent/10 text-accent")}>
+                  <Icon size={19} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold leading-snug text-navy">{action.label}</span>
+                  <span className="block truncate text-[13px] text-navy/65">{action.description}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-navy/40 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </li>
           )
@@ -143,7 +164,7 @@ function QuickActions({ github, missingImages, recentProjects }) {
 
 function TodoList({ items }) {
   return (
-    <section aria-labelledby="todo" className="mt-6 lg:mt-0">
+    <section aria-labelledby="todo" className="lg:mt-0">
       <h2 id="todo" className="mb-2.5 font-heading text-[15px] font-semibold text-navy lg:sr-only">
         À traiter
       </h2>
@@ -209,10 +230,6 @@ export default async function AdminDashboard() {
                 <ExternalLink size={16} aria-hidden="true" />
                 Voir le site
               </ButtonLink>
-              <ButtonLink href="/admin/projets/nouveau" variant="primary">
-                <Plus size={16} aria-hidden="true" />
-                Nouvelle réalisation
-              </ButtonLink>
             </>
           }
         />
@@ -226,7 +243,10 @@ export default async function AdminDashboard() {
 
       <InstallCard />
 
-      <div className="lg:mt-6 lg:grid lg:grid-cols-5 lg:gap-6">
+      <QuickActions github={githubData} counts={counts} missingImages={missingImages} recentProjects={recentProjects} />
+
+      {/* Order (phones and desktop): actions, what calls for an action, recent work, GitHub, activity. */}
+      <div className="mt-6 lg:grid lg:grid-cols-5 lg:gap-6">
         <div className="lg:col-span-2">
           <Card className="hidden lg:block" aria-labelledby="todo-desktop">
             <CardHeader id="todo-desktop" title="À traiter" description="Éléments qui attendent une action de votre part." />
@@ -238,122 +258,120 @@ export default async function AdminDashboard() {
             <TodoList items={todo} />
           </div>
         </div>
-        <div className="hidden lg:col-span-3 lg:block">
-          <GitHubDashboardCard data={githubData} className="mt-0" />
-        </div>
-      </div>
-
-      <QuickActions github={githubData} missingImages={missingImages} recentProjects={recentProjects} />
-
-      {/* ---------- Desktop details (mobile keeps only what calls for an action) ---------- */}
-      <div className="mt-6 hidden gap-6 lg:grid lg:grid-cols-5">
-        <Card className="lg:col-span-3" aria-labelledby="recent-messages">
+        <Card className="mt-6 lg:col-span-3 lg:mt-0" aria-labelledby="recent-projects">
           <CardHeader
-            id="recent-messages"
-            title="Derniers messages"
+            id="recent-projects"
+            title="Modifiées récemment"
             actions={
-              <Link href="/admin/messages" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-navy">
-                Tout voir
+              <Link href="/admin/projets" className="-my-2 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent hover:text-navy">
+                Toutes les réalisations
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
             }
           />
-          {recentMessages.length === 0 ? (
-            <EmptyState icon={Inbox} title="Aucun message pour l'instant" text="Les demandes envoyées depuis la page Contact apparaîtront ici." />
+          {recentProjects.length === 0 ? (
+            <EmptyState
+              icon={FolderKanban}
+              title="Aucune réalisation"
+              text="Créez votre première réalisation pour commencer à construire le portfolio."
+              action={
+                <ButtonLink href="/admin/projets/nouveau" variant="primary">
+                  <Plus size={16} aria-hidden="true" />
+                  Créer une réalisation
+                </ButtonLink>
+              }
+            />
           ) : (
             <ul className="divide-y divide-gray-100">
-              {recentMessages.map((message) => (
-                <li key={message.id}>
-                  <Link href={`/admin/messages/${message.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 sm:px-6">
-                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${message.status === "new" ? "bg-accent" : "bg-transparent"}`} />
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate text-sm ${message.status === "new" ? "font-semibold text-navy" : "text-navy/80"}`}>
-                        {message.name}
-                        {message.company && <span className="font-normal text-navy/70"> · {message.company}</span>}
-                      </p>
-                      <p className="truncate text-xs text-navy/70">{message.projectType}</p>
-                    </div>
-                    <span className="shrink-0 text-xs text-navy/70">{formatRelative(message.createdAt)}</span>
-                    {message.status === "new" && <span className="sr-only">(non lu)</span>}
+              {recentProjects.map((project) => (
+                <li key={project.id}>
+                  <Link href={`/admin/projets/${project.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3.5 hover:bg-gray-50 sm:px-6">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{project.title}</span>
+                    {project.featured && (
+                      <Badge tone="accent">
+                        <Star size={11} aria-hidden="true" />
+                        En avant
+                      </Badge>
+                    )}
+                    <StatusBadge status={project.status} />
+                    <span className="w-full text-xs text-navy/70 sm:w-28 sm:text-right">{formatRelative(project.updatedAt)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-
-        <Card className="lg:col-span-2" aria-labelledby="attention">
-          <CardHeader id="attention" title="À compléter" description="Réalisations publiées auxquelles il manque des éléments visibles par les visiteurs." />
-          {attention.length === 0 ? (
-            <EmptyState icon={CheckCircle2} title="Rien à signaler" text="Toutes les réalisations publiées sont complètes." />
-          ) : (
-            <ul className="divide-y divide-gray-100">
-              {attention.map((group) => (
-                <li key={group.key} className="flex gap-3 px-5 py-3.5 sm:px-6">
-                  <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-500" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-navy">
-                      {group.label} <span className="font-normal text-navy/70">· {group.projects.length}</span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-navy/70">{group.hint}</p>
-                    <p className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs">
-                      {group.projects.map((project) => (
-                        <Link key={project.id} href={`/admin/projets/${project.id}`} className="inline-flex min-h-6 items-center text-accent hover:underline">
-                          {project.title}
-                        </Link>
-                      ))}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       </div>
 
-      <Card className="mt-6 hidden lg:block" aria-labelledby="recent-projects">
-        <CardHeader
-          id="recent-projects"
-          title="Modifiées récemment"
-          actions={
-            <Link href="/admin/projets" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-navy">
-              Toutes les réalisations
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          }
-        />
-        {recentProjects.length === 0 ? (
-          <EmptyState
-            icon={FolderKanban}
-            title="Aucune réalisation"
-            text="Créez votre première réalisation pour commencer à construire le portfolio."
-            action={
-              <ButtonLink href="/admin/projets/nouveau" variant="primary">
-                <Plus size={16} aria-hidden="true" />
-                Créer une réalisation
-              </ButtonLink>
-            }
-          />
-        ) : (
-          <ul className="divide-y divide-gray-100">
-            {recentProjects.map((project) => (
-              <li key={project.id}>
-                <Link href={`/admin/projets/${project.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3.5 hover:bg-gray-50 sm:px-6">
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{project.title}</span>
-                  {project.featured && (
-                    <Badge tone="accent">
-                      <Star size={11} aria-hidden="true" />
-                      En avant
-                    </Badge>
-                  )}
-                  <StatusBadge status={project.status} />
-                  <span className="w-full text-xs text-navy/70 sm:w-28 sm:text-right">{formatRelative(project.updatedAt)}</span>
+      <div className="mt-6 gap-6 lg:grid lg:grid-cols-5">
+        {/* Phones: the GitHub status and its sync button sit in the summary at the top. */}
+        <div className="hidden lg:col-span-3 lg:block">
+          <GitHubDashboardCard data={githubData} className="mt-0" />
+        </div>
+        <div className="space-y-6 lg:col-span-2">
+          <Card aria-labelledby="recent-messages">
+            <CardHeader
+              id="recent-messages"
+              title="Derniers messages"
+              actions={
+                <Link href="/admin/messages" className="-my-2 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent hover:text-navy">
+                  Tout voir
+                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+              }
+            />
+            {recentMessages.length === 0 ? (
+              <EmptyState icon={Inbox} title="Aucun message pour l'instant" text="Les demandes envoyées depuis la page Contact apparaîtront ici." />
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {recentMessages.map((message) => (
+                  <li key={message.id}>
+                    <Link href={`/admin/messages/${message.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 sm:px-6">
+                      <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${message.status === "new" ? "bg-accent" : "bg-transparent"}`} />
+                      <div className="min-w-0 flex-1">
+                        <p className={`truncate text-sm ${message.status === "new" ? "font-semibold text-navy" : "text-navy/80"}`}>
+                          {message.name}
+                          {message.company && <span className="font-normal text-navy/70"> · {message.company}</span>}
+                        </p>
+                        <p className="truncate text-xs text-navy/70">{message.projectType}</p>
+                      </div>
+                      <span className="shrink-0 text-xs text-navy/70">{formatRelative(message.createdAt)}</span>
+                      {message.status === "new" && <span className="sr-only">(non lu)</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card aria-labelledby="attention">
+            <CardHeader id="attention" title="À compléter" description="Réalisations publiées auxquelles il manque des éléments visibles par les visiteurs." />
+            {attention.length === 0 ? (
+              <EmptyState icon={CheckCircle2} title="Rien à signaler" text="Toutes les réalisations publiées sont complètes." />
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {attention.map((group) => (
+                  <li key={group.key} className="flex gap-3 px-5 py-3.5 sm:px-6">
+                    <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-500" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-navy">
+                        {group.label} <span className="font-normal text-navy/70">· {group.projects.length}</span>
+                      </p>
+                      <p className="mt-0.5 text-xs text-navy/70">{group.hint}</p>
+                      <p className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs">
+                        {group.projects.map((project) => (
+                          <Link key={project.id} href={`/admin/projets/${project.id}`} className="inline-flex min-h-6 items-center text-accent hover:underline">
+                            {project.title}
+                          </Link>
+                        ))}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </div>
     </>
   )
 }
