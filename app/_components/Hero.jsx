@@ -14,6 +14,7 @@ import ScrollSequence from "@/shared/motion/scenes/ScrollSequence"
 import ShaderBackground from "@/shared/motion/backgrounds/ShaderBackground"
 import { seq } from "@/shared/motion/scenes/sequence"
 import { localePath } from "@/shared/i18n/config"
+import { remoteImageProps } from "@/features/media/domain/media-url"
 
 const secondaryLink =
   "group inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-medium text-white/70 transition-surface hover:bg-white/6 hover:text-white"
@@ -75,7 +76,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
                 <p className="hero-in inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/4 py-1 pr-3.5 pl-1 text-xs font-medium text-white/80 sm:text-sm" style={{ "--d": "700ms" }}>
                   {profile.heroPhoto ? (
                     <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-white/15">
-                      <Image src={profile.heroPhoto} alt="" fill sizes="28px" className="object-cover object-top" />
+                      <Image src={profile.heroPhoto} {...remoteImageProps(profile.heroPhoto)} alt="" fill sizes="28px" className="object-cover object-top" />
                     </span>
                   ) : null}
                   <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -106,6 +107,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
                   <div className="hero-portrait-frame relative aspect-4/5 overflow-hidden rounded-[1.25rem] bg-white shadow-window">
                     <Image
                       src={profile.heroPhoto}
+                      {...remoteImageProps(profile.heroPhoto)}
                       alt=""
                       fill
                       priority

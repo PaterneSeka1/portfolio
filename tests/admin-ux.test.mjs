@@ -37,3 +37,19 @@ test("countFields counts fields flagged invalid", () => {
   const counts = countFields([{ name: "slug", type: "text", value: "x", required: true, invalid: true }])
   assert.equal(sectionStatus(counts), "error")
 })
+
+test("remoteImageProps keeps the optimiser only for the configured storage host", async () => {
+  const { remoteImageProps } = await import("@/features/media/domain/media-url.js")
+  const previous = process.env.NEXT_PUBLIC_IMAGE_HOST
+  process.env.NEXT_PUBLIC_IMAGE_HOST = "storage.example.test"
+  try {
+    assert.deepEqual(remoteImageProps("https://storage.example.test/uploads/a.jpg"), {})
+    assert.deepEqual(remoteImageProps("https://elsewhere.example/uploads/a.jpg"), { unoptimized: true })
+    assert.deepEqual(remoteImageProps("/logo-ps.png"), {})
+    delete process.env.NEXT_PUBLIC_IMAGE_HOST
+    assert.deepEqual(remoteImageProps("https://storage.example.test/uploads/a.jpg"), { unoptimized: true })
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_IMAGE_HOST
+    else process.env.NEXT_PUBLIC_IMAGE_HOST = previous
+  }
+})
