@@ -97,7 +97,7 @@ function DiscoveryCard({ item, selected, onToggle, run, onLink }) {
             checked={selected}
             onChange={onToggle}
             aria-label={`Sélectionner ${repo.fullName}`}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 accent-accent"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 accent-accent"
           />
         )}
         <div className="min-w-0 flex-1">
@@ -264,7 +264,7 @@ export default function DiscoveryCenter({ items, groups, projects, hasAccount })
   return (
     <>
       <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Filtrer les projets détectés" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
+        <div role="tablist" aria-label="Filtrer les projets détectés" className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
           {VIEWS.map((v) => (
             <button
               key={v.key}

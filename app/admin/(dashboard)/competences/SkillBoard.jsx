@@ -107,7 +107,7 @@ export default function SkillBoard({ skills }) {
               <ul className="divide-y divide-gray-100">
                 {items.map((skill, index) => (
                   <li key={skill.id} className="flex items-center gap-2 py-1 pl-5 pr-2">
-                    <span className={cx("min-w-0 flex-1 truncate text-sm", skill.visible ? "text-navy" : "text-navy/40 line-through")}>
+                    <span className={cx("min-w-0 flex-1 truncate text-sm", skill.visible ? "text-navy" : "text-navy/60 line-through")}>
                       {skill.name}
                     </span>
                     {skill.learning && <Badge tone="warning">En progression</Badge>}

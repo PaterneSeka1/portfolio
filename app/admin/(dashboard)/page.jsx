@@ -70,7 +70,7 @@ function Stat({ href, label, value, hint, icon: Icon, highlight, n }) {
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-navy/65">{label}</p>
-        <Icon size={18} aria-hidden="true" className={highlight ? "text-accent" : "text-navy/45"} />
+        <Icon size={18} aria-hidden="true" className={highlight ? "text-accent" : "text-navy/65"} />
       </div>
       <p className="mt-3 font-heading text-3xl font-bold text-navy tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-navy/70 group-hover:text-navy/70">{hint}</p>
@@ -185,7 +185,7 @@ function TodoList({ items }) {
                   </span>
                   <span className="min-w-0 flex-1 text-sm font-medium text-navy">{item.label}</span>
                   <span className="font-heading text-sm font-semibold tabular-nums text-navy">{item.count}</span>
-                  <ChevronRight size={18} aria-hidden="true" className="text-navy/45" />
+                  <ChevronRight size={18} aria-hidden="true" className="text-navy/65" />
                 </Link>
               </li>
             )

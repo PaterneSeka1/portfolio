@@ -101,7 +101,7 @@ function ImportPanel() {
     <form ref={formRef} action={formAction} className="space-y-3">
       <input type="hidden" name="mode" defaultValue="preview" />
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/60 px-4 py-3 text-sm text-navy/70 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
-        <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/50" />
+        <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/65" />
         <span className="min-w-0 flex-1 truncate">{file ? file.name : "Choisir un fichier d'export (.json)"}</span>
         <input type="file" name="file" accept="application/json,.json" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
       </label>
@@ -121,7 +121,7 @@ function ImportPanel() {
         <div role="status" className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
           <p className="font-medium text-navy">Fichier valide. Contenu qui sera remplacé :</p>
           <table className="mt-2 w-full text-left text-xs">
-            <thead className="text-navy/55">
+            <thead className="text-navy/65">
               <tr>
                 <th className="py-1 font-medium">Élément</th>
                 <th className="py-1 font-medium">Actuel</th>

@@ -104,7 +104,7 @@ function CaseStudyGroup({ group, values, prefix = "cs_" }) {
 function CharCount({ value, max }) {
   const over = value.length > max
   return (
-    <span className={cx("text-xs", over ? "text-red-600" : "text-navy/45")}>
+    <span className={cx("text-xs", over ? "text-red-600" : "text-navy/65")}>
       {value.length} / {max}
     </span>
   )
@@ -514,10 +514,10 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-navy">Contexte</legend>
-            <p className="-mt-1 mb-2 text-xs text-navy/55">Indépendant de la catégorie technique. Plusieurs choix possibles.</p>
+            <p className="-mt-1 mb-2 text-xs text-navy/65">Indépendant de la catégorie technique. Plusieurs choix possibles.</p>
             <div className="flex flex-wrap gap-2">
               {PROJECT_CONTEXTS.map((context) => (
-                <label key={context.value} className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/30">
+                <label key={context.value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/30">
                   <input
                     type="checkbox"
                     name="contexts"
@@ -526,14 +526,14 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
                     onChange={(event) => {
                       if (context.value === "professional") setNeedsDisclosure((value) => value || event.target.checked)
                     }}
-                    className="h-4 w-4 accent-accent"
+                    className="h-5 w-5 accent-accent"
                   />
                   {context.label}
                 </label>
               ))}
             </div>
           </fieldset>
-          <p className="text-xs text-navy/55">
+          <p className="text-xs text-navy/65">
             Votre rôle détaillé se renseigne dans « Mon rôle ». Il est obligatoire pour publier un projet réalisé en équipe ou une contribution.
           </p>
         </FormSection>
@@ -607,7 +607,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           <div className="-mt-3 text-right">
             <CharCount value={seoDescription} max={170} />
           </div>
-          <p className="text-xs text-navy/55">
+          <p className="text-xs text-navy/65">
             L&apos;image de partage (Open Graph) est la carte générée du portfolio, identique pour toutes les pages.
           </p>
           <div className="border-t border-gray-100 pt-5">
@@ -689,7 +689,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           />
           {needsDisclosure && (
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 text-sm text-navy">
-              <input type="checkbox" name="disclosureConfirmed" defaultChecked={Boolean(project?.disclosureConfirmedAt)} className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
+              <input type="checkbox" name="disclosureConfirmed" defaultChecked={Boolean(project?.disclosureConfirmedAt)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />
               <span>
                 <span className="font-medium">Je confirme pouvoir présenter ce projet</span>
                 <span className="mt-0.5 block text-xs text-navy/65">
@@ -725,7 +725,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           <p
             role="status"
             aria-live="polite"
-            className={cx("px-3 pt-2 text-xs sm:hidden", dirty || autosave.state === "conflict" || autosave.state === "error" ? "text-amber-700" : "text-navy/55")}
+            className={cx("px-3 pt-2 text-xs sm:hidden", dirty || autosave.state === "conflict" || autosave.state === "error" ? "text-amber-700" : "text-navy/65")}
           >
             {saveLabel}
           </p>
@@ -733,7 +733,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-3 pt-2 pb-3 sm:gap-2 sm:px-6 sm:py-3 lg:px-10 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:gap-1.5 max-sm:[&>button]:px-2">
             <div className="mr-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <StatusBadge status={status} />
-              <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/50")}>{saveLabel}</span>
+              <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/65")}>{saveLabel}</span>
             </div>
             <span className="hidden sm:inline">
               <Link href="/admin/projets" className={buttonClass({ variant: "ghost" })}>

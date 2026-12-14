@@ -33,7 +33,7 @@ function FilePicker({ name, label, accept, help, current, kind, error }) {
             )}
           </div>
         ) : (
-          <div className="flex h-16 w-14 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-navy/50">
+          <div className="flex h-16 w-14 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-navy/65">
             <FileText size={22} aria-hidden="true" />
           </div>
         )}
@@ -61,7 +61,7 @@ function FilePicker({ name, label, accept, help, current, kind, error }) {
               }}
             />
           </label>
-          <p className="truncate text-xs text-navy/55">
+          <p className="truncate text-xs text-navy/65">
             {file ? `Nouveau : ${file.name} (enregistrez pour l'appliquer)` : current ? (
               <a href={current} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                 Fichier actuel
@@ -70,7 +70,7 @@ function FilePicker({ name, label, accept, help, current, kind, error }) {
               "Aucun fichier"
             )}
           </p>
-          <p className="text-xs text-navy/45">{help}</p>
+          <p className="text-xs text-navy/65">{help}</p>
           {shownError && <p className="text-sm text-red-600">{shownError}</p>}
         </div>
       </div>
@@ -174,7 +174,7 @@ export default function ProfileEditor({ profile }) {
 
       <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <span className={cx("mr-auto text-sm", dirty ? "text-amber-700" : "text-navy/50")} aria-live="polite">
+          <span className={cx("mr-auto text-sm", dirty ? "text-amber-700" : "text-navy/65")} aria-live="polite">
             {dirty ? "Modifications non enregistrées" : "Tout est enregistré"}
           </span>
           <Button type="submit" pending={isPending} pendingLabel="Enregistrement…">

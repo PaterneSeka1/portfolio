@@ -61,7 +61,7 @@ export default function TagInput({ name, label, description, error, required, de
               type="button"
               onClick={() => update(tags.filter((t) => t !== tag))}
               aria-label={`Retirer ${tag}`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded text-navy/50 hover:bg-navy/10 hover:text-navy"
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-navy/65 hover:bg-navy/10 hover:text-navy"
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -98,7 +98,7 @@ export default function TagInput({ name, label, description, error, required, de
           aria-invalid={error ? "true" : undefined}
           aria-describedby={[description && `${inputId}-description`, error && `${inputId}-error`].filter(Boolean).join(" ") || undefined}
           placeholder={tags.length ? "" : placeholder}
-          className="min-w-32 flex-1 border-0 bg-transparent px-1 py-1 text-base text-navy placeholder:text-navy/50 focus:outline-none sm:text-[15px]"
+          className="min-w-32 flex-1 border-0 bg-transparent px-1 py-1 text-base text-navy placeholder:text-navy/65 focus:outline-none sm:text-[15px]"
         />
         {open && matches.length > 0 && (
           <ul id={listId} role="listbox" className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">

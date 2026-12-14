@@ -10,7 +10,7 @@ export const metadata = { title: "Message — Administration" }
 function Detail({ label, children }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">{label}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-navy/65">{label}</dt>
       <dd className="mt-1 wrap-break-word text-sm text-navy">{children}</dd>
     </div>
   )

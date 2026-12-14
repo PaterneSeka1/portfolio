@@ -144,12 +144,12 @@ export function PageHeader({ title, description, breadcrumb, actions }) {
       <div className="min-w-0">
         {breadcrumb?.length > 0 && (
           <nav aria-label="Fil d'Ariane" className="mb-2">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-navy/55">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-navy/65">
               {breadcrumb.map((item, index) => (
                 <li key={item.label} className="flex items-center gap-1">
                   {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
                   {item.href ? (
-                    <Link href={item.href} className="hover:text-navy">
+                    <Link href={item.href} className="inline-flex min-h-6 items-center hover:text-navy">
                       {item.label}
                     </Link>
                   ) : (
@@ -174,7 +174,7 @@ export function EmptyState({ icon: Icon, title, text, action, className }) {
   return (
     <div className={cx("flex flex-col items-center px-6 py-14 text-center", className)}>
       {Icon && (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy/5 text-navy/50">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy/5 text-navy/65">
           <Icon size={22} aria-hidden="true" />
         </div>
       )}
@@ -218,7 +218,7 @@ export function Skeleton({ className }) {
 /* ---------- Form fields ---------- */
 
 export const inputBase =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-[15px] text-navy placeholder:text-navy/35 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
+  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-[15px] text-navy placeholder:text-navy/50 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
 
 export function Field({ id, label, description, error, required, optional, children, className }) {
   return (
@@ -231,7 +231,7 @@ export function Field({ id, label, description, error, required, optional, child
               *
             </span>
           )}
-          {optional && <span className="text-xs font-normal text-navy/45">facultatif</span>}
+          {optional && <span className="text-xs font-normal text-navy/65">facultatif</span>}
         </label>
       )}
       {description && (

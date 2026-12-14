@@ -343,3 +343,8 @@ html[data-admin-kbd] .admin-app .admin-actionbar {
     display: none;
   }
 }
+
+/* Disclosure toggles: at least a 40px tall target when the summary sets no padding itself. */
+.admin-main summary:not([class*="py-"]) {
+  padding-block: 0.625rem;
+}

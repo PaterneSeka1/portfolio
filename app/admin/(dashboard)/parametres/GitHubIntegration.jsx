@@ -182,7 +182,7 @@ export default function GitHubIntegration({ overview }) {
                         {account.organizations?.length > 0 && (
                           <p className="mt-0.5 text-xs text-navy/65">
                             Organisations visibles : {account.organizations.map((org) => org.login).join(", ")}
-                            <span className="text-navy/40"> — l&apos;appartenance n&apos;est pas une preuve de contribution</span>
+                            <span className="text-navy/65"> — l&apos;appartenance n&apos;est pas une preuve de contribution</span>
                           </p>
                         )}
                         {account.lastError && <p className="mt-0.5 text-xs text-red-600">{account.lastError}</p>}
@@ -261,7 +261,7 @@ export default function GitHubIntegration({ overview }) {
                   {RUN_STATUS[run.status]?.label ?? run.status}
                 </Badge>
                 <span>{formatRelative(run.finishedAt ?? run.startedAt)}</span>
-                <span className="text-navy/45">({run.trigger === "cron" ? "planifiée" : run.trigger === "manual" ? "manuelle" : run.trigger})</span>
+                <span className="text-navy/65">({run.trigger === "cron" ? "planifiée" : run.trigger === "manual" ? "manuelle" : run.trigger})</span>
               </p>
               <Counters counters={run.counters} />
               {run.progress?.truncated && (

@@ -268,13 +268,13 @@ export default function PushSettings({ configured, publicKey, devices }) {
                 const Icon = mobile ? Smartphone : Laptop
                 return (
                   <li key={device.id} className="flex items-center gap-3 px-3 py-2.5">
-                    <Icon size={18} aria-hidden="true" className="shrink-0 text-navy/50" />
+                    <Icon size={18} aria-hidden="true" className="shrink-0 text-navy/65" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-navy">
                         {device.label ?? "Appareil"}
                         {device.id === currentId && <span className="ml-2 text-xs font-medium text-accent">Cet appareil</span>}
                       </p>
-                      <p className="text-xs text-navy/55">
+                      <p className="text-xs text-navy/65">
                         Abonné {formatRelative(device.createdAt)}
                         {device.lastSuccessAt && ` · dernier envoi ${formatRelative(device.lastSuccessAt)}`}
                         {device.failures > 0 && ` · ${device.failures} échec${device.failures > 1 ? "s" : ""}`}

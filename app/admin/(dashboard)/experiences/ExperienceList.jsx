@@ -142,7 +142,7 @@ export default function ExperienceList({ experiences, suggestions }) {
                       {!experience.published && <Badge tone="neutral">Masquée</Badge>}
                     </span>
                     <span className="mt-0.5 block text-sm text-navy/70">{experience.role}</span>
-                    <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-navy/50">
+                    <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-navy/65">
                       {period ? <span>{period}</span> : <span className="text-amber-700">Période non renseignée</span>}
                       {experience.location && (
                         <span className="inline-flex items-center gap-1">
