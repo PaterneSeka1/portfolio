@@ -94,6 +94,20 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
  * Presentation-relevant differences between the stored repository and a fresh
  * normalisation. Commits, stars or push dates never produce a change.
  */
+/**
+ * PostgreSQL refuse le caractère nul (U+0000) dans `text` comme dans `jsonb`
+ * (erreur 22021). Certains README ou descriptions GitHub en contiennent :
+ * il est retiré, en profondeur, avant toute écriture en base.
+ */
+export function stripNullChars(value) {
+  if (typeof value === "string") return value.includes("\u0000") ? value.replaceAll("\u0000", "") : value;
+  if (Array.isArray(value)) return value.map(stripNullChars);
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, stripNullChars(item)]));
+  }
+  return value;
+}
+
 export function diffRepository(stored, fresh, now = new Date()) {
   if (!stored || !fresh) return [];
   const changes = [];

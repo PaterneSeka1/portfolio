@@ -14,7 +14,7 @@ import { prisma } from "@/server/db/prisma";
 import { AuthError, RateLimitError } from "./client.js";
 import { clientForAccount, markAccountError } from "./accounts.js";
 import { fetchContributionsForYear, fetchRepositoryById, fetchRepositoryDetails, fetchRepositoryPage, fetchViewer } from "./discovery.js";
-import { diffRepository, mergeChanges } from "../domain/normalize.js";
+import { diffRepository, mergeChanges, stripNullChars } from "../domain/normalize.js";
 import { extractReadme } from "../domain/readme.js";
 import { detectStack } from "../domain/stack.js";
 import { mergeContributionWindows, qualifyRepository } from "../domain/qualify.js";
@@ -87,7 +87,7 @@ function repoData(fresh) {
     if (KEEP_IF_NULL.has(field) && (fresh[field] === null || fresh[field] === undefined)) continue;
     data[field] = fresh[field];
   }
-  return data;
+  return stripNullChars(data);
 }
 
 const normalizeUrl = (url) => String(url ?? "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\.git$/, "").replace(/\/+$/, "");
@@ -293,7 +293,7 @@ async function stepEnrich(run, cursor, deps) {
   const data = { needsEnrich: false, enrichedAt: deps.now(), etags: details.etags ?? repo.etags ?? undefined };
   if (details.fresh) Object.assign(data, repoData(details.fresh));
   if (details.readme !== undefined) {
-    const readme = details.readme ? extractReadme(details.readme) : { excerpt: null, features: [], language: null };
+    const readme = details.readme ? stripNullChars(extractReadme(details.readme)) : { excerpt: null, features: [], language: null };
     data.readmeExcerpt = readme.excerpt;
     data.readmeFeatures = readme.features;
     data.readmeLanguage = readme.language;
