@@ -335,3 +335,11 @@ html[data-admin-kbd] .admin-app .admin-actionbar {
     display: none;
   }
 }
+
+/* Project editor under 1024px: one section at a time (EditorSectionNav.jsx). The hidden
+   sections stay in the form: their values are kept and sent with every save. */
+@media (max-width: 1023.98px) {
+  [data-editor-paged] [data-editor-section]:not([data-active]) {
+    display: none;
+  }
+}

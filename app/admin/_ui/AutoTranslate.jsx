@@ -118,14 +118,16 @@ export default function AutoTranslate({ pairs, className }) {
 
   return (
     <div ref={anchorRef} className={cx("rounded-lg bg-navy/4 px-3 py-2.5 text-sm text-navy/70", className)}>
-      <div className="flex flex-wrap items-center gap-2">
-        <Languages size={16} className="shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1" aria-live="polite">
+      {/* Phones: full-width text, button underneath (no squeezed column next to the button). */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <Languages size={16} className="hidden shrink-0 sm:block" aria-hidden="true" />
+        <p className="min-w-0 flex-1 leading-relaxed" aria-live="polite">
           {status.state === "done"
             ? `${status.filled} champ${status.filled > 1 ? "s" : ""} traduit${status.filled > 1 ? "s" : ""} : relisez les champs surlignés, puis enregistrez.${status.skipped ? ` ${status.skipped} champ(s) modifié(s) entre-temps conservé(s).` : ""}`
             : "Traduction sur demande uniquement : rien n'est envoyé tant que vous ne lancez pas la traduction."}
         </p>
-        <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={panelId} onClick={() => (open ? setOpen(false) : openPanel())}>
+        <Button variant="secondary" size="sm" className="max-sm:w-full" aria-expanded={open} aria-controls={panelId} onClick={() => (open ? setOpen(false) : openPanel())}>
+          <Languages size={15} aria-hidden="true" className="sm:hidden" />
           Traduire…
         </Button>
       </div>
@@ -165,7 +167,7 @@ export default function AutoTranslate({ pairs, className }) {
                             traduction possiblement obsolète (le français a changé)
                           </span>
                         )}
-                        {!row.empty && !row.outdated && <span className="ml-1 text-navy/50">— déjà traduit, sera remplacé si coché</span>}
+                        {!row.empty && !row.outdated && <span className="ml-1 text-navy/65">— déjà traduit, sera remplacé si coché</span>}
                       </span>
                     </label>
                   </li>

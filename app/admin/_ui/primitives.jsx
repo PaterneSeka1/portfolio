@@ -185,6 +185,32 @@ export function EmptyState({ icon: Icon, title, text, action, className }) {
   )
 }
 
+const CALLOUT_TONES = {
+  neutral: "bg-navy/4 text-navy/80",
+  info: "border border-blue-200 bg-blue-50 text-blue-950",
+  warning: "border border-amber-200 bg-amber-50 text-amber-950",
+  ai: "border border-violet-200 bg-violet-50 text-violet-950",
+}
+
+/**
+ * Inline notice with optional actions. Phones: the text keeps the full width and the actions
+ * go underneath (never a squeezed text column next to a button); from 640px they sit inline.
+ */
+export function Callout({ icon: Icon, tone = "neutral", title, children, actions, className, ...props }) {
+  return (
+    <div className={cx("flex flex-col gap-3 rounded-xl px-4 py-3 text-sm sm:flex-row sm:items-center sm:px-5", CALLOUT_TONES[tone], className)} {...props}>
+      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+        {Icon && <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
+        <div className="min-w-0 flex-1 leading-relaxed">
+          {title && <p className="font-semibold">{title}</p>}
+          {children}
+        </div>
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2 max-sm:pl-6.5 max-sm:[&>*]:flex-1">{actions}</div>}
+    </div>
+  )
+}
+
 export function Skeleton({ className }) {
   return <div className={cx("animate-pulse rounded-md bg-gray-200/80", className)} aria-hidden="true" />
 }
@@ -316,9 +342,9 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
   )
 }
 
-export function FormSection({ id, title, description, children, aside }) {
+export function FormSection({ id, title, description, children, aside, className, ...props }) {
   return (
-    <Card id={id} className="scroll-mt-36 lg:scroll-mt-24">
+    <Card id={id} className={cx("scroll-mt-36 lg:scroll-mt-24", className)} {...props}>
       <CardHeader title={title} description={description} actions={aside} />
       <div className="space-y-5 px-5 py-5 sm:px-6">{children}</div>
     </Card>

@@ -1,0 +1,39 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { countFields, sectionStatus } from "@/features/projects/domain/section-status.js"
+
+test("sectionStatus: invalid wins, then empty, then required, then all fields", () => {
+  assert.equal(sectionStatus({ total: 3, filled: 3, invalid: 1 }), "error")
+  assert.equal(sectionStatus({ total: 3, filled: 0 }), "empty")
+  assert.equal(sectionStatus({ total: 3, filled: 1, required: 2, requiredFilled: 1 }), "progress")
+  assert.equal(sectionStatus({ total: 5, filled: 2, required: 2, requiredFilled: 2 }), "complete")
+  assert.equal(sectionStatus({ total: 4, filled: 3 }), "progress")
+  assert.equal(sectionStatus({ total: 4, filled: 4 }), "complete")
+  assert.equal(sectionStatus({ total: 0, filled: 0 }), null)
+})
+
+test("countFields ignores lone switches and always-filled selects", () => {
+  const counts = countFields([
+    { name: "title", type: "text", value: "RH VEDEM", required: true },
+    { name: "summary", type: "textarea", value: "  ", required: true },
+    { name: "category", type: "select", value: "business", hasEmptyOption: false },
+    { name: "participation", type: "select", value: "", hasEmptyOption: true },
+    { name: "featured", type: "checkbox", checked: true },
+  ])
+  assert.deepEqual(counts, { total: 3, filled: 1, required: 2, requiredFilled: 1, invalid: 0 })
+  assert.equal(sectionStatus(counts), "progress")
+})
+
+test("countFields treats checkboxes sharing a name as one group", () => {
+  const counts = countFields([
+    { name: "contexts", type: "checkbox", checked: false },
+    { name: "contexts", type: "checkbox", checked: true },
+    { name: "contexts", type: "checkbox", checked: false },
+  ])
+  assert.deepEqual(counts, { total: 1, filled: 1, required: 0, requiredFilled: 0, invalid: 0 })
+})
+
+test("countFields counts fields flagged invalid", () => {
+  const counts = countFields([{ name: "slug", type: "text", value: "x", required: true, invalid: true }])
+  assert.equal(sectionStatus(counts), "error")
+})
