@@ -19,6 +19,8 @@ const legacyRedirects = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Host allowed by images.remotePatterns, read by remoteImageProps (features/media/domain/media-url.js).
+  env: { NEXT_PUBLIC_IMAGE_HOST: storageUrl ? storageUrl.host : "" },
   experimental: {
     // Uploads go through Server Actions, whose default limit is 1 MB. Vercel caps
     // request bodies at 4.5 MB, so files are limited to 4 MB (see features/media/server/storage.js).

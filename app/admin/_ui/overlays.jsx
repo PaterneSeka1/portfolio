@@ -183,6 +183,7 @@ export function BottomSheet({ open, onClose, title, children, id }) {
 
 export function DropdownMenu({ label = "Plus d'actions", items, align = "right" }) {
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const rootRef = useRef(null)
   const menuId = useId()
 
@@ -221,8 +222,18 @@ export function DropdownMenu({ label = "Plus d'actions", items, align = "right" 
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-navy/60 hover:bg-navy/5 hover:text-navy"
+        onClick={() => {
+          if (!open) {
+            // Opens upwards when the space left above the bottom bar (phones) is too short.
+            const rect = rootRef.current.getBoundingClientRect()
+            const bars = [...document.querySelectorAll(".admin-bottom-nav, .admin-actionbar")].map((bar) => bar.getBoundingClientRect().top).filter((top) => top > 0)
+            const limit = Math.min(window.innerHeight, ...bars)
+            const estimate = visible.length * 44 + 16
+            setUp(limit - rect.bottom < estimate && rect.top > estimate)
+          }
+          setOpen((value) => !value)
+        }}
+        className="admin-press inline-flex h-10 w-10 items-center justify-center rounded-lg text-navy/70 hover:bg-navy/5 hover:text-navy"
       >
         <MoreHorizontal size={18} aria-hidden="true" />
       </button>
@@ -231,7 +242,8 @@ export function DropdownMenu({ label = "Plus d'actions", items, align = "right" 
           id={menuId}
           role="menu"
           className={cx(
-            "absolute z-30 mt-1 min-w-52 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg",
+            "absolute z-30 min-w-52 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg",
+            up ? "bottom-full mb-1" : "top-full mt-1",
             align === "right" ? "right-0" : "left-0"
           )}
         >

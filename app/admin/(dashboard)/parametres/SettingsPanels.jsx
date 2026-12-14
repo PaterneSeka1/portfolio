@@ -78,7 +78,9 @@ function ImportPanel() {
   const [confirming, setConfirming] = useState(false)
   const [mode, setMode] = useState("preview")
   const formRef = useRef(null)
-  const preview = state?.preview ? state : null
+  // The plan shown and the "Importer" button belong to the file that was checked, not to a newer choice.
+  const [checkedFile, setCheckedFile] = useState(null)
+  const preview = state?.preview && checkedFile === file ? state : null
 
   useEffect(() => {
     if (!state?.at || state.preview) return
@@ -89,19 +91,25 @@ function ImportPanel() {
     }
   }, [state, router])
 
+  const [, startImport] = useTransition()
+  /**
+   * Sends the file kept in state, not the form: React resets a form after each action, so after
+   * "Vérifier le fichier" the file input is empty and "Importer" would send no file at all.
+   */
   const submit = (value) => {
+    if (!file) return
     setMode(value)
-    // The hidden "mode" input must hold the new value at submission time.
-    const input = formRef.current?.elements.namedItem("mode")
-    if (input) input.value = value
-    formRef.current?.requestSubmit()
+    if (value === "preview") setCheckedFile(file)
+    const data = new FormData()
+    data.set("mode", value)
+    data.set("file", file)
+    startImport(() => formAction(data))
   }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3">
-      <input type="hidden" name="mode" defaultValue="preview" />
+    <form ref={formRef} onSubmit={(event) => event.preventDefault()} className="space-y-3">
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/60 px-4 py-3 text-sm text-navy/70 hover:border-accent focus-within:ring-2 focus-within:ring-accent/30">
-        <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/50" />
+        <FileJson size={18} aria-hidden="true" className="shrink-0 text-navy/65" />
         <span className="min-w-0 flex-1 truncate">{file ? file.name : "Choisir un fichier d'export (.json)"}</span>
         <input type="file" name="file" accept="application/json,.json" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
       </label>
@@ -121,7 +129,7 @@ function ImportPanel() {
         <div role="status" className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
           <p className="font-medium text-navy">Fichier valide. Contenu qui sera remplacé :</p>
           <table className="mt-2 w-full text-left text-xs">
-            <thead className="text-navy/55">
+            <thead className="text-navy/65">
               <tr>
                 <th className="py-1 font-medium">Élément</th>
                 <th className="py-1 font-medium">Actuel</th>
@@ -173,53 +181,62 @@ function ImportPanel() {
   )
 }
 
-export default function SettingsPanels({ email, remember = false }) {
+export function BackupCard() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card aria-labelledby="backup">
-        <CardHeader
-          id="backup"
-          title="Sauvegarde du contenu"
-          description="Exportez tout le contenu (profil, réalisations, expérience, expertise, technologies, référencement) dans un fichier JSON, ou restaurez un export."
-        />
-        <div className="space-y-6 px-5 py-5 sm:px-6">
-          <div>
-            <p className="mb-2 text-sm font-medium text-navy">Exporter</p>
-            <ExportPanel />
-          </div>
-          <div className="border-t border-gray-100 pt-5">
-            <p className="mb-2 text-sm font-medium text-navy">Restaurer un export</p>
-            <ImportPanel />
-          </div>
+    <Card id="sauvegardes" className="scroll-mt-20" aria-labelledby="backup">
+      <CardHeader id="backup" title="Sauvegardes" description="Fichier JSON avec le profil, les réalisations, l'expérience, l'expertise, les technologies et le référencement." />
+      <div className="space-y-6 px-5 py-5 sm:px-6">
+        <div>
+          <p className="mb-2 text-sm font-medium text-navy">Exporter</p>
+          <ExportPanel />
         </div>
-      </Card>
+        <div className="border-t border-gray-100 pt-5">
+          <p className="mb-2 text-sm font-medium text-navy">Restaurer un export</p>
+          <ImportPanel />
+        </div>
+      </div>
+    </Card>
+  )
+}
 
-      <Card aria-labelledby="account">
-        <CardHeader id="account" title="Compte" description="Accès à l'administration." />
-        <dl className="space-y-4 px-5 py-5 text-sm sm:px-6">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Connecté en tant que</dt>
-            <dd className="mt-0.5 text-navy">{email}</dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Session</dt>
-            <dd className="mt-0.5 text-navy/80">
-              {remember ? "« Rester connecté » : 30 jours sur cet appareil." : "12 heures, puis reconnexion demandée."} Chaque appareil (navigateur ou application installée) a sa
-              propre session.
-            </dd>
-          </div>
-        </dl>
-        <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
-          <p className="mb-3 text-sm font-medium text-navy">Mot de passe</p>
+export function AccountCard({ email, remember = false }) {
+  return (
+    <Card id="compte" className="scroll-mt-20" aria-labelledby="account">
+      <CardHeader id="account" title="Compte" />
+      <dl className="grid gap-4 px-5 py-5 text-sm sm:grid-cols-2 sm:px-6">
+        <div className="min-w-0">
+          <dt className="text-xs font-medium text-navy/70">Connecté en tant que</dt>
+          <dd className="mt-0.5 break-all text-navy">{email}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-navy/70">Durée de session sur cet appareil</dt>
+          <dd className="mt-0.5 text-navy/85">{remember ? "30 jours (« Rester connecté »)" : "12 heures"}</dd>
+        </div>
+      </dl>
+      <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
+        <p className="mb-3 text-sm font-medium text-navy">Changer le mot de passe</p>
+        <div className="max-w-md">
           <PasswordForm />
         </div>
-        <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <LogoutButton className={buttonClass({ variant: "secondary" })} label="Se déconnecter" />
-            <RevokeSessions />
-          </div>
+      </div>
+      <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
+        <LogoutButton className={buttonClass({ variant: "secondary" })} label="Se déconnecter" />
+      </div>
+    </Card>
+  )
+}
+
+/** Destructive account actions, kept apart from the everyday ones. */
+export function SecurityCard() {
+  return (
+    <Card id="securite" className="scroll-mt-20" aria-labelledby="security">
+      <CardHeader id="security" title="Sécurité" description="Chaque navigateur et chaque application installée a sa propre session." />
+      <div className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-sm text-navy/75">Téléphone perdu ou session oubliée sur un autre appareil : fermez toutes les sessions, celle-ci comprise.</p>
+        <div className="shrink-0">
+          <RevokeSessions />
         </div>
-      </Card>
-    </div>
+      </div>
+    </Card>
   )
 }

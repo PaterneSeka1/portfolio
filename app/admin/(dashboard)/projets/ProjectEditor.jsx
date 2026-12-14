@@ -1,12 +1,13 @@
 "use client"
 
-import { useActionState, useEffect, useRef, useState } from "react"
+import { useActionState, useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import toast from "react-hot-toast"
 import { AlertTriangle, Eye, History, RotateCcw, Save, Send, ShieldCheck, Trash2 } from "lucide-react"
 import {
   Button,
+  Callout,
   FormSection,
   Select,
   StatusBadge,
@@ -17,6 +18,7 @@ import {
   cx,
 } from "../../_ui/primitives"
 import TagInput from "../../_ui/TagInput"
+import ListField from "../../_ui/ListField"
 import { discardPendingRevisionAction, restorePreviousRevisionAction, saveProjectAction } from "@/features/projects/actions/projects"
 import { clearReviewReasonAction } from "@/features/github/actions"
 import AiProposalsPanel from "../../../../features/ai/components/AiProposalsPanel"
@@ -28,26 +30,48 @@ import AutoTranslate from "../../_ui/AutoTranslate"
 import { markBusy } from "../../_pwa/store"
 import SuccessCheck from "@/shared/motion/feedback/SuccessCheck"
 import { useLeaveGuard, useProjectSave } from "../../../../features/projects/components/useProjectSave"
+import { countFields, sectionStatus } from "@/features/projects/domain/section-status"
+import { DesktopSectionNav, MobileSectionPicker, SectionStepper } from "./EditorSectionNav"
 
 const TRANSLATED = [...translationPairs(PROJECT_EN_SPEC), ...translationPairs(CASE_STUDY_SPEC, "cs_", "en_cs_")]
 
 const AUTOSAVE_DELAY = 4000
 
+// Order of the guided path: what the project is, who did what, the story, then proof and publication.
 const SECTIONS = [
   { id: "general", label: "Général" },
-  { id: "participation", label: "Ma participation" },
-  { id: "story", label: "Contexte & problème" },
-  { id: "solution", label: "Solution" },
+  { id: "participation", label: "Participation" },
   { id: "role", label: "Mon rôle" },
+  { id: "story", label: "Contexte & problème" },
+  { id: "solution", label: "Solution & fonctionnalités" },
   { id: "architecture", label: "Architecture" },
-  { id: "outcome", label: "Résultat" },
   { id: "technologies", label: "Technologies" },
+  { id: "outcome", label: "Résultats" },
   { id: "media", label: "Captures" },
-  { id: "repositories", label: "Dépôts & liens" },
-  { id: "visibility", label: "Confidentialité & visibilité" },
+  { id: "repositories", label: "Dépôts GitHub" },
   { id: "seo", label: "SEO & appel à l'action" },
   { id: "english", label: "Version anglaise" },
+  { id: "visibility", label: "Confidentialité & publication" },
 ]
+
+const DESKTOP = "(min-width: 1024px)"
+const FIELD_SELECTOR =
+  'input[name]:not([type="hidden"]):not([type="file"]):not([type="submit"]), textarea[name], select[name], input[type="hidden"][data-section-field]'
+
+/** Reads the controls of one section of the form and returns its status (see section-status.js). */
+function readSectionStatus(element) {
+  if (!element) return null
+  const controls = [...element.querySelectorAll(FIELD_SELECTOR)].map((control) => ({
+    name: control.name,
+    type: control.tagName === "SELECT" ? "select" : control.type,
+    value: control.value,
+    checked: control.checked,
+    required: control.required || control.hasAttribute("data-required"),
+    invalid: control.getAttribute("aria-invalid") === "true" || control.hasAttribute("data-invalid"),
+    hasEmptyOption: control.tagName === "SELECT" && [...control.options].some((option) => option.value === ""),
+  }))
+  return sectionStatus(countFields(controls))
+}
 
 const GROUP_TITLES = {
   story: { title: "Contexte & problème", description: "Le point de départ : pour qui, pourquoi, avec quelles contraintes." },
@@ -57,10 +81,25 @@ const GROUP_TITLES = {
   outcome: { title: "Résultat & décisions", description: "Les sections vides ne s'affichent pas sur le site." },
 }
 
-function CaseStudyGroup({ group, values, prefix = "cs_" }) {
+function CaseStudyGroup({ group, values, prefix = "cs_", onEdit }) {
   return CASE_STUDY_FIELDS.filter((field) => field.group === group).map((field) => {
     const name = `${prefix}${field.key}`
     const defaultValue = formatField(field.kind, values?.[field.key])
+    // French lists are edited item by item; the English version keeps plain text (filled by AutoTranslate).
+    if (field.list && prefix === "cs_") {
+      return (
+        <ListField
+          key={name}
+          name={name}
+          label={field.label}
+          description={field.description}
+          defaultValue={defaultValue}
+          itemLabel={field.list.item}
+          addLabel={field.list.add}
+          onChange={onEdit}
+        />
+      )
+    }
     return field.rows === 1 ? (
       <TextInput key={name} name={name} label={field.label} description={field.description} defaultValue={defaultValue} optional />
     ) : (
@@ -81,7 +120,7 @@ function CaseStudyGroup({ group, values, prefix = "cs_" }) {
 function CharCount({ value, max }) {
   const over = value.length > max
   return (
-    <span className={cx("text-xs", over ? "text-red-600" : "text-navy/45")}>
+    <span className={cx("text-xs", over ? "text-red-600" : "text-navy/65")}>
       {value.length} / {max}
     </span>
   )
@@ -106,7 +145,7 @@ function IssuesPanel({ issues }) {
   )
 }
 
-export default function ProjectEditor({ project, suggestions, media, repositories, created, live = null, check = null }) {
+export default function ProjectEditor({ project, suggestions, media, repositories, created, live = null, check = null, mediaCount = null, repositoryCount = null }) {
   const router = useRouter()
   const isNew = !project
   const action = saveProjectAction.bind(null, project?.id ?? null)
@@ -142,9 +181,50 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
   const autosave = saver.status
   const hasPending = Boolean(live?.pendingRevisionAt) || Boolean(state?.pending) || (status === "published" && autosave.state === "saved")
   const issues = state?.issues ?? null
+  // Progress of each section, recomputed from the form after every edit.
+  const [statuses, setStatuses] = useState({})
+  const statusFrame = useRef(0)
+  const refreshStatuses = useCallback(() => {
+    cancelAnimationFrame(statusFrame.current)
+    statusFrame.current = requestAnimationFrame(() => {
+      const next = {}
+      for (const section of SECTIONS) {
+        if (section.id === "media") next.media = mediaCount === null ? null : mediaCount > 0 ? "complete" : "empty"
+        else if (section.id === "repositories") next.repositories = repositoryCount === null ? null : repositoryCount > 0 ? "complete" : "empty"
+        else next[section.id] = readSectionStatus(document.getElementById(section.id))
+      }
+      setStatuses(next)
+    })
+  }, [mediaCount, repositoryCount])
+  useEffect(() => {
+    refreshStatuses()
+    return () => cancelAnimationFrame(statusFrame.current)
+  }, [refreshStatuses, state])
+
   const markDirty = () => {
     if (!isNew) saver.markEdited()
+    refreshStatuses()
   }
+
+  /**
+   * Opens a section. Under 1024px only the active section is displayed (one at a time, the other
+   * fields stay in the form and keep their values); on desktop the long page scrolls to it.
+   */
+  const selectSection = useCallback((id, { focus = null } = {}) => {
+    setActiveSection(id)
+    requestAnimationFrame(() => {
+      const desktop = window.matchMedia(DESKTOP).matches
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const target = desktop ? document.getElementById(id) : formRef.current
+      target?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" })
+      if (focus) {
+        focus.focus({ preventScroll: true })
+        focus.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" })
+      }
+    })
+  }, [])
+  const sectionOf = (element) => (element instanceof Element ? element.closest("[data-editor-section]")?.getAttribute("data-editor-section") : null)
+  const sectionProps = (id) => ({ "data-editor-section": id, "data-active": activeSection === id ? "" : undefined })
 
   // Feedback after each explicit save (autosave stays silent).
   useEffect(() => {
@@ -160,9 +240,10 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
     }
     if (state.error) {
       toast.error(state.error)
+      // First invalid field: its section is opened first (it may be hidden on mobile).
       const firstInvalid = formRef.current?.querySelector('[aria-invalid="true"]')
-      firstInvalid?.focus()
-      firstInvalid?.scrollIntoView({ block: "center", behavior: "smooth" })
+      const section = sectionOf(firstInvalid)
+      if (section) requestAnimationFrame(() => selectSection(section, { focus: firstInvalid }))
       return
     }
     if (state.intent === "preview") {
@@ -174,7 +255,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
     if (state.intent === "publish") toast.success(state.message, { icon: <SuccessCheck size={22} className="shrink-0 text-emerald-600" />, duration: 5000 })
     else toast.success(state.message)
     router.refresh()
-  }, [state, router, projectId])
+  }, [state, router, projectId, selectSection])
 
   // Unsaved changes: the PWA update reload waits (app/admin/_pwa/PwaRuntime.jsx).
   useEffect(() => {
@@ -223,10 +304,11 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
               ? "Brouillon enregistré — non publié"
               : "Tout est enregistré"
 
-  // Highlight the section in view.
+  // Desktop: highlight the section in view (on mobile only the active section is displayed).
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
+        if (!window.matchMedia(DESKTOP).matches) return
         const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
         if (visible[0]) setActiveSection(visible[0].target.id)
       },
@@ -239,63 +321,25 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
     return () => observer.disconnect()
   }, [])
 
-  // Mobile strip: bring the active chip into view (horizontal scroll of the strip only, never the page).
-  const stripRef = useRef(null)
+  // Links such as /admin/projets/:id#media-section open the section that holds the anchor.
   useEffect(() => {
-    const strip = stripRef.current
-    const chip = strip?.querySelector(`[href="#${activeSection}"]`)
-    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return
-    const left = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" })
-  }, [activeSection])
+    const hash = window.location.hash.slice(1)
+    const target = hash ? document.getElementById(decodeURIComponent(hash)) : null
+    const section = sectionOf(target)
+    if (!section) return
+    requestAnimationFrame(() => {
+      setActiveSection(section)
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }))
+    })
+  }, [])
 
   // The clicked button sends its own name="intent" value with the form data.
   const submitWith = (value) => () => setIntent(value)
 
   return (
     <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
-      {/* Mobile: sections reachable from a sticky, scrollable strip (long form). */}
-      <nav
-        ref={stripRef}
-        aria-label="Sections du formulaire"
-        className="sticky top-[calc(var(--admin-topbar-h)+var(--safe-top))] z-20 -mx-4 mb-3 overflow-x-auto overscroll-x-contain bg-[#f5f6f8]/95 px-4 py-2 backdrop-blur [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden [&::-webkit-scrollbar]:hidden"
-      >
-        <ul className="flex w-max gap-1.5">
-          {SECTIONS.map((section) => (
-            <li key={section.id} className="shrink-0">
-              <a
-                href={`#${section.id}`}
-                aria-current={activeSection === section.id ? "true" : undefined}
-                className={cx(
-                  "admin-press inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium",
-                  activeSection === section.id ? "bg-navy text-white" : "bg-white text-navy/70 ring-1 ring-inset ring-gray-200"
-                )}
-              >
-                {section.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <nav aria-label="Sections du formulaire (bureau)" className="hidden lg:block">
-        <ul className="sticky top-8 space-y-0.5 text-sm">
-          {SECTIONS.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                aria-current={activeSection === section.id ? "true" : undefined}
-                className={cx(
-                  "block rounded-md px-3 py-1.5 transition-colors",
-                  activeSection === section.id ? "bg-white font-medium text-navy shadow-sm" : "text-navy/60 hover:text-navy"
-                )}
-              >
-                {section.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <MobileSectionPicker sections={SECTIONS} active={activeSection} statuses={statuses} onSelect={selectSection} />
+      <DesktopSectionNav sections={SECTIONS} active={activeSection} statuses={statuses} onSelect={selectSection} />
 
       <form
         ref={formRef}
@@ -303,18 +347,24 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
         onSubmit={onSubmit}
         onChange={markDirty}
         noValidate
-        className="min-w-0 space-y-5 pb-28"
+        data-editor-paged=""
+        className="min-w-0 scroll-mt-40 space-y-5 pb-28 lg:scroll-mt-8"
       >
         <IssuesPanel issues={issues} />
         {live?.reviewReason && (
-          <div role="status" className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 sm:px-5">
-            <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-            <p className="min-w-0 grow basis-52">{live.reviewReason}</p>
-            <Button variant="secondary" size="sm" onClick={() => run(() => clearReviewReasonAction(project.id), { success: "Fiche marquée comme vérifiée." })}>
-              <ShieldCheck size={15} aria-hidden="true" />
-              J&apos;ai vérifié
-            </Button>
-          </div>
+          <Callout
+            role="status"
+            tone="warning"
+            icon={AlertTriangle}
+            actions={
+              <Button variant="secondary" size="sm" onClick={() => run(() => clearReviewReasonAction(project.id), { success: "Fiche marquée comme vérifiée." })}>
+                <ShieldCheck size={15} aria-hidden="true" />
+                J&apos;ai vérifié
+              </Button>
+            }
+          >
+            {live.reviewReason}
+          </Callout>
         )}
         {live?.aiFill && (
           <AiProposalsPanel
@@ -330,53 +380,56 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           />
         )}
         {status === "published" && (hasPending || live?.hasPrevious) && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 sm:px-5">
-            <History size={16} aria-hidden="true" className="shrink-0" />
-            <span className="min-w-0 grow basis-52">
-              {hasPending
-                ? "Modifications en attente : la version en ligne reste inchangée jusqu'à « Publier les modifications »."
-                : "Une version précédente est disponible."}
-            </span>
-            {hasPending && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  ask({
-                    title: "Abandonner les modifications en attente ?",
-                    description: "Le formulaire et les captures reviendront à la version en ligne.",
-                    confirmLabel: "Abandonner",
-                    onConfirm: () => run(() => discardPendingRevisionAction(project.id, saver.revisionRef.current), { success: "Modifications abandonnées.", onDone: () => window.location.reload(), refresh: false }),
-                  })
-                }
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                Abandonner
-              </Button>
-            )}
-            {live?.hasPrevious && !hasPending && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  ask({
-                    title: "Restaurer la version précédente ?",
-                    description: "La version publiée avant la dernière publication est préparée en brouillon, avec ses captures. Elle passe par les vérifications actuelles et ne remplace la version en ligne qu'à la publication.",
-                    confirmLabel: "Restaurer",
-                    onConfirm: () => run(() => restorePreviousRevisionAction(project.id, saver.revisionRef.current), {
-                        // Full reload on purpose: the form fields must restart from the restored values.
-                        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                        onDone: (result) => window.location.assign(`/admin/projets/${project.id}?created=${result?.message?.includes("GitHub") ? "restored-private" : "restored"}`),
-                        refresh: false,
-                      }),
-                  })
-                }
-              >
-                <RotateCcw size={15} aria-hidden="true" />
-                Restaurer la version précédente
-              </Button>
-            )}
-          </div>
+          <Callout
+            tone="info"
+            icon={History}
+            actions={
+              <>
+                {hasPending && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      ask({
+                        title: "Abandonner les modifications en attente ?",
+                        description: "Le formulaire et les captures reviendront à la version en ligne.",
+                        confirmLabel: "Abandonner",
+                        onConfirm: () => run(() => discardPendingRevisionAction(project.id, saver.revisionRef.current), { success: "Modifications abandonnées.", onDone: () => window.location.reload(), refresh: false }),
+                      })
+                    }
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                    Abandonner
+                  </Button>
+                )}
+                {live?.hasPrevious && !hasPending && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      ask({
+                        title: "Restaurer la version précédente ?",
+                        description: "La version publiée avant la dernière publication est préparée en brouillon, avec ses captures. Elle passe par les vérifications actuelles et ne remplace la version en ligne qu'à la publication.",
+                        confirmLabel: "Restaurer",
+                        onConfirm: () => run(() => restorePreviousRevisionAction(project.id, saver.revisionRef.current), {
+                            // Full reload on purpose: the form fields must restart from the restored values.
+                            onDone: (result) => window.location.assign(`/admin/projets/${project.id}?created=${result?.message?.includes("GitHub") ? "restored-private" : "restored"}`),
+                            refresh: false,
+                          }),
+                      })
+                    }
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Restaurer la version précédente
+                  </Button>
+                )}
+              </>
+            }
+          >
+            {hasPending
+              ? "Modifications en attente : la version en ligne reste inchangée jusqu'à « Publier les modifications »."
+              : "Une version précédente est disponible."}
+          </Callout>
         )}
         {check && !check.ok && !issues && status !== "published" && (
           <details className="rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm">
@@ -390,7 +443,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
             </ul>
           </details>
         )}
-        <FormSection id="general" title="Général" description="Ce que les visiteurs voient en premier sur la carte du projet.">
+        <FormSection id="general" title="Général" description="Ce que les visiteurs voient en premier sur la carte du projet." {...sectionProps("general")}>
           <div className="grid gap-5 sm:grid-cols-2">
             <TextInput
               name="title"
@@ -462,7 +515,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </div>
         </FormSection>
 
-        <FormSection id="participation" title="Ma participation" description="Présentez honnêtement votre rôle : le travail de l'équipe et le vôtre sont distingués sur le site.">
+        <FormSection id="participation" title="Participation" description="Présentez honnêtement votre rôle : le travail de l'équipe et le vôtre sont distingués sur le site." {...sectionProps("participation")}>
           <div className="grid gap-5 sm:grid-cols-2">
             <Select
               name="participation"
@@ -477,10 +530,10 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </div>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-navy">Contexte</legend>
-            <p className="-mt-1 mb-2 text-xs text-navy/55">Indépendant de la catégorie technique. Plusieurs choix possibles.</p>
+            <p className="-mt-1 mb-2 text-xs text-navy/65">Indépendant de la catégorie technique. Plusieurs choix possibles.</p>
             <div className="flex flex-wrap gap-2">
               {PROJECT_CONTEXTS.map((context) => (
-                <label key={context.value} className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/30">
+                <label key={context.value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-navy has-checked:border-accent has-checked:bg-accent/5 has-focus-visible:ring-2 has-focus-visible:ring-accent/30">
                   <input
                     type="checkbox"
                     name="contexts"
@@ -489,21 +542,21 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
                     onChange={(event) => {
                       if (context.value === "professional") setNeedsDisclosure((value) => value || event.target.checked)
                     }}
-                    className="h-4 w-4 accent-accent"
+                    className="h-5 w-5 accent-accent"
                   />
                   {context.label}
                 </label>
               ))}
             </div>
           </fieldset>
-          <p className="text-xs text-navy/55">
+          <p className="text-xs text-navy/65">
             Votre rôle détaillé se renseigne dans « Mon rôle ». Il est obligatoire pour publier un projet réalisé en équipe ou une contribution.
           </p>
         </FormSection>
 
-        {["story", "solution", "role", "architecture", "outcome"].map((group) => (
-          <FormSection key={group} id={group} title={GROUP_TITLES[group].title} description={GROUP_TITLES[group].description}>
-            <CaseStudyGroup group={group} values={cs} />
+        {["role", "story", "solution", "architecture"].map((group) => (
+          <FormSection key={group} id={group} title={GROUP_TITLES[group].title} description={GROUP_TITLES[group].description} {...sectionProps(group)}>
+            <CaseStudyGroup group={group} values={cs} onEdit={markDirty} />
           </FormSection>
         ))}
 
@@ -511,6 +564,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           id="technologies"
           title="Technologies"
           description="Affichées après le problème et la solution. Les suggestions viennent de la page Technologies."
+          {...sectionProps("technologies")}
         >
           <TagInput
             name="technologies"
@@ -525,7 +579,11 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           />
         </FormSection>
 
-        <section id="media" className="scroll-mt-36 lg:scroll-mt-24">
+        <FormSection id="outcome" title={GROUP_TITLES.outcome.title} description={GROUP_TITLES.outcome.description} {...sectionProps("outcome")}>
+          <CaseStudyGroup group="outcome" values={cs} onEdit={markDirty} />
+        </FormSection>
+
+        <section id="media" className="scroll-mt-36 lg:scroll-mt-24" {...sectionProps("media")}>
           {media ?? (
             <FormSection id="media-placeholder" title="Captures" description="Captures d'écran anonymisées du projet.">
               <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-navy/60">
@@ -535,66 +593,11 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           )}
         </section>
 
-        <section id="repositories" className="scroll-mt-36 lg:scroll-mt-24">
+        <section id="repositories" className="scroll-mt-36 lg:scroll-mt-24" {...sectionProps("repositories")}>
           {repositories}
         </section>
 
-        <FormSection id="visibility" title="Confidentialité & visibilité" description="Le statut se change avec les boutons en bas de page. Par défaut, rien de confidentiel n'est affiché.">
-          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-navy/70">
-            Statut actuel : <StatusBadge status={status} />
-            {status === "archived" && <span>Retirée du site, conservée ici.</span>}
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <TextInput
-              name="organization"
-              label="Organisation"
-              optional
-              description="Entreprise, association ou école à l'origine du projet."
-              defaultValue={project?.organization ?? ""}
-              onChange={(event) => setNeedsDisclosure((value) => value || Boolean(event.target.value.trim()))}
-            />
-            <div className="pt-6">
-              <Toggle name="showOrganization" label="Afficher le nom de l'organisation" description="Désactivé par défaut." defaultChecked={project?.showOrganization ?? false} />
-            </div>
-          </div>
-          <Toggle
-            name="showScreenshots"
-            label="Afficher les captures sur le site"
-            description="Désactivez pour un projet confidentiel : les captures restent ici, une illustration abstraite est affichée."
-            defaultChecked={project?.showScreenshots ?? true}
-          />
-          {needsDisclosure && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 text-sm text-navy">
-              <input type="checkbox" name="disclosureConfirmed" defaultChecked={Boolean(project?.disclosureConfirmedAt)} className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
-              <span>
-                <span className="font-medium">Je confirme pouvoir présenter ce projet</span>
-                <span className="mt-0.5 block text-xs text-navy/65">
-                  Autorisation obtenue ; aucune donnée client, information personnelle, lien interne ou détail technique sensible dans le texte, les captures et les liens.
-                  Mes permissions GitHub ne valent pas autorisation de diffusion.
-                </span>
-              </span>
-            </label>
-          )}
-          <Toggle
-            name="featured"
-            label="Mettre en avant"
-            description="Affichée dans « Réalisations » sur l'accueil et en tête de la page Réalisations."
-            defaultChecked={project?.featured ?? false}
-          />
-          <TextInput
-            name="order"
-            type="number"
-            min={0}
-            inputMode="numeric"
-            label="Position d'affichage"
-            description="0 = en premier. Vous pouvez aussi utiliser les flèches dans la liste des réalisations."
-            defaultValue={project?.order ?? ""}
-            error={errors.order}
-            fieldClassName="max-w-48"
-          />
-        </FormSection>
-
-        <FormSection id="seo" title="SEO & appel à l'action" description="Facultatif : des valeurs par défaut sont utilisées si ces champs sont vides.">
+        <FormSection id="seo" title="SEO & appel à l'action" description="Facultatif : des valeurs par défaut sont utilisées si ces champs sont vides." {...sectionProps("seo")}>
           <TextInput
             name="seoTitle"
             label="Titre SEO"
@@ -620,7 +623,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           <div className="-mt-3 text-right">
             <CharCount value={seoDescription} max={170} />
           </div>
-          <p className="text-xs text-navy/55">
+          <p className="text-xs text-navy/65">
             L&apos;image de partage (Open Graph) est la carte générée du portfolio, identique pour toutes les pages.
           </p>
           <div className="border-t border-gray-100 pt-5">
@@ -646,7 +649,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </div>
         </FormSection>
 
-        <FormSection id="english" title="Version anglaise" description="Facultatif : chaque champ vide reprend le texte français sur /en.">
+        <FormSection id="english" title="Version anglaise" description="Facultatif : chaque champ vide reprend le texte français sur /en." {...sectionProps("english")}>
           <AutoTranslate pairs={TRANSLATED} />
           <details className="group" open={Boolean(project?.en)}>
             <summary className="cursor-pointer text-sm font-medium text-accent">
@@ -676,12 +679,69 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           </details>
         </FormSection>
 
+        <FormSection id="visibility" title="Confidentialité & publication" description="Le statut se change avec les boutons en bas de page. Par défaut, rien de confidentiel n'est affiché." {...sectionProps("visibility")}>
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-navy/70">
+            Statut actuel : <StatusBadge status={status} />
+            {status === "archived" && <span>Retirée du site, conservée ici.</span>}
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextInput
+              name="organization"
+              label="Organisation"
+              optional
+              description="Entreprise, association ou école à l'origine du projet."
+              defaultValue={project?.organization ?? ""}
+              onChange={(event) => setNeedsDisclosure((value) => value || Boolean(event.target.value.trim()))}
+            />
+            <div className="pt-6">
+              <Toggle name="showOrganization" label="Afficher le nom de l'organisation" description="Désactivé par défaut." defaultChecked={project?.showOrganization ?? false} />
+            </div>
+          </div>
+          <Toggle
+            name="showScreenshots"
+            label="Afficher les captures sur le site"
+            description="Désactivez pour un projet confidentiel : les captures restent ici, une illustration abstraite est affichée."
+            defaultChecked={project?.showScreenshots ?? true}
+          />
+          {needsDisclosure && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 text-sm text-navy">
+              <input type="checkbox" name="disclosureConfirmed" defaultChecked={Boolean(project?.disclosureConfirmedAt)} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" />
+              <span>
+                <span className="font-medium">Je confirme pouvoir présenter ce projet</span>
+                <span className="mt-0.5 block text-xs text-navy/65">
+                  Autorisation obtenue ; aucune donnée client, information personnelle, lien interne ou détail technique sensible dans le texte, les captures et les liens.
+                  Mes permissions GitHub ne valent pas autorisation de diffusion.
+                </span>
+              </span>
+            </label>
+          )}
+          <Toggle
+            name="featured"
+            label="Mettre en avant"
+            description="Affichée dans « Réalisations » sur l'accueil et en tête de la page Réalisations."
+            defaultChecked={project?.featured ?? false}
+          />
+          <TextInput
+            name="order"
+            type="number"
+            min={0}
+            inputMode="numeric"
+            label="Position d'affichage"
+            description="0 = en premier. Vous pouvez aussi utiliser les flèches dans la liste des réalisations."
+            defaultValue={project?.order ?? ""}
+            error={errors.order}
+            fieldClassName="max-w-48"
+          />
+        </FormSection>
+
+        <SectionStepper sections={SECTIONS} active={activeSection} onSelect={selectSection} />
+
         <div className="admin-actionbar fixed inset-x-0 bottom-(--admin-bottom-space) z-30 border-t border-gray-200 bg-white/95 backdrop-blur transition-[left] duration-(--pm-duration-component) ease-(--pm-ease-expo) lg:left-(--admin-sidebar-w)">
           {/* Save state, announced on every screen size (mobile included). */}
           <p
             role="status"
             aria-live="polite"
-            className={cx("px-3 pt-2 text-xs sm:hidden", dirty || autosave.state === "conflict" || autosave.state === "error" ? "text-amber-700" : "text-navy/55")}
+            className={cx("px-3 pt-2 text-xs sm:hidden", dirty || autosave.state === "conflict" || autosave.state === "error" ? "text-amber-700" : "text-navy/65")}
           >
             {saveLabel}
           </p>
@@ -689,7 +749,7 @@ export default function ProjectEditor({ project, suggestions, media, repositorie
           <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-3 pt-2 pb-3 sm:gap-2 sm:px-6 sm:py-3 lg:px-10 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:gap-1.5 max-sm:[&>button]:px-2">
             <div className="mr-auto hidden min-w-0 items-center gap-2 text-sm sm:flex">
               <StatusBadge status={status} />
-              <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/50")}>{saveLabel}</span>
+              <span className={cx("truncate", dirty ? "text-amber-700" : "text-navy/65")}>{saveLabel}</span>
             </div>
             <span className="hidden sm:inline">
               <Link href="/admin/projets" className={buttonClass({ variant: "ghost" })}>

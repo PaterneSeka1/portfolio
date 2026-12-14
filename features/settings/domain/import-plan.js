@@ -15,11 +15,25 @@ import { z } from "zod";
 import { TRANSLATION_SPECS, sanitizeTranslation } from "@/shared/i18n/translatable.js";
 import { publicationCheck, sanitizeContexts, sanitizeParticipation } from "@/features/projects/domain/editorial.js";
 
+function seoLengthWarnings(item, label, warnings) {
+  for (const [key, max] of Object.entries(SEO_RECOMMENDED)) {
+    const length = item?.[key]?.length ?? 0;
+    if (length > max) warnings.push(`${label} : ${key === "seoTitle" ? "titre" : "description"} SEO de ${length} caractères (${max} recommandés), à raccourcir après l'import.`);
+  }
+}
+
 export const SUPPORTED_FORMATS = [1, 2];
 export const CURRENT_FORMAT = 2;
 const MAX_ITEMS = 500;
 
 const str = (max) => z.string().max(max);
+/**
+ * SEO lengths are editorial recommendations (70 / 170, enforced by the forms), not storage
+ * limits: a backup holding a longer value written earlier (seed, older version) must still be
+ * restorable. The import keeps a hard cap and reports the overflow as a warning.
+ */
+export const SEO_RECOMMENDED = { seoTitle: 70, seoDescription: 170 };
+const SEO_HARD_CAP = { seoTitle: 200, seoDescription: 500 };
 const optStr = (max) => z.string().max(max).nullish().transform((value) => (value === undefined ? undefined : value || null));
 const httpUrl = z
   .string()
@@ -78,8 +92,8 @@ const brandSchema = z.object({
 });
 
 const settingsSchema = z.object({
-  seoTitle: optStr(70),
-  seoDescription: optStr(170),
+  seoTitle: optStr(SEO_HARD_CAP.seoTitle),
+  seoDescription: optStr(SEO_HARD_CAP.seoDescription),
   ogImage: optFile,
   contactEmail: z.string().email().max(200).nullish().transform((value) => value ?? null),
   contactPhone: optStr(40),
@@ -157,8 +171,8 @@ const projectSchema = z.object({
   order,
   status: z.enum(["draft", "published", "archived"]).optional(),
   published: z.boolean().optional(),
-  seoTitle: optStr(70),
-  seoDescription: optStr(170),
+  seoTitle: optStr(SEO_HARD_CAP.seoTitle),
+  seoDescription: optStr(SEO_HARD_CAP.seoDescription),
   caseStudy: caseStudySchema.nullish().transform((value) => value ?? {}),
   en: z.unknown().optional(),
   contexts: z.array(z.string()).max(10).default([]),
@@ -218,6 +232,7 @@ export function planImport(payload, { currentCounts = {} } = {}) {
   }
   if (payload.brand) data.brand = validateOne(brandSchema, payload.brand, "Identité visuelle", errors) ?? undefined;
   if (payload.settings) data.settings = validateOne(settingsSchema, payload.settings, "Paramètres", errors) ?? undefined;
+  seoLengthWarnings(data.settings, "Paramètres", warnings);
 
   for (const [key, [schema, spec]] of Object.entries(ENTITY_SCHEMAS)) {
     if (payload[key] === undefined) continue;
@@ -265,6 +280,7 @@ export function planImport(payload, { currentCounts = {} } = {}) {
             warnings.push(`Réalisation ${project.slug} importée en brouillon : ${check.issues.map((issue) => issue.text).join(" ")}`);
           }
         }
+        seoLengthWarnings(cleaned, `Réalisation ${project.slug}`, warnings);
         data.projects.push(cleaned);
       });
     }

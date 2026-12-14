@@ -38,7 +38,15 @@ export default function TagInput({ name, label, description, error, required, de
 
   return (
     <Field id={inputId} label={label} description={description} error={error} required={required}>
-      <input type="hidden" name={name} value={tags.join(", ")} />
+      {/* data-section-*: read by the editor to compute the progress of the section. */}
+      <input
+        type="hidden"
+        name={name}
+        value={tags.join(", ")}
+        data-section-field=""
+        data-required={required ? "" : undefined}
+        data-invalid={error ? "" : undefined}
+      />
       <div
         className={cx(
           "relative flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border bg-white px-2 py-1.5 shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25",
@@ -53,7 +61,7 @@ export default function TagInput({ name, label, description, error, required, de
               type="button"
               onClick={() => update(tags.filter((t) => t !== tag))}
               aria-label={`Retirer ${tag}`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded text-navy/50 hover:bg-navy/10 hover:text-navy"
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-navy/65 hover:bg-navy/10 hover:text-navy"
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -68,7 +76,11 @@ export default function TagInput({ name, label, description, error, required, de
             setOpen(true)
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onBlur={() => {
+            // A typed but not validated entry is kept rather than silently lost.
+            if (draft.trim()) add(draft)
+            setTimeout(() => setOpen(false), 120)
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === ",") {
               event.preventDefault()
@@ -86,7 +98,7 @@ export default function TagInput({ name, label, description, error, required, de
           aria-invalid={error ? "true" : undefined}
           aria-describedby={[description && `${inputId}-description`, error && `${inputId}-error`].filter(Boolean).join(" ") || undefined}
           placeholder={tags.length ? "" : placeholder}
-          className="min-w-32 flex-1 border-0 bg-transparent px-1 py-1 text-[15px] text-navy placeholder:text-navy/35 focus:outline-none"
+          className="min-w-32 flex-1 border-0 bg-transparent px-1 py-1 text-base text-navy placeholder:text-navy/65 focus:outline-none sm:text-[15px]"
         />
         {open && matches.length > 0 && (
           <ul id={listId} role="listbox" className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
@@ -99,7 +111,7 @@ export default function TagInput({ name, label, description, error, required, de
                   className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-50"
                 >
                   <span className="text-navy">{s.name}</span>
-                  <span className="text-xs text-navy/45">{s.category}</span>
+                  <span className="text-xs text-navy/65">{s.category}</span>
                 </button>
               </li>
             ))}

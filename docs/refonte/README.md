@@ -10,6 +10,7 @@ Guides à jour de la refonte du 11 décembre 2026. Les briefs d’origine (`docs
 - [Stockage](STOCKAGE.md) : contrat `/health`, suppressions.
 - [Tests et validations](TESTS.md).
 - [Captures avant / après](CAPTURES.md).
+- [Audit UX et mobile du 13 décembre 2026](AUDIT_UX_2026-12-13.md) : registre des anomalies, règles d’interface de l’administration, captures, limites.
 
 Documents d’entrée de la refonte :
 

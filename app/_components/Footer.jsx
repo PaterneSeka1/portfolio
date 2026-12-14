@@ -64,7 +64,7 @@ export default function Footer({ locale, dict, profile }) {
             </Link>
           </MagneticButton>
           {profile.email && (
-            <a href={`mailto:${profile.email}`} className="group inline-flex items-center gap-2 font-heading text-lg font-semibold break-all text-white/80 transition-surface hover:text-white sm:text-xl">
+            <a href={`mailto:${profile.email}`} className="group inline-flex min-h-11 items-center gap-2 py-1 font-heading text-lg font-semibold break-all text-white/80 transition-surface hover:text-white sm:text-xl">
               <RollingText>{profile.email}</RollingText>
               <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>

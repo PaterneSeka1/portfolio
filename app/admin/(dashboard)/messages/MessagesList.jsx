@@ -117,13 +117,13 @@ export default function MessagesList({ messages, initialFilter }) {
                   <Link href={`/admin/messages/${message.id}`} className="min-w-0 flex-1 rounded-md">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className={cx("text-[15px] text-navy", unread ? "font-semibold" : "font-medium")}>{message.name}</span>
-                      {message.company && <span className="text-sm text-navy/55">{message.company}</span>}
-                      <span className="ml-auto text-xs text-navy/50">{formatRelative(message.createdAt)}</span>
+                      {message.company && <span className="text-sm text-navy/65">{message.company}</span>}
+                      <span className="ml-auto text-xs text-navy/65">{formatRelative(message.createdAt)}</span>
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       <Badge tone="neutral">{message.projectType}</Badge>
                       {message.status === "archived" && <Badge tone="neutral">Archivé</Badge>}
-                      <span className="truncate text-xs text-navy/50">{message.email}</span>
+                      <span className="truncate text-xs text-navy/65">{message.email}</span>
                     </span>
                     <span className="mt-1.5 line-clamp-2 block text-sm text-navy/65">{message.excerpt}</span>
                     {unread && <span className="sr-only">(non lu)</span>}

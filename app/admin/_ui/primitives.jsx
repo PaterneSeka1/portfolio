@@ -144,12 +144,12 @@ export function PageHeader({ title, description, breadcrumb, actions }) {
       <div className="min-w-0">
         {breadcrumb?.length > 0 && (
           <nav aria-label="Fil d'Ariane" className="mb-2">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-navy/55">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-navy/65">
               {breadcrumb.map((item, index) => (
                 <li key={item.label} className="flex items-center gap-1">
                   {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
                   {item.href ? (
-                    <Link href={item.href} className="hover:text-navy">
+                    <Link href={item.href} className="inline-flex min-h-6 items-center hover:text-navy">
                       {item.label}
                     </Link>
                   ) : (
@@ -174,13 +174,39 @@ export function EmptyState({ icon: Icon, title, text, action, className }) {
   return (
     <div className={cx("flex flex-col items-center px-6 py-14 text-center", className)}>
       {Icon && (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy/5 text-navy/50">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy/5 text-navy/65">
           <Icon size={22} aria-hidden="true" />
         </div>
       )}
       <p className="font-heading font-semibold text-navy">{title}</p>
       {text && <p className="mt-1.5 max-w-sm text-sm text-navy/60">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
+    </div>
+  )
+}
+
+const CALLOUT_TONES = {
+  neutral: "bg-navy/4 text-navy/80",
+  info: "border border-blue-200 bg-blue-50 text-blue-950",
+  warning: "border border-amber-200 bg-amber-50 text-amber-950",
+  ai: "border border-violet-200 bg-violet-50 text-violet-950",
+}
+
+/**
+ * Inline notice with optional actions. Phones: the text keeps the full width and the actions
+ * go underneath (never a squeezed text column next to a button); from 640px they sit inline.
+ */
+export function Callout({ icon: Icon, tone = "neutral", title, children, actions, className, ...props }) {
+  return (
+    <div className={cx("flex flex-col gap-3 rounded-xl px-4 py-3 text-sm sm:flex-row sm:items-center sm:px-5", CALLOUT_TONES[tone], className)} {...props}>
+      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+        {Icon && <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
+        <div className="min-w-0 flex-1 leading-relaxed">
+          {title && <p className="font-semibold">{title}</p>}
+          {children}
+        </div>
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2 max-sm:pl-6.5 max-sm:[&>*]:flex-1">{actions}</div>}
     </div>
   )
 }
@@ -192,7 +218,7 @@ export function Skeleton({ className }) {
 /* ---------- Form fields ---------- */
 
 export const inputBase =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-[15px] text-navy placeholder:text-navy/35 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
+  "block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-[15px] text-navy placeholder:text-navy/50 shadow-sm transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-gray-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20"
 
 export function Field({ id, label, description, error, required, optional, children, className }) {
   return (
@@ -205,7 +231,7 @@ export function Field({ id, label, description, error, required, optional, child
               *
             </span>
           )}
-          {optional && <span className="text-xs font-normal text-navy/45">facultatif</span>}
+          {optional && <span className="text-xs font-normal text-navy/65">facultatif</span>}
         </label>
       )}
       {description && (
@@ -316,9 +342,9 @@ export function Toggle({ id, name, label, description, defaultChecked, checked, 
   )
 }
 
-export function FormSection({ id, title, description, children, aside }) {
+export function FormSection({ id, title, description, children, aside, className, ...props }) {
   return (
-    <Card id={id} className="scroll-mt-36 lg:scroll-mt-24">
+    <Card id={id} className={cx("scroll-mt-36 lg:scroll-mt-24", className)} {...props}>
       <CardHeader title={title} description={description} actions={aside} />
       <div className="space-y-5 px-5 py-5 sm:px-6">{children}</div>
     </Card>

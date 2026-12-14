@@ -54,9 +54,10 @@ export default async function EditProjectPage({ params, searchParams }) {
       <PageHeader
         breadcrumb={[{ label: "Réalisations", href: "/admin/projets" }, { label: live.title }]}
         title={project.title}
-        description={project.caseStudy?.headline || "Modifier la réalisation et son étude de cas."}
+        description={project.caseStudy?.headline || null}
         actions={
-          <>
+          // Phones: the action bar of the editor already offers "Aperçu" (saved first).
+          <span className="hidden flex-wrap gap-2 lg:flex">
             <ButtonLink href={`/admin/projets/${live.id}/apercu`} variant="secondary" size="sm">
               <Eye size={15} aria-hidden="true" />
               Aperçu
@@ -67,7 +68,7 @@ export default async function EditProjectPage({ params, searchParams }) {
                 Voir en ligne
               </ButtonLink>
             )}
-          </>
+          </span>
         }
       />
       <ProjectEditor
@@ -84,6 +85,8 @@ export default async function EditProjectPage({ params, searchParams }) {
           autoAi: query.ai === "1",
         }}
         check={check}
+        mediaCount={project.images.length}
+        repositoryCount={live.repositories.length}
         suggestions={skills.map((skill) => ({ name: skill.name, category: skill.category }))}
         created={typeof query.created === "string" ? query.created : null}
         media={

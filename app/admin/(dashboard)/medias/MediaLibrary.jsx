@@ -188,7 +188,7 @@ export default function MediaLibrary({ files, captures }) {
                       {item.type.startsWith("image/") ? (
                         <Image src={item.url} alt={item.alt ?? ""} fill sizes="(max-width: 640px) 90vw, 300px" className="object-cover" />
                       ) : (
-                        <div className="flex h-full flex-col items-center justify-center gap-1 text-navy/50">
+                        <div className="flex h-full flex-col items-center justify-center gap-1 text-navy/65">
                           <FileText size={28} aria-hidden="true" />
                           <span className="text-xs">PDF</span>
                         </div>
@@ -209,7 +209,7 @@ export default function MediaLibrary({ files, captures }) {
                         }}
                       />
                       <div className="flex items-center gap-1">
-                        <span className="mr-auto text-xs text-navy/50">
+                        <span className="mr-auto text-xs text-navy/65">
                           {formatSize(item.size)} · {formatDate(item.createdAt)}
                         </span>
                         <IconButton icon={Copy} label="Copier le lien" onClick={() => copy(item.url)} />

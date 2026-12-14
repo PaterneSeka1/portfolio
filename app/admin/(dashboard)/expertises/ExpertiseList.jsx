@@ -120,7 +120,7 @@ export default function ExpertiseList({ expertises, suggestions }) {
                       {!item.en && <Badge tone="warning">Sans version anglaise</Badge>}
                     </span>
                     <span className="mt-0.5 line-clamp-2 block text-sm text-navy/65">{item.description}</span>
-                    <span className="mt-1 block text-xs text-navy/50">{item.technologies.join(" · ")}</span>
+                    <span className="mt-1 block text-xs text-navy/65">{item.technologies.join(" · ")}</span>
                   </span>
                 </button>
                 <div className="-mr-2 flex items-center gap-0.5 self-end sm:self-auto">

@@ -263,8 +263,8 @@ export default function ProjectsList({ projects, initialFilter }) {
 
   return (
     <>
-      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Filtrer les réalisations" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
+      <div className="mb-3 flex flex-col gap-3">
+        <div role="tablist" aria-label="Filtrer les réalisations" className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -282,7 +282,7 @@ export default function ProjectsList({ projects, initialFilter }) {
             </button>
           ))}
         </div>
-        <div className="relative lg:w-72">
+        <div className="relative lg:max-w-sm">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/40" />
           <label htmlFor="project-search" className="sr-only">
             Rechercher une réalisation
@@ -397,13 +397,16 @@ export default function ProjectsList({ projects, initialFilter }) {
             {visible.map((project, index) => (
               <li key={project.id} className="flex flex-col gap-3 px-4 py-3 hover:bg-gray-50/70 sm:flex-row sm:items-center sm:px-5">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <input
-                    type="checkbox"
-                    aria-label={`Sélectionner « ${project.title} »`}
-                    checked={selected.has(project.id)}
-                    onChange={() => toggle(project.id)}
-                    className="h-4 w-4 shrink-0 rounded border-gray-300 accent-accent"
-                  />
+                  {/* The label pads the box to a 36px touch target. */}
+                  <label className="-m-2 inline-flex shrink-0 cursor-pointer p-2">
+                    <input
+                      type="checkbox"
+                      aria-label={`Sélectionner « ${project.title} »`}
+                      checked={selected.has(project.id)}
+                      onChange={() => toggle(project.id)}
+                      className="h-5 w-5 rounded border-gray-300 accent-accent"
+                    />
+                  </label>
                   <Cover project={project} />
                   <Link href={`/admin/projets/${project.id}`} className="group min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 font-medium text-navy group-hover:text-accent">

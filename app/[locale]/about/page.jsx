@@ -10,6 +10,7 @@ import { getExperiences } from "@/features/content/server/experiences"
 import { buildMetadata } from "@/shared/seo/seo"
 import { formatExperiencePeriod } from "@/shared/format/public"
 import { toRoman } from "@/shared/motion/core/motion.utils"
+import { remoteImageProps } from "@/features/media/domain/media-url"
 
 export const dynamic = "force-dynamic"
 
@@ -67,7 +68,7 @@ export default async function AboutPage({ params }) {
         {profile.heroPhoto && (
           <Parallax range={60} className="relative mx-auto w-full max-w-xs self-start lg:mx-0 lg:mt-24">
             <div className="about-portrait relative aspect-4/5 overflow-hidden rounded-[1.75rem] border border-white/10 bg-white shadow-window">
-              <Image src={profile.heroPhoto} alt={dict.hero.photoAlt} fill priority sizes="(max-width: 1024px) 320px, 340px" className="about-portrait-img object-cover object-top" />
+              <Image src={profile.heroPhoto} {...remoteImageProps(profile.heroPhoto)} alt={dict.hero.photoAlt} fill priority sizes="(max-width: 1024px) 320px, 340px" className="about-portrait-img object-cover object-top" />
             </div>
             <span aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 h-full w-full rounded-[1.75rem] border border-accent-light/25" />
           </Parallax>

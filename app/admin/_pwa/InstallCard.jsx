@@ -50,7 +50,7 @@ export default function InstallCard() {
           </button>
         </div>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Masquer cette suggestion" className="admin-press -mr-1 -mt-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-navy/50 hover:bg-navy/5">
+      <button type="button" onClick={dismiss} aria-label="Masquer cette suggestion" className="admin-press -mr-1 -mt-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-navy/65 hover:bg-navy/5">
         <X size={18} aria-hidden="true" />
       </button>
     </aside>

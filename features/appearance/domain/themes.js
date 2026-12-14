@@ -109,6 +109,18 @@ export const THEMES = Object.freeze({
     engines: ["petals", "none"],
     badges: ["egg", "flower", "none"],
   },
+  valentine: {
+    label: "Saint-Valentin",
+    description: "Accents chaleureux et pétales discrets, sans cœurs envahissants.",
+    palette: "berry",
+    engine: "petals",
+    badge: "flower",
+    pattern: "dots",
+    message: { fr: "Belle Saint-Valentin", en: "Happy Valentine’s Day" },
+    palettes: ["berry", "blossom", "identity"],
+    engines: ["petals", "none"],
+    badges: ["flower", "none"],
+  },
   custom: {
     label: "Événement personnalisé",
     description: "Palette, décor, badge et message choisis parmi les options du registre.",

@@ -348,7 +348,7 @@ function MoreSheet({ open, onClose, pathname, email }) {
         >
           <ExternalLink size={18} aria-hidden="true" className="text-navy/60" />
           Voir le portfolio
-          <span className="ml-auto text-xs font-normal text-navy/50">{installed ? "Navigateur" : "Nouvel onglet"}</span>
+          <span className="ml-auto text-xs font-normal text-navy/65">{installed ? "Navigateur" : "Nouvel onglet"}</span>
         </a>
         <div className="flex min-h-13 items-center gap-3 px-4">
           <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-institutional text-xs font-bold uppercase text-white">

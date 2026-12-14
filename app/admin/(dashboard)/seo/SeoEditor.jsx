@@ -9,7 +9,7 @@ import { updateSeoAction } from "@/features/settings/actions"
 
 function Counter({ value, max, min = 0 }) {
   const bad = value.length > max || (value.length > 0 && value.length < min)
-  return <span className={cx("text-xs", bad ? "text-red-600" : "text-navy/45")}>{value.length} / {max}</span>
+  return <span className={cx("text-xs", bad ? "text-red-600" : "text-navy/65")}>{value.length} / {max}</span>
 }
 
 export default function SeoEditor({ settings, defaults, english, siteUrl }) {
@@ -70,11 +70,11 @@ export default function SeoEditor({ settings, defaults, english, siteUrl }) {
           <CardHeader id="seo-en" title="Version anglaise (/en)" description="Texte fixe défini avec le contenu du site." />
           <dl className="space-y-3 px-5 py-4 text-sm sm:px-6">
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">Title</dt>
+              <dt className="text-xs font-medium uppercase tracking-wide text-navy/65">Title</dt>
               <dd className="mt-0.5 text-navy">{english.title}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-navy/50">Description</dt>
+              <dt className="text-xs font-medium uppercase tracking-wide text-navy/65">Description</dt>
               <dd className="mt-0.5 text-navy/80">{english.description}</dd>
             </div>
           </dl>
@@ -88,11 +88,11 @@ export default function SeoEditor({ settings, defaults, english, siteUrl }) {
               ["/robots.txt", "Instructions pour les moteurs (admin et API exclus)"],
             ].map(([path, label]) => (
               <li key={path}>
-                <a href={path} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+                <a href={path} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 font-medium text-accent hover:underline">
                   {path}
                   <ExternalLink size={13} aria-hidden="true" />
                 </a>
-                <span className="text-navy/55"> — {label}</span>
+                <span className="text-navy/65"> — {label}</span>
               </li>
             ))}
           </ul>
@@ -115,7 +115,7 @@ export default function SeoEditor({ settings, defaults, english, siteUrl }) {
               <figure key={locale}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/og/${locale}`} alt={`Carte de partage ${locale.toUpperCase()}`} className="w-full rounded-lg border border-gray-200" loading="lazy" />
-                <figcaption className="mt-1 text-xs text-navy/50">{locale === "fr" ? "Français" : "Anglais"} · 1200 × 630</figcaption>
+                <figcaption className="mt-1 text-xs text-navy/65">{locale === "fr" ? "Français" : "Anglais"} · 1200 × 630</figcaption>
               </figure>
             ))}
           </div>

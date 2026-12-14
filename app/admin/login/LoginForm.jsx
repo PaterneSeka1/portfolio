@@ -97,7 +97,7 @@ export default function LoginForm({ next, notice }) {
                     onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-navy/50 hover:text-navy"
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-navy/65 hover:text-navy"
                   >
                     {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                   </button>

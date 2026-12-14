@@ -68,8 +68,8 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
     document.documentElement.style.overflow = "hidden"
     window.addEventListener("keydown", onKeyDown)
     // Audit M2: rotation / resize past the breakpoint hides the menu and its button
-    // (md:hidden); close it so the page is not left inert and locked.
-    const desktop = window.matchMedia("(min-width: 768px)")
+    // (lg:hidden); close it so the page is not left inert and locked.
+    const desktop = window.matchMedia("(min-width: 1024px)")
     const onBreakpoint = (event) => {
       if (!event.matches) return
       const focusWasInMenu = menuRef.current?.contains(document.activeElement)
@@ -192,7 +192,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
 
           <ul
             ref={listRef}
-            className="nav-list relative hidden items-center gap-1 md:flex"
+            className="nav-list relative hidden items-center gap-1 lg:flex"
             onPointerLeave={() => moveIndicator()}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) moveIndicator()
@@ -220,7 +220,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
             })}
           </ul>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             {paletteLabel && (
               <button
                 type="button"
@@ -265,7 +265,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
             ref={toggleRef}
             type="button"
             onClick={toggle}
-            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition-surface hover:bg-white/6 md:hidden"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-white transition-surface hover:bg-white/6 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? a11y.closeMenu : a11y.openMenu}
@@ -290,7 +290,7 @@ export default function Navbar({ locale, nav, a11y, cvUrl, paletteLabel }) {
           setOpen(false)
           toggleRef.current?.focus()
         }}
-        className="pm-menu fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[linear-gradient(160deg,#0f1f30_0%,#09131e_55%,#0b2350_100%)] px-5 pt-24 pb-8 md:hidden"
+        className="pm-menu fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[linear-gradient(160deg,#0f1f30_0%,#09131e_55%,#0b2350_100%)] px-5 pt-24 pb-8 lg:hidden"
       >
         <ul className="flex flex-col">
           {ITEMS.map((item, index) => {
