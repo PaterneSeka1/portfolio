@@ -263,8 +263,8 @@ export default function ProjectsList({ projects, initialFilter }) {
 
   return (
     <>
-      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Filtrer les réalisations" className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
+      <div className="mb-3 flex flex-col gap-3">
+        <div role="tablist" aria-label="Filtrer les réalisations" className="-mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -282,7 +282,7 @@ export default function ProjectsList({ projects, initialFilter }) {
             </button>
           ))}
         </div>
-        <div className="relative lg:w-72 lg:shrink-0">
+        <div className="relative lg:max-w-sm">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/40" />
           <label htmlFor="project-search" className="sr-only">
             Rechercher une réalisation
