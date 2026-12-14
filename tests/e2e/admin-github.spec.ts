@@ -278,25 +278,33 @@ test("sauvegarde JSON — associations et exclusions restaurées, aucun secret e
   await login(page)
   const before = await sql(`SELECT p."id", count(r."id")::int AS links FROM "Project" p LEFT JOIN "ProjectRepository" r ON r."projectId" = p."id" WHERE p."slug" LIKE '${PREFIX}%' GROUP BY p."id"`)
   const total = (await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n
-  await page.goto("/admin/parametres")
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Télécharger l.export/ }).click()])
-  const text = await (await import("node:fs/promises")).readFile((await download.path())!, "utf8")
-  const data = JSON.parse(text)
-  expect(data.format).toBe(2)
-  expect(data.github.repositoryLinks.some((link: { repository: { fullName: string } }) => link.repository.fullName === `e2e-owner/${PREFIX}-crm`)).toBe(true)
-  for (const secret of ["accessTokenEnc", "refreshTokenEnc", "github_pat_", "GitHubAccount"]) expect(text).not.toContain(secret)
+  // The import re-applies the publication check (audit S10): seed projects published without a
+  // disclosure confirmation come back as drafts. Their statuses are restored afterwards so the
+  // public specs that run later still find them.
+  const statuses = (await sql(`SELECT "slug", "status"::text AS status FROM "Project"`)).rows as { slug: string; status: string }[]
+  try {
+    await page.goto("/admin/parametres")
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Télécharger l.export/ }).click()])
+    const text = await (await import("node:fs/promises")).readFile((await download.path())!, "utf8")
+    const data = JSON.parse(text)
+    expect(data.format).toBe(2)
+    expect(data.github.repositoryLinks.some((link: { repository: { fullName: string } }) => link.repository.fullName === `e2e-owner/${PREFIX}-crm`)).toBe(true)
+    for (const secret of ["accessTokenEnc", "refreshTokenEnc", "github_pat_", "GitHubAccount"]) expect(text).not.toContain(secret)
 
-  await page.locator('input[type="file"][name="file"]').setInputFiles({ name: "export.json", mimeType: "application/json", buffer: Buffer.from(text) })
-  // Import in two steps (audit S10): check the file and read the before/after plan, then import.
-  await page.getByRole("button", { name: "Vérifier le fichier" }).click()
-  await expect(page.getByText("Fichier valide. Contenu qui sera remplacé :")).toBeVisible({ timeout: 30_000 })
-  await page.getByRole("button", { name: "Importer" }).click()
-  await page.getByRole("button", { name: "Remplacer le contenu" }).click()
-  await expect(page.getByText(/Import terminé/).first()).toBeVisible({ timeout: 30_000 })
+    await page.locator('input[type="file"][name="file"]').setInputFiles({ name: "export.json", mimeType: "application/json", buffer: Buffer.from(text) })
+    // Import in two steps (audit S10): check the file and read the before/after plan, then import.
+    await page.getByRole("button", { name: "Vérifier le fichier" }).click()
+    await expect(page.getByText("Fichier valide. Contenu qui sera remplacé :")).toBeVisible({ timeout: 30_000 })
+    await page.getByRole("button", { name: "Importer" }).click()
+    await page.getByRole("button", { name: "Remplacer le contenu" }).click()
+    await expect(page.getByText(/Import terminé/).first()).toBeVisible({ timeout: 30_000 })
 
-  const after = await sql(`SELECT p."id", count(r."id")::int AS links FROM "Project" p LEFT JOIN "ProjectRepository" r ON r."projectId" = p."id" WHERE p."slug" LIKE '${PREFIX}%' GROUP BY p."id"`)
-  expect(after.rows).toEqual(before.rows)
-  expect((await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n).toBe(total)
+    const after = await sql(`SELECT p."id", count(r."id")::int AS links FROM "Project" p LEFT JOIN "ProjectRepository" r ON r."projectId" = p."id" WHERE p."slug" LIKE '${PREFIX}%' GROUP BY p."id"`)
+    expect(after.rows).toEqual(before.rows)
+    expect((await sql(`SELECT count(*)::int AS n FROM "Project"`)).rows[0].n).toBe(total)
+  } finally {
+    for (const { slug, status } of statuses) await sql(`UPDATE "Project" SET "status" = $1::"ProjectStatus" WHERE "slug" = $2`, [status, slug])
+  }
 })
 
 test("nettoyage — un fichier inutilisé est supprimé, un fichier utilisé est conservé", async ({ page }) => {
