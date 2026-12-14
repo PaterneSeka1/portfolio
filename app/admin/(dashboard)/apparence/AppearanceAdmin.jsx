@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { AlertTriangle, CalendarClock, Copy, Pencil, Plus, Trash2 } from "lucide-react"
+import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Copy, Eye, Pencil, Plus, Trash2 } from "lucide-react"
 import { Badge, Button, Card, CardHeader, Select, TextInput, cx } from "../../_ui/primitives"
-import { useAction, useConfirm } from "../../_ui/overlays"
+import { DropdownMenu, useAction, useConfirm } from "../../_ui/overlays"
 import {
   clearAppearanceOverrideAction,
   deleteAppearanceEventAction,
@@ -20,13 +20,13 @@ import EventEditor from "./EventEditor"
 
 const SOURCE_LABELS = { off: "Désactivé", override: "Dérogation manuelle", event: "Calendrier", default: "Aucun événement" }
 const MONTHS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."]
-const BAR_COLORS = { christmas: "bg-amber-500", "new-year": "bg-violet-500", easter: "bg-teal-500", custom: "bg-blue-500", normal: "bg-gray-400" }
+const BAR_COLORS = { christmas: "bg-amber-500", "new-year": "bg-violet-500", easter: "bg-teal-500", valentine: "bg-rose-500", custom: "bg-blue-500", normal: "bg-gray-400" }
 const themeLabel = (key) => THEMES[key]?.label ?? key
 
 function DecisionSummary({ decision, timezone, title }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-medium uppercase tracking-wide text-navy/50">{title}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-navy/65">{title}</p>
       <p className="flex flex-wrap items-center gap-2">
         <span className="font-heading text-lg font-semibold text-navy">{themeLabel(decision.theme)}</span>
         <Badge tone={decision.source === "event" ? "accent" : decision.source === "override" ? "warning" : "neutral"}>{SOURCE_LABELS[decision.source]}</Badge>
@@ -67,6 +67,21 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
   const yearStart = Date.UTC(year, 0, 1)
   const yearSpan = Date.UTC(year + 1, 0, 1) - yearStart
   const position = (instant) => Math.min(100, Math.max(0, ((instant - yearStart) / yearSpan) * 100))
+
+  /** Local date-time to simulate an event: noon of the first day of its next period (or the first one). */
+  const previewAt = (event) => {
+    const spans = calendar.find((item) => item.id === event.id)?.spans ?? []
+    const span = spans.find((item) => item.end > Date.now()) ?? spans[0]
+    return span?.from ? `${String(span.from).slice(0, 10)}T12:00` : null
+  }
+  const preview = (event) => {
+    const at = previewAt(event)
+    if (!at) return
+    setSimulation(at)
+    setDrafts(event.status !== "active" || drafts)
+    go({ at, drafts: event.status !== "active" || drafts ? "1" : "" })
+    document.getElementById("appearance-simulation")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  }
 
   return (
     <div className="space-y-6">
@@ -113,7 +128,7 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
       </Card>
 
       {/* 2. Simulation at a date + previews */}
-      <Card>
+      <Card id="appearance-simulation" className="scroll-mt-20">
         <CardHeader title="Simulation et aperçu" description="Choisissez une date et une heure : l'aperçu montre le thème qui serait affiché. Rien n'est modifié sur le site public." />
         <div className="space-y-5 px-5 py-5 sm:px-6">
           <form
@@ -125,7 +140,7 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
           >
             <TextInput name="simulation" type="datetime-local" label={`Date simulée (${settings.timezone})`} value={simulation} onChange={(e) => setSimulation(e.target.value)} />
             <label className="flex min-h-11 items-center gap-2 text-sm text-navy/80">
-              <input type="checkbox" className="h-4 w-4 accent-accent" checked={drafts} onChange={(e) => setDrafts(e.target.checked)} />
+              <input type="checkbox" className="h-5 w-5 accent-accent" checked={drafts} onChange={(e) => setDrafts(e.target.checked)} />
               Inclure les brouillons
             </label>
             <Button type="submit" size="sm">
@@ -166,18 +181,21 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
           description="Périodes de chaque événement. Les brouillons sont en pointillés et ne s'appliquent pas."
           actions={
             <>
-              <Button size="sm" variant="ghost" onClick={() => go({ year: String(year - 1) })} aria-label="Année précédente">
-                ←
+              <Button size="sm" variant="secondary" onClick={() => go({ year: String(year - 1) })} aria-label={`Année précédente (${year - 1})`}>
+                <ChevronLeft size={16} aria-hidden="true" />
+                {year - 1}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => go({ year: String(year + 1) })} aria-label="Année suivante">
-                →
+              <Button size="sm" variant="secondary" onClick={() => go({ year: String(year + 1) })} aria-label={`Année suivante (${year + 1})`}>
+                {year + 1}
+                <ChevronRight size={16} aria-hidden="true" />
               </Button>
             </>
           }
         />
-        <div className="overflow-x-auto px-5 py-5 sm:px-6">
+        {/* Scrollable on phones: focusable so the keyboard can scroll it too (WCAG 2.1.1). */}
+        <div className="overflow-x-auto px-5 py-5 focus-visible:outline-2 focus-visible:outline-accent sm:px-6" tabIndex={0} role="region" aria-label={`Calendrier ${year}, défilable horizontalement`}>
           <div className="min-w-[640px]">
-            <div className="ml-40 grid grid-cols-12 text-[11px] text-navy/50" aria-hidden="true">
+            <div className="ml-40 grid grid-cols-12 text-[11px] text-navy/65" aria-hidden="true">
               {MONTHS.map((month) => (
                 <span key={month} className="border-l border-gray-100 pl-1">
                   {month}
@@ -255,48 +273,69 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
           </div>
         )}
         <ul className="divide-y divide-gray-100">
-          {events.length === 0 && <li className="px-5 py-6 text-sm text-navy/60 sm:px-6">Aucun événement : le thème normal s&apos;applique toute l&apos;année.</li>}
-          {events.map((event) => (
-            <li key={event.id} className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6">
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-navy">
-                  {event.title}
-                  <Badge tone={event.status === "active" ? "success" : "neutral"} dot>
-                    {event.status === "active" ? "Actif" : "Brouillon"}
-                  </Badge>
-                  <Badge>{themeLabel(event.theme)}</Badge>
-                  <Badge tone="info">Priorité {event.priority}</Badge>
-                  {current.eventId === event.id && <Badge tone="accent">En cours</Badge>}
-                </p>
-                <p className="mt-1 text-xs text-navy/60">{event.ruleText}</p>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <Button size="sm" variant="secondary" disabled={pending} onClick={() => run(() => setAppearanceEventStatusAction(event.id, event.status === "active" ? "draft" : "active"), { success: event.status === "active" ? "Événement désactivé." : "Événement activé." })}>
-                  {event.status === "active" ? "Désactiver" : "Activer"}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditing(event)} aria-label={`Modifier ${event.title}`}>
-                  <Pencil size={15} aria-hidden="true" />
-                </Button>
-                <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => duplicateAppearanceEventAction(event.id), { success: "Copie créée en brouillon." })} aria-label={`Dupliquer ${event.title}`}>
-                  <Copy size={15} aria-hidden="true" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Supprimer ${event.title}`}
-                  onClick={() =>
-                    ask({
-                      title: `Supprimer « ${event.title} » ?`,
-                      description: "L'événement et sa période sont supprimés. Le thème normal reprend si aucun autre événement ne s'applique.",
-                      onConfirm: () => run(() => deleteAppearanceEventAction(event.id), { success: "Événement supprimé." }),
-                    })
-                  }
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                </Button>
-              </div>
-            </li>
-          ))}
+          {events.length === 0 && <li className="px-5 py-6 text-sm text-navy/70 sm:px-6">Aucun événement : le thème normal s&apos;applique toute l&apos;année.</li>}
+          {events.map((event) => {
+            const active = event.status === "active"
+            return (
+              <li key={event.id} className="px-5 py-4 sm:px-6">
+                {/* Vertical card: title and status, readable facts, then actions on their own row. */}
+                <div className="flex gap-3">
+                  <span aria-hidden="true" className={cx("w-1 shrink-0 rounded-full", BAR_COLORS[event.theme] ?? "bg-blue-500", !active && "opacity-40")} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="font-heading text-[15px] font-semibold text-navy">{event.title}</h3>
+                      <Badge tone={active ? "success" : "neutral"} dot>
+                        {active ? "Actif" : "Brouillon"}
+                      </Badge>
+                      {current.eventId === event.id && <Badge tone="accent">Affiché en ce moment</Badge>}
+                    </div>
+                    <dl className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+                      <dt className="text-navy/65">Thème</dt>
+                      <dd className="text-navy">{themeLabel(event.theme)}</dd>
+                      <dt className="text-navy/65">Période</dt>
+                      <dd className="text-navy">{event.ruleText}</dd>
+                      <dt className="text-navy/65">Priorité</dt>
+                      <dd className="text-navy tabular-nums">{event.priority}</dd>
+                    </dl>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant={active ? "secondary" : "primary"}
+                        disabled={pending}
+                        onClick={() => run(() => setAppearanceEventStatusAction(event.id, active ? "draft" : "active"), { success: active ? "Événement désactivé." : "Événement activé." })}
+                      >
+                        {active ? "Désactiver" : "Activer"}
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => setEditing(event)} aria-label={`Modifier ${event.title}`}>
+                        <Pencil size={15} aria-hidden="true" />
+                        Modifier
+                      </Button>
+                      <DropdownMenu
+                        label={`Plus d'actions pour ${event.title}`}
+                        items={[
+                          previewAt(event) && { key: "preview", label: "Prévisualiser", icon: Eye, onSelect: () => preview(event) },
+                          { key: "duplicate", label: "Dupliquer en brouillon", icon: Copy, onSelect: () => run(() => duplicateAppearanceEventAction(event.id), { success: "Copie créée en brouillon." }) },
+                          { key: "sep", separator: true },
+                          {
+                            key: "delete",
+                            label: "Supprimer",
+                            icon: Trash2,
+                            danger: true,
+                            onSelect: () =>
+                              ask({
+                                title: `Supprimer « ${event.title} » ?`,
+                                description: "L'événement et sa période sont supprimés. Le thème normal reprend si aucun autre événement ne s'applique.",
+                                onConfirm: () => run(() => deleteAppearanceEventAction(event.id), { success: "Événement supprimé." }),
+                              }),
+                          },
+                        ]}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       </Card>
       {dialog}
