@@ -173,53 +173,62 @@ function ImportPanel() {
   )
 }
 
-export default function SettingsPanels({ email, remember = false }) {
+export function BackupCard() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card aria-labelledby="backup">
-        <CardHeader
-          id="backup"
-          title="Sauvegarde du contenu"
-          description="Exportez tout le contenu (profil, réalisations, expérience, expertise, technologies, référencement) dans un fichier JSON, ou restaurez un export."
-        />
-        <div className="space-y-6 px-5 py-5 sm:px-6">
-          <div>
-            <p className="mb-2 text-sm font-medium text-navy">Exporter</p>
-            <ExportPanel />
-          </div>
-          <div className="border-t border-gray-100 pt-5">
-            <p className="mb-2 text-sm font-medium text-navy">Restaurer un export</p>
-            <ImportPanel />
-          </div>
+    <Card id="sauvegardes" className="scroll-mt-20" aria-labelledby="backup">
+      <CardHeader id="backup" title="Sauvegardes" description="Fichier JSON avec le profil, les réalisations, l'expérience, l'expertise, les technologies et le référencement." />
+      <div className="space-y-6 px-5 py-5 sm:px-6">
+        <div>
+          <p className="mb-2 text-sm font-medium text-navy">Exporter</p>
+          <ExportPanel />
         </div>
-      </Card>
+        <div className="border-t border-gray-100 pt-5">
+          <p className="mb-2 text-sm font-medium text-navy">Restaurer un export</p>
+          <ImportPanel />
+        </div>
+      </div>
+    </Card>
+  )
+}
 
-      <Card aria-labelledby="account">
-        <CardHeader id="account" title="Compte" description="Accès à l'administration." />
-        <dl className="space-y-4 px-5 py-5 text-sm sm:px-6">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Connecté en tant que</dt>
-            <dd className="mt-0.5 text-navy">{email}</dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-navy/70">Session</dt>
-            <dd className="mt-0.5 text-navy/80">
-              {remember ? "« Rester connecté » : 30 jours sur cet appareil." : "12 heures, puis reconnexion demandée."} Chaque appareil (navigateur ou application installée) a sa
-              propre session.
-            </dd>
-          </div>
-        </dl>
-        <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
-          <p className="mb-3 text-sm font-medium text-navy">Mot de passe</p>
+export function AccountCard({ email, remember = false }) {
+  return (
+    <Card id="compte" className="scroll-mt-20" aria-labelledby="account">
+      <CardHeader id="account" title="Compte" />
+      <dl className="grid gap-4 px-5 py-5 text-sm sm:grid-cols-2 sm:px-6">
+        <div className="min-w-0">
+          <dt className="text-xs font-medium text-navy/70">Connecté en tant que</dt>
+          <dd className="mt-0.5 break-all text-navy">{email}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-navy/70">Durée de session sur cet appareil</dt>
+          <dd className="mt-0.5 text-navy/85">{remember ? "30 jours (« Rester connecté »)" : "12 heures"}</dd>
+        </div>
+      </dl>
+      <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
+        <p className="mb-3 text-sm font-medium text-navy">Changer le mot de passe</p>
+        <div className="max-w-md">
           <PasswordForm />
         </div>
-        <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <LogoutButton className={buttonClass({ variant: "secondary" })} label="Se déconnecter" />
-            <RevokeSessions />
-          </div>
+      </div>
+      <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
+        <LogoutButton className={buttonClass({ variant: "secondary" })} label="Se déconnecter" />
+      </div>
+    </Card>
+  )
+}
+
+/** Destructive account actions, kept apart from the everyday ones. */
+export function SecurityCard() {
+  return (
+    <Card id="securite" className="scroll-mt-20" aria-labelledby="security">
+      <CardHeader id="security" title="Sécurité" description="Chaque navigateur et chaque application installée a sa propre session." />
+      <div className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-sm text-navy/75">Téléphone perdu ou session oubliée sur un autre appareil : fermez toutes les sessions, celle-ci comprise.</p>
+        <div className="shrink-0">
+          <RevokeSessions />
         </div>
-      </Card>
-    </div>
+      </div>
+    </Card>
   )
 }

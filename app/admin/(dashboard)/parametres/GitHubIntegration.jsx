@@ -121,7 +121,7 @@ export default function GitHubIntegration({ overview }) {
   const pendingCount = (discoveries.new ?? 0) + (discoveries.candidate ?? 0)
 
   return (
-    <Card id="github" className="scroll-mt-24" aria-labelledby="github-title">
+    <Card id="github" className="scroll-mt-20" aria-labelledby="github-title">
       <CardHeader
         id="github-title"
         title="Intégration GitHub"
