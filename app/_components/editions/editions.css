@@ -997,48 +997,6 @@
   pointer-events: none;
 }
 
-/* ── Visitor controls (banner and footer, never floating) ──────────────── */
-.edition-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-}
-.edition-controls__btn {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  border-radius: 0.5rem;
-  padding-inline: 0.6rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: rgb(255 255 255 / 0.85);
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.35);
-  text-underline-offset: 3px;
-}
-.edition-controls__btn:hover {
-  color: #fff;
-  text-decoration-color: currentColor;
-}
-.edition-controls__btn:disabled {
-  opacity: 0.6;
-}
-.edition-controls--banner .edition-controls__btn {
-  min-height: 2.25rem;
-  font-size: 0.75rem;
-}
-/* Phones: the banner stays one short line; the controls live in the footer. */
-@media (max-width: 639px) {
-  .edition-controls--banner {
-    display: none;
-  }
-}
-.edition-footer-prefs {
-  display: grid;
-  gap: 0.5rem;
-}
-
 /* ── Narrow screens and small columns ─────────────────────────────────── */
 /* Labels of the two CTAs never break; the buttons wrap as whole items.
    Container-driven (not the viewport `xs:` of HeroActions) so the admin

@@ -62,7 +62,7 @@ export function decide(config, now) {
   });
 }
 
-export { presentDecision, withClassicPreference } from "../domain/presentation.js";
+export { presentDecision } from "../domain/presentation.js";
 
 /** Public decision for a request. */
 export async function getPublicAppearance(locale, now = Date.now()) {

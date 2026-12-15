@@ -20,7 +20,7 @@ const footerLink = "group inline-flex min-h-10 items-center gap-2 text-white/65 
  * (S6), the PS monogram drawing itself (S2), then the useful links.
  * Motion follows the OS setting only; the way back to the top is <BackToTop>.
  */
-export default function Footer({ locale, dict, profile, editionControls = null }) {
+export default function Footer({ locale, dict, profile }) {
   const year = new Date().getFullYear()
   if (!profile) return null
 
@@ -132,20 +132,6 @@ export default function Footer({ locale, dict, profile, editionControls = null }
 
       </div>
 
-      {/* Seasonal edition: the visitor's display choices (persistent, reversible). */}
-      {editionControls && (
-        <section aria-labelledby="edition-prefs" className="relative border-t border-line">
-          <div className="edition-footer-prefs mx-auto max-w-page px-4 py-6 sm:px-6 md:grid-cols-[1.3fr_2fr] md:items-center md:gap-10">
-            <div>
-              <h2 id="edition-prefs" className="text-xs font-semibold tracking-[0.14em] text-white/60 uppercase">
-                {dict.edition.footerTitle}
-              </h2>
-              <p className="mt-2 max-w-md text-sm text-white/55">{dict.edition.footerNote}</p>
-            </div>
-            <div className="-mx-2">{editionControls}</div>
-          </div>
-        </section>
-      )}
 
       <div className="relative border-t border-line">
         <div className="mx-auto flex max-w-page flex-col gap-2 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">

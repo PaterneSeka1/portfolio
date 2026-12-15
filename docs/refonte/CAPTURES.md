@@ -92,7 +92,6 @@ Sans couleur, sans animation et sans bandeau, l’ancien Noël se confond avec l
 | Noël | ![](captures/editions-noel-work.png) | ![](captures/editions-noel-etude-de-cas.png) | ![](captures/editions-noel-pied.png) |
 | Nouvel An | ![](captures/editions-nouvel-an-work.png) | ![](captures/editions-nouvel-an-etude-de-cas.png) | ![](captures/editions-nouvel-an-pied.png) |
 | Pâques | ![](captures/editions-paques-work.png) | ![](captures/editions-paques-etude-de-cas.png) | ![](captures/editions-paques-pied.png) |
-| Rendu classique choisi par le visiteur | — | — | ![](captures/editions-rendu-classique-pied.png) |
 
 ### Aperçu dans l’administration (simulation de date, brouillons inclus, rien n’est publié)
 

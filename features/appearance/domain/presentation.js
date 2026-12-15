@@ -1,7 +1,7 @@
 /**
  * Public presentation of a resolved decision (pure, shared by the server
  * layout, the pages and the admin simulation): theme view, seasonal edition,
- * year of reference, and the visitor's "rendu classique".
+ * and year of reference.
  */
 import { celebratedYear } from "./calendar.js";
 import { presentTheme } from "./themes.js";
@@ -24,25 +24,5 @@ export function presentDecision(decision, locale) {
     eventSlug: decision.event?.slug ?? null,
     nextTransition: decision.nextTransition,
     serverNow: decision.now,
-    suspended: null,
   };
 }
-
-/**
- * The visitor asked for the classic rendering: the normal theme, keeping the
- * calendar transition (the page still refreshes at the next boundary) and the
- * name of the edition set aside, so it can be brought back.
- */
-export function withClassicPreference(view, locale) {
-  if (view.theme === "normal") return view;
-  return {
-    ...presentTheme("normal", null, locale),
-    editionYear: null,
-    illustration: null,
-    eventSlug: null,
-    nextTransition: view.nextTransition,
-    serverNow: view.serverNow,
-    suspended: { theme: view.theme, label: view.label },
-  };
-}
-

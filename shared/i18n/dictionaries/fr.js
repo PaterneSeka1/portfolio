@@ -360,21 +360,7 @@ const fr = {
   // Contextual cursor labels (decorative, repeat visible information).
   cursor: { view: "Voir", explore: "Explorer", drag: "Glisser" },
   edition: {
-    controlsLabel: "Affichage de l’édition saisonnière",
-    hideDecor: "Masquer les décors",
-    showDecor: "Afficher les décors",
-    classic: "Rendu classique",
-    restore: "Réactiver l’édition {edition}",
     dismiss: "Fermer le message",
-    footerTitle: "Édition saisonnière",
-    footerNote: "« Masquer les décors » retire les ornements et animations secondaires ; « Rendu classique » retire toute l’édition. Ces choix sont mémorisés sur cet appareil.",
-    names: {
-      christmas: "de Noël",
-      "new-year": "du Nouvel An",
-      easter: "de Pâques",
-      valentine: "de la Saint-Valentin",
-      custom: "en cours",
-    },
     productsLabel: "Autres produits conçus et développés",
     usage: "À quoi il sert",
     selectionEyebrow: "Sélection de réalisations",

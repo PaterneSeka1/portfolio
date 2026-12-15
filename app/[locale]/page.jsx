@@ -28,7 +28,7 @@ export default async function Home({ params }) {
   const dict = getDictionary(locale)
   const [profile, projects, appearance] = await Promise.all([getLocalizedProfile(locale), getProjects(locale), getRequestAppearance(locale)])
   const { home } = dict
-  // Seasonal edition (same decision as the layout, cookie "rendu classique" applied).
+  // Seasonal edition (same decision as the layout).
   const edition = appearance.edition
 
   // The first featured project (admin order) is the spotlight; the next three are the cards.

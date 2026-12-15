@@ -66,10 +66,7 @@ Le registre (`EDITIONS` dans `themes.js`) associe à chaque thème saisonnier un
 - Aucun son, aucun clignotement : les éclats pulsent lentement et faiblement ; les confettis durent environ 3 s, une fois par session, puis le composant est démonté.
 - Mouvement réduit (préférence système ou choix du visiteur, suivi en direct) : aucune particule ; palette, badge et message restent.
 - Mobile : densité divisée par deux ; elle suit aussi le niveau de qualité mesuré par le MotionProvider.
-- Contrôles du visiteur, dans le bandeau (à partir de 640 px) et dans le pied de page, **jamais flottants** :
-  - « Masquer les décors » retire les ornements (frise, badge, particules) et les animations secondaires ; la composition de l’édition reste. Mémorisé localement, appliqué avant le premier rendu.
-  - « Rendu classique » retire toute l’édition (composition, palette, bandeau, décors). Cookie `ps-edition=classic` (un an, premier niveau), lu par le serveur : la page suivante est classique dès le premier rendu. « Réactiver l’édition … » dans le pied de page l’annule.
-  - Fermer le bandeau reste indépendant des deux.
+- Le visiteur ne peut ni masquer les décors ni revenir au rendu classique : l’édition s’applique tant qu’elle est active. Seul le bandeau peut être fermé. Les anciens choix (`ps-decor-hidden` en stockage local, cookie `ps-edition`) sont effacés au chargement et ignorés par le serveur.
 - Seul le moteur du thème actif est chargé, après l’hydratation (import dynamique et feuille de style dédiée).
 
 Le coût ajouté sur le hero, le défilement et la navigation n’a **pas encore été mesuré** (voir [BILAN.md](BILAN.md)).

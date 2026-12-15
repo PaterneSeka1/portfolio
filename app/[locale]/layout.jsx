@@ -23,22 +23,10 @@ import { getSiteSettings } from "@/features/settings/server/db";
 import { frenchTypography } from "@/shared/i18n/typography";
 import { getRequestAppearance } from "../../features/appearance/server/request.js";
 import EventLayer from "../../features/appearance/components/EventLayer";
-import EditionControls from "../../features/appearance/components/EditionControls";
 import { eventBootScript } from "../../features/appearance/domain/boot.js";
 
-/** Labels of the visitor controls of a seasonal edition. */
-function editionLabels(dict, appearance) {
-  const { edition } = dict;
-  const theme = appearance.suspended?.theme ?? appearance.theme;
-  return {
-    hide: edition.hideDecor,
-    show: edition.showDecor,
-    dismiss: edition.dismiss,
-    classic: edition.classic,
-    restore: edition.restore.replace("{edition}", edition.names[theme] ?? edition.names.custom),
-    group: edition.controlsLabel,
-  };
-}
+/** Label of the event layer (the banner can be dismissed). */
+const eventLabels = (dict) => ({ dismiss: dict.edition.dismiss });
 
 export const dynamicParams = false;
 
@@ -85,7 +73,7 @@ export default async function LocaleLayout({ children, params }) {
         ...(appearance.editionYear ? { "--edition-year": JSON.stringify(String(appearance.editionYear)) } : {}),
       }
     : undefined;
-  const labels = editionLabels(dict, appearance);
+  const labels = eventLabels(dict);
   // Command palette: published projects only, title and slug (nothing else is sent).
   const paletteProjects = projects.map(({ slug, title }) => ({ slug, title }));
 
@@ -104,7 +92,7 @@ export default async function LocaleLayout({ children, params }) {
       <body className={`${sora.variable} ${inter.variable} site antialiased`}>
         {/* Before first paint: motion preference, reduced motion and first-visit intro. */}
         <script dangerouslySetInnerHTML={{ __html: motionBootScript({ pin: true }) }} />
-        {/* Always present (stable tree when "rendu classique" refreshes the layout): visitor choices before first paint. */}
+        {/* Before first paint: banner dismissed (and former visitor choices cleared). */}
         <script dangerouslySetInnerHTML={{ __html: eventBootScript(`${appearance.theme}:${appearance.eventSlug ?? ""}:${appearance.message}`) }} />
         <MotionProvider profile="showcase">
         <TransitionProvider
@@ -122,12 +110,7 @@ export default async function LocaleLayout({ children, params }) {
         <main id="main" tabIndex={-1} className="pt-16 outline-none">
           {children}
         </main>
-        <Footer
-          locale={locale}
-          dict={dict}
-          profile={profile}
-          editionControls={eventTheme || appearance.suspended ? <EditionControls view={appearance} labels={labels} placement="footer" /> : null}
-        />
+        <Footer locale={locale} dict={dict} profile={profile} />
         <BackToTop label={dict.footer.backToTop} />
         <MotionObserver />
         <CustomCursor />

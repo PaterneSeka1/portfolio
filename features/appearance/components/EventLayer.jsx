@@ -8,9 +8,8 @@
  *   so the first paint is right and nothing flashes.
  * - Only the engine of the active theme is loaded (dynamic import), after
  *   hydration, and never when motion is reduced (live preference).
- * - Decors can be hidden by the visitor and the whole edition set aside
- *   ("rendu classique"): controls in the banner and the footer, never
- *   floating over the content. The short banner can be dismissed on its own.
+ * - Decors always apply while the edition is active (no visitor switch);
+ *   only the short banner can be dismissed.
  * - The page refreshes itself at the next calendar transition and when it
  *   becomes visible again after it (server time reference).
  */
@@ -21,8 +20,6 @@ import { usePathname, useRouter } from "next/navigation"
 import { useMotionQuality, useReducedMotion } from "@/shared/motion/hooks/useMotion.ts"
 import { usePageVisibility } from "@/shared/motion/hooks/usePageVisibility.ts"
 import { BANNER_KEY } from "../domain/boot.js"
-import EditionControls from "./EditionControls.jsx"
-import { useDecorHidden } from "./visitor-preferences.js"
 
 const ENGINES = {
   snow: dynamic(() => import("./engines/Snow.jsx"), { ssr: false }),
@@ -58,14 +55,12 @@ function useTransitionRefresh(nextTransition, serverNow) {
 /**
  * @param {{ view: { theme: string, engine: string, continuous: boolean, message: string, density: number,
  *   illustration: string | null, eventSlug: string | null, nextTransition: number | null, serverNow: number },
- *   labels: { hide: string, show: string, dismiss: string, classic: string, restore: string, group: string } }} props
+ *   labels: { dismiss: string } }} props
  */
 export default function EventLayer({ view, labels, contained = false }) {
   const reduced = useReducedMotion()
   const { settings } = useMotionQuality()
   const [mounted, setMounted] = useState(false)
-  const decorHidden = useDecorHidden()
-  const hidden = !contained && decorHidden
   const [dismissed, setDismissed] = useState(false)
   // Seasonal editions: particles live in the ornament zone of the composition
   // (around the portrait, the year), never as an overlay over the text.
@@ -92,7 +87,7 @@ export default function EventLayer({ view, labels, contained = false }) {
   const particles = Math.max(0, Math.min(1, settings?.particles ?? 0.5))
   // An edition without its ornament zone on this page (/work, case studies) shows no particles.
   const placed = !view.edition || contained || Boolean(anchor?.isConnected)
-  const showEngine = Boolean(Engine) && mounted && !reduced && !hidden && particles > 0 && placed
+  const showEngine = Boolean(Engine) && mounted && !reduced && particles > 0 && placed
   const engine = showEngine ? <Engine density={view.density * particles} contained={contained || Boolean(anchor)} session={!contained} /> : null
 
   const dismiss = () => {
@@ -114,7 +109,6 @@ export default function EventLayer({ view, labels, contained = false }) {
             <img src={view.illustration} alt="" width={28} height={28} className="event-banner__img" onError={(event) => (event.currentTarget.style.display = "none")} />
           )}
           <span className="event-banner__text">{view.message}</span>
-          {!contained && <EditionControls view={view} labels={labels} placement="banner" />}
           {!contained && (
             <button type="button" className="event-banner__close" onClick={dismiss} aria-label={labels.dismiss}>
               <span aria-hidden="true">×</span>

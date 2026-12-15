@@ -8,7 +8,7 @@
  * viewport width (1440 or 390 px) and scaled down into the frame. Their
  * layout uses container queries, so the composition is the one a visitor
  * gets at that width. The frame is inert (no navigation, no focus) and
- * nothing here changes the public configuration or the visitor preferences.
+ * nothing here changes the public configuration.
  *
  * Themes without an edition (normal, Saint-Valentin, personnalisé): the
  * schematic preview of palette, badge and banner.
@@ -19,7 +19,7 @@ import EditionHero from "../../../_components/editions/EditionHero"
 import EditionFeatured from "../../../_components/editions/EditionFeatured"
 import EventLayer from "../../../../features/appearance/components/EventLayer"
 
-const LABELS = { hide: "", show: "", dismiss: "", classic: "", restore: "", group: "" }
+const LABELS = { dismiss: "" }
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } }
 
 function useScale(width) {

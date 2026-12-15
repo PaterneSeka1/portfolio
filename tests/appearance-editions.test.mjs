@@ -1,13 +1,13 @@
-/** Refonte des éditions saisonnières : registre, année de référence, rendu classique (fonctions pures). */
+/** Refonte des éditions saisonnières : registre, année de référence (fonctions pures). */
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import { celebratedYear } from "../features/appearance/domain/calendar.js"
 import { resolveAppearance } from "../features/appearance/domain/resolve.js"
-import { presentDecision, withClassicPreference } from "../features/appearance/domain/presentation.js"
+import { presentDecision } from "../features/appearance/domain/presentation.js"
 import { DEFAULT_SCOPE, EDITIONS, PALETTES, SCOPES, THEMES, presentTheme } from "../features/appearance/domain/themes.js"
-import { EDITION_CLASSIC, EDITION_COOKIE } from "../features/appearance/domain/boot.js"
+import { eventBootScript } from "../features/appearance/domain/boot.js"
 
 const TZ = "Africa/Abidjan"
 const at = (iso) => new Date(iso).getTime()
@@ -97,21 +97,13 @@ test("general switch-off and override keep their priority over the editions", ()
   assert.equal(view("2026-12-20T12:00:00Z", { mode: "manual", override: { theme: "easter" } }).edition, "aube")
 })
 
-test("classic rendering removes the whole edition but keeps the way back and the next transition", () => {
-  const active = view("2026-12-20T12:00:00Z")
-  const classic = withClassicPreference(active, "fr")
-  assert.equal(classic.theme, "normal")
-  assert.equal(classic.edition, null)
-  assert.equal(classic.message, "")
-  assert.equal(classic.badge, "none")
-  assert.equal(classic.engine, "none")
-  assert.equal(classic.pattern, null)
-  assert.deepEqual(classic.suspended, { theme: "christmas", label: "Noël" })
-  assert.equal(classic.nextTransition, active.nextTransition)
-  const normal = view("2026-11-01T12:00:00Z")
-  assert.equal(withClassicPreference(normal, "fr"), normal, "nothing to set aside")
-  assert.equal(EDITION_COOKIE, "ps-edition")
-  assert.equal(EDITION_CLASSIC, "classic")
+test("visitors cannot set the edition aside: no decor or classic switch, former choices cleared", () => {
+  const script = eventBootScript("christmas::Belles fêtes")
+  assert.match(script, /localStorage\.removeItem\("ps-decor-hidden"\)/)
+  assert.match(script, /ps-edition=; path=\/; max-age=0/)
+  assert.doesNotMatch(script, /decorHidden/)
+  const request = readFileSync(new URL("../features/appearance/server/request.js", import.meta.url), "utf8")
+  assert.doesNotMatch(request, /cookies\(/, "the server ignores any visitor cookie")
 })
 
 /** WCAG contrast, as in appearance.test.mjs. */
@@ -143,12 +135,13 @@ test("edition surfaces keep readable contrast with every palette the theme allow
   }
 })
 
-test("edition ornaments are hidden by the visitor and only animate when motion is allowed", () => {
+test("edition ornaments only animate when motion is allowed and never hide behind a visitor switch", () => {
   const css = readFileSync(new URL("../app/_components/editions/editions.css", import.meta.url), "utf8")
   const base = readFileSync(new URL("../features/appearance/appearance.css", import.meta.url), "utf8")
   for (const [, selector] of css.matchAll(/^([^{}@/\n][^{}\n]*)\{[^}]*\banimation:/gm)) {
     assert.match(selector, /:root\[data-motion-active\]/, `animation outside motion-active: ${selector.trim()}`)
   }
-  assert.match(base, /html\[data-decor-hidden\] :is\(\.event-badge, \.ed-ornaments\)/)
+  assert.doesNotMatch(base, /data-decor-hidden/)
+  assert.doesNotMatch(css, /\.edition-controls/)
   assert.doesNotMatch(base, /\.event-decor-toggle \{/, "no floating control over the content")
 })

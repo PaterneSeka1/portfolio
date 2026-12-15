@@ -353,21 +353,7 @@ const en = {
   // Contextual cursor labels (decorative, repeat visible information).
   cursor: { view: "View", explore: "Explore", drag: "Drag" },
   edition: {
-    controlsLabel: "Seasonal edition display",
-    hideDecor: "Hide decorations",
-    showDecor: "Show decorations",
-    classic: "Classic look",
-    restore: "Bring back the {edition} edition",
     dismiss: "Close the message",
-    footerTitle: "Seasonal edition",
-    footerNote: "“Hide decorations” removes ornaments and secondary animations; “Classic look” removes the whole edition. Both choices are remembered on this device.",
-    names: {
-      christmas: "Christmas",
-      "new-year": "New Year",
-      easter: "Easter",
-      valentine: "Valentine’s Day",
-      custom: "current",
-    },
     productsLabel: "Other products designed and built",
     usage: "What it is used for",
     selectionEyebrow: "Selected work",
