@@ -30,7 +30,7 @@
 .contained .flake { animation-name: fall-contained; }
 @keyframes fall-contained {
   from { transform: translate3d(0, -12px, 0); }
-  to { transform: translate3d(var(--drift, 20px), 420px, 0); }
+  to { transform: translate3d(var(--drift, 20px), 620px, 0); }
 }
 
 .confetti {
@@ -63,7 +63,7 @@
 .contained .petal { animation-name: drift-contained; }
 @keyframes drift-contained {
   0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
-  100% { transform: translate3d(var(--drift, 30px), 420px, 0) rotate(240deg); }
+  100% { transform: translate3d(var(--drift, 30px), 620px, 0) rotate(240deg); }
 }
 
 /* Slow, low-amplitude glow: no flashing. */

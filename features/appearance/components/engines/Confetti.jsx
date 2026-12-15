@@ -7,10 +7,10 @@ const COLORS = ["var(--color-accent)", "var(--color-accent-light)", "#ffffff", "
 const SEEN_KEY = "ps-confetti-seen"
 
 /** One short burst (≈ 3 s), once per browsing session; then unmounted. */
-export default function Confetti({ density = 1, contained = false }) {
+export default function Confetti({ density = 1, contained = false, session = !contained }) {
   const className = useLayerClass(contained)
   const [done, setDone] = useState(() => {
-    if (contained) return false
+    if (!session) return false
     try {
       return sessionStorage.getItem(SEEN_KEY) === "1"
     } catch {
@@ -30,11 +30,11 @@ export default function Confetti({ density = 1, contained = false }) {
   useEffect(() => {
     if (done) return
     try {
-      if (!contained) sessionStorage.setItem(SEEN_KEY, "1")
+      if (session) sessionStorage.setItem(SEEN_KEY, "1")
     } catch {}
     const timer = setTimeout(() => setDone(true), 3400)
     return () => clearTimeout(timer)
-  }, [done, contained])
+  }, [done, session])
 
   if (done) return null
   return (
@@ -43,7 +43,7 @@ export default function Confetti({ density = 1, contained = false }) {
         <span
           key={piece.id}
           className={styles.confetti}
-          style={{ left: piece.left, background: piece.color, animationDelay: `${piece.delay}s`, "--drift": piece.drift, "--fall": contained ? "380px" : piece.fall, "--spin": piece.spin }}
+          style={{ left: piece.left, background: piece.color, animationDelay: `${piece.delay}s`, "--drift": piece.drift, "--fall": contained ? "420px" : piece.fall, "--spin": piece.spin }}
         />
       ))}
     </div>

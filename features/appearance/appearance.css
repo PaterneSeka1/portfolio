@@ -51,7 +51,8 @@ html[data-decor-hidden] .event-strip:not(.event-strip--contained) {
   gap: 0.6rem;
   margin-top: 4rem;
   margin-bottom: -4rem;
-  padding: 0.45rem 2.75rem;
+  flex-wrap: wrap;
+  padding: 0.3rem 2.75rem;
   font-size: 0.8125rem;
   line-height: 1.4;
   color: #fff;
@@ -90,42 +91,6 @@ html[data-banner-dismissed] .event-banner:not(.event-banner--contained) {
   background: rgb(255 255 255 / 0.1);
 }
 
-.event-decor-toggle {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 35;
-  border-radius: 9999px;
-  border: 1px solid var(--color-line-strong);
-  background: rgb(9 19 30 / 0.82);
-  padding: 0.4rem 0.8rem;
-  font-size: 0.75rem;
-  color: rgb(255 255 255 / 0.85);
-  backdrop-filter: blur(6px);
-}
-.event-decor-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.event-decor-toggle:hover {
-  color: #fff;
-}
-/* Phones: compact icon (the label stays as accessible name) so content is not covered. */
-@media (max-width: 767px) {
-  .event-decor-toggle {
-    left: 0.75rem;
-    bottom: 0.75rem;
-    width: 2.25rem;
-    height: 2.25rem;
-    justify-content: center;
-    padding: 0;
-  }
-  .event-decor-toggle__label {
-    display: none;
-  }
-}
-
 /* Logo badge: an original SVG mask coloured with the event palette. */
 .event-badge {
   position: absolute;
@@ -158,6 +123,11 @@ html[data-banner-dismissed] .event-banner:not(.event-banner--contained) {
   --event-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.5'/%3E%3Ccircle cx='12' cy='18.5' r='4.5'/%3E%3Ccircle cx='5.5' cy='12' r='4.5'/%3E%3Ccircle cx='18.5' cy='12' r='4.5'/%3E%3C/svg%3E");
   display: block;
 }
-html[data-decor-hidden] .event-badge {
-  opacity: 0.6;
+/* "Masquer les décors": ornaments and secondary animations go; the
+   composition of the edition (frame, arch, year) stays. */
+html[data-decor-hidden] :is(.event-badge, .ed-ornaments) {
+  display: none;
+}
+html[data-decor-hidden] :is(.edition-hero, .edition-featured) * {
+  animation: none !important;
 }

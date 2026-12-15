@@ -8,17 +8,21 @@
  *   so the first paint is right and nothing flashes.
  * - Only the engine of the active theme is loaded (dynamic import), after
  *   hydration, and never when motion is reduced (live preference).
- * - Continuous decors can be hidden by the visitor (stored locally); the
- *   short banner can be dismissed.
+ * - Decors can be hidden by the visitor and the whole edition set aside
+ *   ("rendu classique"): controls in the banner and the footer, never
+ *   floating over the content. The short banner can be dismissed on its own.
  * - The page refreshes itself at the next calendar transition and when it
  *   becomes visible again after it (server time reference).
  */
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { createPortal } from "react-dom"
+import { usePathname, useRouter } from "next/navigation"
 import { useMotionQuality, useReducedMotion } from "@/shared/motion/hooks/useMotion.ts"
 import { usePageVisibility } from "@/shared/motion/hooks/usePageVisibility.ts"
-import { BANNER_KEY, DECOR_KEY } from "../domain/boot.js"
+import { BANNER_KEY } from "../domain/boot.js"
+import EditionControls from "./EditionControls.jsx"
+import { useDecorHidden } from "./visitor-preferences.js"
 
 const ENGINES = {
   snow: dynamic(() => import("./engines/Snow.jsx"), { ssr: false }),
@@ -54,14 +58,19 @@ function useTransitionRefresh(nextTransition, serverNow) {
 /**
  * @param {{ view: { theme: string, engine: string, continuous: boolean, message: string, density: number,
  *   illustration: string | null, eventSlug: string | null, nextTransition: number | null, serverNow: number },
- *   labels: { hide: string, show: string, dismiss: string } }} props
+ *   labels: { hide: string, show: string, dismiss: string, classic: string, restore: string, group: string } }} props
  */
 export default function EventLayer({ view, labels, contained = false }) {
   const reduced = useReducedMotion()
   const { settings } = useMotionQuality()
   const [mounted, setMounted] = useState(false)
-  const [hidden, setHidden] = useState(false)
+  const decorHidden = useDecorHidden()
+  const hidden = !contained && decorHidden
   const [dismissed, setDismissed] = useState(false)
+  // Seasonal editions: particles live in the ornament zone of the composition
+  // (around the portrait, the year), never as an overlay over the text.
+  const [anchor, setAnchor] = useState(null)
+  const pathname = usePathname()
   const bannerId = `${view.theme}:${view.eventSlug ?? ""}:${view.message}`
 
   useTransitionRefresh(contained ? null : view.nextTransition, view.serverNow)
@@ -70,29 +79,21 @@ export default function EventLayer({ view, labels, contained = false }) {
     // Local choices are read after hydration (the boot script already applied them visually).
     const root = document.documentElement
     const frame = requestAnimationFrame(() => {
-      setHidden(!contained && root.dataset.decorHidden === "1")
       setDismissed(!contained && root.dataset.bannerDismissed === "1")
+      setAnchor(view.edition ? (contained ? null : document.querySelector("[data-edition-ornaments]")) : null)
       setMounted(true)
     })
     return () => cancelAnimationFrame(frame)
-  }, [contained])
+  }, [contained, view.edition, pathname])
 
   if (view.theme === "normal") return null
 
   const Engine = ENGINES[view.engine]
   const particles = Math.max(0, Math.min(1, settings?.particles ?? 0.5))
-  const showEngine = Boolean(Engine) && mounted && !reduced && !hidden && particles > 0
-
-  const toggleDecor = () => {
-    const next = !hidden
-    setHidden(next)
-    try {
-      if (next) localStorage.setItem(DECOR_KEY, "1")
-      else localStorage.removeItem(DECOR_KEY)
-    } catch {}
-    if (next) document.documentElement.dataset.decorHidden = "1"
-    else delete document.documentElement.dataset.decorHidden
-  }
+  // An edition without its ornament zone on this page (/work, case studies) shows no particles.
+  const placed = !view.edition || contained || Boolean(anchor?.isConnected)
+  const showEngine = Boolean(Engine) && mounted && !reduced && !hidden && particles > 0 && placed
+  const engine = showEngine ? <Engine density={view.density * particles} contained={contained || Boolean(anchor)} session={!contained} /> : null
 
   const dismiss = () => {
     setDismissed(true)
@@ -113,6 +114,7 @@ export default function EventLayer({ view, labels, contained = false }) {
             <img src={view.illustration} alt="" width={28} height={28} className="event-banner__img" onError={(event) => (event.currentTarget.style.display = "none")} />
           )}
           <span className="event-banner__text">{view.message}</span>
+          {!contained && <EditionControls view={view} labels={labels} placement="banner" />}
           {!contained && (
             <button type="button" className="event-banner__close" onClick={dismiss} aria-label={labels.dismiss}>
               <span aria-hidden="true">×</span>
@@ -120,16 +122,7 @@ export default function EventLayer({ view, labels, contained = false }) {
           )}
         </div>
       )}
-      {showEngine && <Engine density={view.density * particles} contained={contained} />}
-      {!contained && view.continuous && !reduced && mounted && (
-        <button type="button" className="event-decor-toggle" onClick={toggleDecor} aria-pressed={hidden} aria-label={hidden ? labels.show : labels.hide} title={hidden ? labels.show : labels.hide}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="event-decor-toggle__icon">
-            <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" />
-            {!hidden && <path d="M4 20 20 4" />}
-          </svg>
-          <span className="event-decor-toggle__label">{hidden ? labels.show : labels.hide}</span>
-        </button>
-      )}
+      {engine && (anchor ? createPortal(engine, anchor) : engine)}
     </>
   )
 }
