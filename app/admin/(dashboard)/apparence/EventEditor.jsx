@@ -35,7 +35,7 @@ function initialState(event) {
     engine: event?.options?.engine ?? "",
     badge: event?.options?.badge ?? "",
     intensity: event?.intensity ?? "normal",
-    scope: { banner: true, logo: true, particles: true, pattern: true, ...(event?.scope ?? {}) },
+    scope: { banner: true, logo: true, particles: true, pattern: true, edition: true, ...(event?.scope ?? {}) },
     illustration: event?.media?.illustration ?? "",
   }
 }
@@ -49,7 +49,7 @@ const slugify = (value) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60)
 
-export default function EventEditor({ event, media, timezone, onClose, onSaved }) {
+export default function EventEditor({ event, media, timezone, onClose, onSaved, home = null }) {
   const [state, setState] = useState(() => initialState(event))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
@@ -61,6 +61,8 @@ export default function EventEditor({ event, media, timezone, onClose, onSaved }
     () => ({
       ...presentTheme(state.theme, { options: { palette: state.palette, engine: state.engine, badge: state.badge }, intensity: state.intensity, scope: state.scope, messageFr: state.messageFr, messageEn: state.messageEn }, "fr"),
       illustration: state.illustration || null,
+      // Year shown by the New Year edition in this preview: the coming one from July on.
+      editionYear: new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear(),
       eventSlug: state.slug,
       nextTransition: null,
       serverNow: 0,
@@ -197,8 +199,8 @@ export default function EventEditor({ event, media, timezone, onClose, onSaved }
       <div>
         <p className="mb-2 text-sm font-semibold text-navy">Aperçu</p>
         <div className="grid gap-4 md:grid-cols-[1fr_auto]">
-          <AppearancePreview view={preview} device="desktop" />
-          <AppearancePreview view={preview} device="mobile" />
+          <AppearancePreview view={preview} device="desktop" home={home} />
+          <AppearancePreview view={preview} device="mobile" home={home} />
         </div>
       </div>
 

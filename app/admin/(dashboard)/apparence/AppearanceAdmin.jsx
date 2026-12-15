@@ -46,7 +46,7 @@ function DecisionSummary({ decision, timezone, title }) {
   )
 }
 
-export default function AppearanceAdmin({ settings, events, current, simulated, simulatedLocal, includeDrafts, nowLocal, previews, year, calendar, overlaps, media }) {
+export default function AppearanceAdmin({ settings, events, current, simulated, simulatedLocal, includeDrafts, nowLocal, previews, year, calendar, overlaps, media, home = null }) {
   const router = useRouter()
   const { run, pending } = useAction()
   const { ask, dialog } = useConfirm()
@@ -168,8 +168,8 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
             </>
           )}
           <div className="grid gap-4 md:grid-cols-[1fr_auto]">
-            <AppearancePreview key={`d-${locale}-${simulatedLocal}`} view={previews[locale]} device="desktop" locale={locale} />
-            <AppearancePreview key={`m-${locale}-${simulatedLocal}`} view={previews[locale]} device="mobile" locale={locale} />
+            <AppearancePreview key={`d-${locale}-${simulatedLocal}`} view={previews[locale]} device="desktop" locale={locale} home={home} />
+            <AppearancePreview key={`m-${locale}-${simulatedLocal}`} view={previews[locale]} device="mobile" locale={locale} home={home} />
           </div>
         </div>
       </Card>
@@ -263,6 +263,7 @@ export default function AppearanceAdmin({ settings, events, current, simulated, 
               key={editing === "new" ? "new" : editing.id}
               event={editing === "new" ? null : editing}
               media={media}
+              home={home}
               timezone={settings.timezone}
               onClose={() => setEditing(null)}
               onSaved={() => {
