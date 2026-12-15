@@ -11,8 +11,9 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { isValidTimeZone, parseLocal, zonedToInstant } from "../domain/zoned-time.js";
 import { normalizeRule } from "../domain/calendar.js";
+import { presentDecision, safeIllustration } from "../domain/presentation.js";
 import { MODES, resolveAppearance } from "../domain/resolve.js";
-import { BADGES, ENGINES, INTENSITIES, PALETTES, SCOPES, THEME_KEYS, presentTheme } from "../domain/themes.js";
+import { BADGES, ENGINES, INTENSITIES, PALETTES, SCOPES, THEME_KEYS } from "../domain/themes.js";
 
 export const DEFAULT_TIMEZONE = "Africa/Abidjan";
 const CONFIG_TTL_MS = 30_000;
@@ -61,22 +62,7 @@ export function decide(config, now) {
   });
 }
 
-const safeIllustration = (media) => {
-  const url = media && typeof media === "object" ? media.illustration : null;
-  return typeof url === "string" && /^(\/uploads\/|https:\/\/)[^\s"'<>]{1,400}$/.test(url) ? url : null;
-};
-
-/** Serializable presentation for the public layout (same decision on server and client). */
-export function presentDecision(decision, locale) {
-  const view = presentTheme(decision.theme, decision.event, locale);
-  return {
-    ...view,
-    illustration: decision.theme === "normal" ? null : safeIllustration(decision.event?.media),
-    eventSlug: decision.event?.slug ?? null,
-    nextTransition: decision.nextTransition,
-    serverNow: decision.now,
-  };
-}
+export { presentDecision, withClassicPreference } from "../domain/presentation.js";
 
 /** Public decision for a request. */
 export async function getPublicAppearance(locale, now = Date.now()) {

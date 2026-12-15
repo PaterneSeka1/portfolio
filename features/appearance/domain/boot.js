@@ -5,6 +5,15 @@
  */
 export const DECOR_KEY = "ps-decor-hidden";
 export const BANNER_KEY = "ps-event-banner";
+/**
+ * Visitor preference "rendu classique" (cookie, read by the server so the
+ * first render is already classic): removes the whole seasonal edition —
+ * composition, palette, banner, decors — until the visitor brings it back.
+ */
+export const EDITION_COOKIE = "ps-edition";
+export const EDITION_CLASSIC = "classic";
+/** One year, whole site, first-party only. */
+export const EDITION_COOKIE_ATTRIBUTES = "path=/; max-age=31536000; samesite=lax";
 
 /** Applies the visitor's local choices (decors hidden, banner dismissed). */
 export function eventBootScript(bannerId) {

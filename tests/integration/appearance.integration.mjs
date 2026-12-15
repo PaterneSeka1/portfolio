@@ -39,7 +39,8 @@ test("events are validated on the server (rule, zone, registry options)", { skip
   assert.equal((await service.parseEventInput({ ...base, illustration: "https://exemple-inconnu.test/x.png" })).ok, false, "only media library images")
   const parsed = await service.parseEventInput({ ...base, palette: "lagoon", scope: { particles: false, evil: true } })
   assert.equal(parsed.ok, true)
-  assert.deepEqual(parsed.data.scope, { banner: true, logo: true, particles: false, pattern: true })
+  // "edition" (seasonal staging of the home) is a zone of its own, on unless switched off.
+  assert.deepEqual(parsed.data.scope, { banner: true, logo: true, particles: false, pattern: true, edition: true })
 })
 
 test("the public decision follows stored events and an expiring override", { skip }, async () => {

@@ -161,3 +161,16 @@ export function describeRule(rule) {
       return "Règle inconnue";
   }
 }
+
+/**
+ * Year celebrated by a New Year occurrence, from its start (not from "now"),
+ * so 31 December and 1 January of the same occurrence show the same year:
+ * an occurrence starting in the second half of a year announces the next one,
+ * one starting in the first half belongs to its own year.
+ * @param {number} instant  start of the resolved occurrence (or "now" for an override without period)
+ * @param {string} timeZone
+ */
+export function celebratedYear(instant, timeZone) {
+  const { year, month } = zonedParts(instant, timeZone);
+  return month >= 7 ? year + 1 : year;
+}
