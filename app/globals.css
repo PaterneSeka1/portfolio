@@ -3,6 +3,7 @@
 @import "../shared/motion/styles/index.css";
 /* Thèmes événementiels administrables (bandeau, frise, badge, décors). */
 @import "../features/appearance/appearance.css";
+@import "./_components/editions/editions.css";
 
 /* ==========================================================================
    Design tokens

@@ -10,6 +10,9 @@ import ScrollTextFill from "@/shared/motion/text/ScrollTextFill"
 import StackedCards from "@/shared/motion/scenes/StackedCards"
 import { BENTO_CLASS, bentoSpans } from "@/shared/ui/bento-layout"
 import { FeaturedProject, ProjectStackCard } from "../_components/ProjectCards"
+import EditionHero from "../_components/editions/EditionHero"
+import EditionFeatured from "../_components/editions/EditionFeatured"
+import { getRequestAppearance } from "@/features/appearance/server/request"
 import { Container, Icon, Reveal, SectionHeader, TextLink } from "@/shared/ui/primitives"
 import { getDictionary } from "@/shared/i18n"
 import { localePath } from "@/shared/i18n/config"
@@ -23,13 +26,17 @@ export const dynamic = "force-dynamic"
 export default async function Home({ params }) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [profile, projects] = await Promise.all([getLocalizedProfile(locale), getProjects(locale)])
+  const [profile, projects, appearance] = await Promise.all([getLocalizedProfile(locale), getProjects(locale), getRequestAppearance(locale)])
   const { home } = dict
+  // Seasonal edition (same decision as the layout, cookie "rendu classique" applied).
+  const edition = appearance.edition
 
   // The first featured project (admin order) is the spotlight; the next three are the cards.
   const featuredProjects = projects.filter((project) => project.featured)
   const [spotlight, ...selected] = featuredProjects
-  const cards = selected.slice(0, 3)
+  // New Year: the selection already shows the next three projects.
+  const cards = edition === "chapitre" ? [] : selected.slice(0, 3)
+  const showcase = pickShowcaseProjects(projects)
   const projectBySlug = new Map(projects.map((project) => [project.slug, project]))
   const buildSpans = bentoSpans(home.build.items.length, [3, 3, 2, 2, 2])
 
@@ -64,9 +71,24 @@ export default async function Home({ params }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
-      <Hero locale={locale} profile={profile} dict={dict} showcase={pickShowcaseProjects(projects)} />
-
-      {spotlight && <FeaturedProject project={spotlight} locale={locale} dict={dict} />}
+      {edition ? (
+        <>
+          <EditionHero
+            edition={edition}
+            year={appearance.editionYear}
+            locale={locale}
+            profile={profile}
+            dict={dict}
+            products={showcase.filter((project) => project.slug !== spotlight?.slug)}
+          />
+          {spotlight && <EditionFeatured edition={edition} project={spotlight} more={selected.slice(0, 3)} locale={locale} dict={dict} />}
+        </>
+      ) : (
+        <>
+          <Hero locale={locale} profile={profile} dict={dict} showcase={showcase} />
+          {spotlight && <FeaturedProject project={spotlight} locale={locale} dict={dict} />}
+        </>
+      )}
 
       {/* V2: the selected projects stack on scroll (R2-13); compact cards, details in the case studies. */}
       {cards.length > 0 && (

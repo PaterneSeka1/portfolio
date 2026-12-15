@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   Seasonal editions (refonte des éditions saisonnières).
+   Compositions of EditionHero / EditionFeatured, keyed by
+   [data-edition-hero] / [data-edition-featured] (atelier, aube, chapitre).
+   Layout uses container queries on the section (container "edition"), so the
+   admin preview renders the same component at desktop or mobile width.
+   Structure first: each edition stays recognisable in greyscale, with the
+   banner closed and every animation stopped. Ornaments only animate under
+   :root[data-motion-active]; nothing is withheld at first paint.
+   ========================================================================== */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+[data-edition-hero="atelier"],
+[data-edition-featured="atelier"] {
+  --ed-bg: #0a1526;
+  --ed-bg-2: #0d1d33;
+  --ed-text: #f6f1e7;
+  --ed-muted: rgb(246 241 231 / 0.74);
+  --ed-line: rgb(246 241 231 / 0.14);
+  --ed-light: var(--color-accent-light);
+  --ed-glow: color-mix(in srgb, var(--color-accent-light) 22%, transparent);
+}
+/* Pine palette: deep green night instead of blue. */
+[data-event-palette="pine"] :is([data-edition-hero="atelier"], [data-edition-featured="atelier"]) {
+  --ed-bg: #081d17;
+  --ed-bg-2: #0b2820;
+}
+[data-edition-hero="aube"],
+[data-edition-featured="aube"] {
+  --ed-bg: #f8f4ea;
+  --ed-bg-2: #ede4d2;
+  --ed-text: #14202c;
+  --ed-muted: #3c4955;
+  --ed-line: rgb(20 32 44 / 0.16);
+  --ed-light: var(--color-accent);
+  --ed-glow: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+[data-edition-hero="chapitre"],
+[data-edition-featured="chapitre"] {
+  --ed-bg: #06080c;
+  --ed-bg-2: #0d1117;
+  --ed-text: #f3f5f8;
+  --ed-muted: rgb(222 227 234 / 0.74);
+  --ed-silver: #c5cbd4;
+  --ed-line: rgb(197 203 212 / 0.18);
+  --ed-light: var(--color-accent-light);
+}
+
+/* ── Hero: common structure ─────────────────────────────────────────────── */
+.edition-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container: edition / inline-size;
+  background: var(--ed-bg);
+  color: var(--ed-text);
+}
+/* Size tokens live on the grid (a descendant of the container), so the
+   container queries below can change them. */
+.edition-hero .ed-grid {
+  --ed-pad: 1rem;
+  --ed-gap: 1rem;
+  --ed-stage-w: 6.5rem;
+}
+.edition-hero .ed-grid {
+  /* The shared <Container> pads with media queries; the editions pad with
+     the container, so the admin preview gets the same geometry. */
+  position: relative;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--ed-pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ed-stage-w, 7.5rem);
+  grid-template-areas:
+    "meta meta"
+    "title stage"
+    "promise promise"
+    "actions actions"
+    "links links";
+  column-gap: var(--ed-gap);
+  align-items: start;
+  padding-block: 1.25rem 2.5rem;
+}
+.ed-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* Phones: the text column dissolves into the grid so the portrait can sit
+   next to the name while CTAs stay in the first screen. */
+.ed-copy {
+  display: contents;
+}
+.ed-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.ed-location {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+.ed-title {
+  grid-area: title;
+  position: relative;
+  z-index: 2;
+  margin-top: 1.25rem;
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  color: var(--ed-text);
+}
+.ed-name {
+  display: block;
+  font-size: var(--ed-name-size);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.ed-name-line {
+  display: block;
+}
+.ed-role {
+  display: block;
+  margin-top: 0.9rem;
+  max-width: 34rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ed-light);
+  text-wrap: balance;
+}
+.ed-tagline {
+  display: block;
+  color: var(--ed-text);
+  opacity: 0.85;
+}
+.ed-promise {
+  grid-area: promise;
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: var(--ed-muted);
+  text-wrap: pretty;
+}
+.ed-actions {
+  grid-area: actions;
+  margin-top: 1.5rem;
+}
+.ed-links {
+  grid-area: links;
+  margin-top: 1rem;
+}
+.ed-stage {
+  grid-area: stage;
+  position: relative;
+  margin-top: 1.25rem;
+  min-width: 0;
+}
+.ed-portrait {
+  position: relative;
+}
+.ed-portrait-frame {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.ed-portrait-img {
+  object-fit: cover;
+  object-position: top;
+}
+.ed-portrait-light,
+.ed-portrait-line {
+  position: absolute;
+  pointer-events: none;
+}
+.ed-bench {
+  display: none;
+}
+.ed-ornaments {
+  position: absolute;
+  inset: -2rem -1rem -2rem -1rem;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Shared elements re-coloured by the edition surfaces. */
+.edition-hero .hero-availability {
+  border-color: var(--ed-line);
+  background: color-mix(in srgb, var(--ed-text) 5%, transparent);
+  color: var(--ed-text);
+}
+.edition-hero .hero-link {
+  color: var(--ed-muted);
+}
+.edition-hero .hero-link:hover {
+  color: var(--ed-text);
+  background: color-mix(in srgb, var(--ed-text) 7%, transparent);
+}
+
+@container edition (min-width: 25rem) {
+  .edition-hero .ed-grid {
+    --ed-stage-w: 8.75rem;
+  }
+}
+@container edition (min-width: 40rem) {
+  .edition-hero .ed-grid {
+    --ed-pad: 1.5rem;
+    --ed-gap: 1.5rem;
+    --ed-stage-w: 12rem;
+  }
+  .ed-location {
+    display: inline-flex;
+  }
+  .ed-role {
+    font-size: 1.35rem;
+  }
+  .ed-promise {
+    font-size: 1.0625rem;
+  }
+}
+/* Two columns from tablet width: the text column becomes a real column again. */
+@container edition (min-width: 48rem) {
+  .edition-hero .ed-grid {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    column-gap: 4rem;
+    align-items: center;
+    min-height: var(--ed-min-h, calc(100svh - 7rem));
+    padding-block: 2rem 3.5rem;
+  }
+  .ed-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .ed-copy > * {
+    grid-area: auto;
+  }
+  .ed-title {
+    margin-top: 2rem;
+  }
+  .ed-actions {
+    margin-top: 2rem;
+  }
+  .ed-links {
+    margin-top: 1.25rem;
+  }
+  .ed-stage {
+    grid-area: auto;
+    margin-top: 0;
+  }
+}
+@container edition (min-width: 64rem) {
+  .ed-role {
+    font-size: 1.6rem;
+  }
+}
+
+/* ── Noël — atelier éclairé ─────────────────────────────────────────────── */
+[data-edition-hero="atelier"] .ed-grid {
+  --ed-name-size: clamp(1.9rem, calc((100cqi - 2 * var(--ed-pad) - var(--ed-stage-w) - var(--ed-gap)) / (var(--name-chars, 7) * 0.69)), 4rem);
+}
+[data-edition-hero="atelier"] .ed-backdrop {
+  background:
+    radial-gradient(34rem 30rem at 80% 40%, var(--ed-glow), transparent 70%),
+    linear-gradient(180deg, var(--ed-bg) 0%, var(--ed-bg-2) 100%);
+}
+/* The lit frame: a warm lightbox around the real portrait, a second line
+   standing off it, and the light spilling behind. */
+[data-edition-hero="atelier"] .ed-portrait {
+  aspect-ratio: 4 / 5;
+}
+[data-edition-hero="atelier"] .ed-portrait-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.9rem;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ed-light) 55%, transparent),
+    0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+/* Warm lamp light on the white studio background (multiply keeps the face). */
+[data-edition-hero="atelier"] .ed-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: radial-gradient(85% 70% at 50% 35%, #fff8ea 0%, #f3d9a6 62%, #b98a4a 100%);
+  pointer-events: none;
+}
+[data-edition-hero="atelier"] .ed-portrait-light {
+  inset: -0.55rem;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ed-light) 45%, transparent);
+  box-shadow: 0 0 60px 10px var(--ed-glow);
+}
+[data-edition-hero="atelier"] .ed-portrait-line {
+  display: none;
+}
+@container edition (min-width: 48rem) {
+  [data-edition-hero="atelier"] .ed-grid {
+    --ed-name-size: clamp(3rem, calc(100cqi * 0.46 / (var(--name-chars, 7) * 0.69)), 7rem);
+  }
+  [data-edition-hero="atelier"] .ed-stage {
+    justify-self: end;
+    width: min(100%, 27rem);
+    padding-bottom: 3rem;
+  }
+  [data-edition-hero="atelier"] .ed-portrait-light {
+    inset: -0.9rem;
+    border-radius: 1.6rem;
+    box-shadow: 0 0 120px 30px var(--ed-glow);
+  }
+  /* A thread of light runs from the frame down to the featured piece. */
+  [data-edition-hero="atelier"] .ed-portrait-line {
+    display: block;
+    left: 50%;
+    top: calc(100% + 0.9rem);
+    width: 1px;
+    height: 100vh;
+    background: linear-gradient(var(--ed-light), color-mix(in srgb, var(--ed-light) 40%, transparent));
+    opacity: 0.6;
+  }
+  /* Bench of other products, in front of the frame, with a discreet depth. */
+  [data-edition-hero="atelier"] .ed-bench {
+    display: block;
+    position: absolute;
+    left: -3rem;
+    bottom: 0;
+    z-index: 2;
+    width: 64%;
+    margin: 0;
+  }
+  [data-edition-hero="atelier"] .ed-bench-item {
+    filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.55));
+  }
+  [data-edition-hero="atelier"] .ed-bench-item + .ed-bench-item {
+    position: absolute;
+    z-index: -1;
+    width: 78%;
+    right: -38%;
+    bottom: 34%;
+    opacity: 0.9;
+  }
+}
+/* Soft entrance of the light (the portrait itself is visible from the start). */
+:root[data-motion-active] [data-edition-hero="atelier"] .ed-portrait-light {
+  animation: ed-light-on 1600ms var(--pm-ease-enter, ease-out) 150ms both;
+}
+:root[data-motion-active] [data-edition-hero="atelier"] .ed-backdrop {
+  animation: ed-fade-in 1400ms var(--pm-ease-enter, ease-out) both;
+}
+@keyframes ed-light-on {
+  from {
+    opacity: 0.25;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes ed-fade-in {
+  from {
+    opacity: 0.6;
+  }
+}
+
+/* ── Pâques — aube ouverte ─────────────────────────────────────────────── */
+[data-edition-hero="aube"] .ed-grid {
+  --ed-name-size: clamp(1.9rem, calc((100cqi - 2 * var(--ed-pad) - var(--ed-stage-w) - var(--ed-gap)) / (var(--name-chars, 7) * 0.69)), 4rem);
+}
+[data-edition-hero="aube"] .ed-grid {
+  /* Mirror of Noël: the arch stands on the left of the name. */
+  grid-template-columns: var(--ed-stage-w, 7.5rem) minmax(0, 1fr);
+  grid-template-areas:
+    "meta meta"
+    "stage title"
+    "promise promise"
+    "actions actions"
+    "links links";
+}
+[data-edition-hero="aube"] .ed-backdrop {
+  background:
+    radial-gradient(50rem 26rem at 20% 0%, #fffaf0 0%, transparent 70%),
+    var(--ed-bg);
+}
+/* Ground line: the arch stands on it; the ivory continues below it. */
+[data-edition-hero="aube"] .ed-backdrop::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ed-line);
+}
+[data-edition-hero="aube"] .ed-portrait {
+  aspect-ratio: 3 / 4;
+}
+[data-edition-hero="aube"] .ed-portrait-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 0 0;
+  box-shadow: 0 24px 50px -36px rgb(20 32 44 / 0.5);
+}
+/* Second arch, drawn in the vegetal accent, standing off the first one. */
+[data-edition-hero="aube"] .ed-portrait-light {
+  inset: -0.6rem -0.6rem 0 0.9rem;
+  border: 1.5px solid var(--ed-light);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  z-index: -1;
+}
+[data-edition-hero="aube"] .ed-portrait-line {
+  display: none;
+}
+[data-edition-hero="aube"] .ed-role {
+  color: var(--ed-light);
+}
+[data-edition-hero="aube"] .hero-cta-secondary {
+  border-color: rgb(20 32 44 / 0.35);
+  color: var(--ed-text);
+}
+[data-edition-hero="aube"] .hero-cta-secondary:hover {
+  border-color: rgb(20 32 44 / 0.6);
+  background: rgb(20 32 44 / 0.05);
+}
+[data-edition-hero="aube"] :is(a, button):focus-visible {
+  outline-color: var(--color-accent);
+}
+[data-edition-hero="aube"] ::selection,
+[data-edition-featured="aube"] ::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+@container edition (min-width: 48rem) {
+  [data-edition-hero="aube"] .ed-grid {
+    --ed-name-size: clamp(3rem, calc(100cqi * 0.5 / (var(--name-chars, 7) * 0.69)), 6.5rem);
+  }
+  [data-edition-hero="aube"] .ed-grid {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    column-gap: 5rem;
+    /* The arch stands on the bottom edge; the text breathes in the open space. */
+    align-items: end;
+    padding-block: 3rem 0;
+  }
+  [data-edition-hero="aube"] .ed-stage {
+    order: -1;
+    justify-self: start;
+    width: min(100%, 25rem, calc((var(--ed-min-h, 100svh) - 6rem) * 0.75));
+  }
+  [data-edition-hero="aube"] .ed-copy {
+    align-self: center;
+    padding-block: 2rem 4.5rem;
+  }
+  [data-edition-hero="aube"] .ed-portrait-light {
+    inset: -1.4rem -1.4rem 0 2.4rem;
+  }
+  [data-edition-hero="aube"] .ed-promise {
+    margin-top: 1.75rem;
+  }
+}
+/* Brief opening of the arch: the outline draws up, the portrait settles. */
+:root[data-motion-active] [data-edition-hero="aube"] .ed-portrait-light {
+  animation: ed-arch-open 1100ms var(--pm-ease-enter, ease-out) 120ms both;
+  transform-origin: 50% 100%;
+}
+:root[data-motion-active] [data-edition-hero="aube"] .ed-portrait-img {
+  animation: ed-settle 1400ms var(--pm-ease-enter, ease-out) both;
+}
+@keyframes ed-arch-open {
+  from {
+    opacity: 0.3;
+    scale: 0.94 0.9;
+  }
+}
+@keyframes ed-settle {
+  from {
+    scale: 1.05;
+  }
+}
+
+/* ── Nouvel An — nouveau chapitre ──────────────────────────────────────── */
+[data-edition-hero="chapitre"] .ed-grid {
+  --ed-name-size: clamp(2.4rem, calc((100cqi - 2 * var(--ed-pad)) / (var(--name-chars, 7) * 0.69)), 5rem);
+}
+[data-edition-hero="chapitre"] .ed-stage {
+  --ed-stage-w: 34%;
+}
+[data-edition-hero="chapitre"] .ed-backdrop {
+  background: linear-gradient(160deg, var(--ed-bg-2) 0%, var(--ed-bg) 60%);
+}
+/* Phones: the name takes the full width; the cut portrait sits under its
+   first line, beside the shorter second line and the role. */
+[data-edition-hero="chapitre"] .ed-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "meta"
+    "title"
+    "promise"
+    "actions"
+    "links";
+}
+[data-edition-hero="chapitre"] .ed-stage {
+  grid-area: title;
+  justify-self: end;
+  width: var(--ed-stage-w);
+  margin-top: calc(1.25rem + var(--ed-name-size) * 0.95);
+  z-index: 1;
+}
+[data-edition-hero="chapitre"] .ed-role {
+  max-width: 62%;
+}
+[data-edition-hero="chapitre"] .ed-name-line:last-child {
+  max-width: 64%;
+}
+[data-edition-hero="chapitre"] .ed-portrait {
+  aspect-ratio: 4 / 5;
+}
+/* A sharp cut: slanted top and bottom, silver light on the studio white. */
+[data-edition-hero="chapitre"] .ed-portrait-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 7%, 100% 0, 100% 93%, 0 100%);
+}
+[data-edition-hero="chapitre"] .ed-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: linear-gradient(165deg, #f4f6f9 0%, #d3d8df 55%, #9aa3af 100%);
+  pointer-events: none;
+}
+[data-edition-hero="chapitre"] .ed-portrait-light {
+  display: none;
+}
+/* The single vivid accent: one straight stroke across the composition. */
+[data-edition-hero="chapitre"] .ed-portrait-line {
+  left: -40%;
+  right: -12%;
+  top: 72%;
+  height: 3px;
+  background: var(--ed-light);
+  transform-origin: 0 50%;
+  z-index: 2;
+}
+[data-edition-hero="chapitre"] .ed-role {
+  color: var(--ed-text);
+}
+[data-edition-hero="chapitre"] .ed-tagline {
+  color: var(--ed-silver);
+}
+/* The year: an outline behind the composition, never over the reading zones. */
+.ed-year {
+  position: absolute;
+  overflow: visible;
+}
+.ed-year-text {
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  font-size: 300px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  fill: none;
+  stroke: var(--ed-silver, #c5cbd4);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+[data-edition-hero="chapitre"] .ed-year {
+  right: -3%;
+  top: 0.5rem;
+  width: 78cqi;
+  opacity: 0.22;
+}
+@container edition (min-width: 48rem) {
+  [data-edition-hero="chapitre"] .ed-grid {
+    --ed-name-size: clamp(3.4rem, calc(100cqi * 0.64 / (var(--name-chars, 7) * 0.69)), 9.5rem);
+  }
+  [data-edition-hero="chapitre"] .ed-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+    padding-block: 2.5rem 4rem;
+  }
+  [data-edition-hero="chapitre"] .ed-copy {
+    grid-column: 1 / span 8;
+    align-self: center;
+  }
+  [data-edition-hero="chapitre"] .ed-stage {
+    grid-area: auto;
+    grid-column: 9 / span 4;
+    align-self: end;
+    justify-self: stretch;
+    width: auto;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+  [data-edition-hero="chapitre"] .ed-role,
+  [data-edition-hero="chapitre"] .ed-name-line:last-child {
+    max-width: none;
+  }
+  /* The second line steps right: an asymmetric, graphic name. */
+  [data-edition-hero="chapitre"] .ed-name-line:last-child {
+    padding-left: 0.9em;
+  }
+  [data-edition-hero="chapitre"] .ed-year {
+    top: auto;
+    bottom: -4%;
+    right: -2%;
+    width: min(72cqi, 62rem);
+    opacity: 0.3;
+  }
+}
+/* Brief stroke: the year draws itself once, the accent line crosses. */
+:root[data-motion-active] [data-edition-hero="chapitre"] .ed-year-text {
+  stroke-dasharray: 1400;
+  animation: ed-draw 1800ms var(--pm-ease-enter, ease-out) 100ms both;
+}
+:root[data-motion-active] [data-edition-hero="chapitre"] .ed-portrait-line {
+  animation: ed-stroke 900ms var(--pm-ease-mask, ease-in-out) 300ms both;
+}
+@keyframes ed-draw {
+  from {
+    stroke-dashoffset: 1400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ed-stroke {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ── Featured project: common ──────────────────────────────────────────── */
+.edition-featured {
+  position: relative;
+  isolation: isolate;
+  container: edition-featured / inline-size;
+  background: var(--ed-bg);
+  color: var(--ed-text);
+  padding-block: 4rem;
+}
+.edition-featured .ef-title {
+  margin-top: 1rem;
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2rem, 6cqi, 3.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ed-text);
+  text-wrap: balance;
+}
+.edition-featured .ef-headline {
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--ed-light);
+  text-wrap: pretty;
+}
+.edition-featured .ef-badges {
+  margin-top: 1rem;
+}
+.edition-featured .ef-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+}
+.edition-featured .ef-text {
+  margin-top: 0.6rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ed-muted);
+}
+.edition-featured .ef-actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.edition-featured {
+  padding-block: clamp(4rem, 8vw, 6rem);
+}
+
+/* Noël: the piece in the light. */
+[data-edition-featured="atelier"] {
+  background: linear-gradient(180deg, var(--ed-bg-2) 0%, #09131e 100%);
+  /* Horizontal position of the portrait in the hero (same grid), so the
+     thread of light continues from the frame to the piece. */
+  --ef-apex: 50%;
+}
+[data-edition-featured="atelier"] .ef-stage {
+  position: relative;
+  padding-top: 1.5rem;
+}
+[data-edition-featured="atelier"] .ef-light {
+  position: absolute;
+  inset: -4rem 0 30% 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--ed-glow) 0%, transparent 85%);
+  clip-path: polygon(calc(var(--ef-apex) - 2%) 0, calc(var(--ef-apex) + 2%) 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+[data-edition-featured="atelier"] .ef-visual {
+  max-width: 60rem;
+  margin-inline: auto;
+  filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
+}
+[data-edition-featured="atelier"] .ef-thread {
+  display: none;
+}
+[data-edition-featured="atelier"] .ef-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+[data-edition-featured="atelier"] .ef-outcome {
+  border-left: 2px solid var(--ed-light);
+  padding-left: 1.25rem;
+}
+@container edition-featured (min-width: 48rem) {
+  [data-edition-featured="atelier"] :is(.ef-thread, .ef-light) {
+    --ef-apex: calc(100% - min((100% - 4rem) * 0.46, 27rem) / 2);
+  }
+  [data-edition-featured="atelier"] .ef-thread {
+    display: block;
+    position: absolute;
+    top: 0;
+    height: 6rem;
+    width: 1px;
+    left: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem));
+    right: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem));
+    width: auto;
+    background: linear-gradient(90deg, transparent calc(var(--ef-apex) - 0.5px), color-mix(in srgb, var(--ed-light) 60%, transparent) calc(var(--ef-apex) - 0.5px), color-mix(in srgb, var(--ed-light) 60%, transparent) calc(var(--ef-apex) + 0.5px), transparent calc(var(--ef-apex) + 0.5px));
+    mask: linear-gradient(#000, transparent);
+    pointer-events: none;
+  }
+  [data-edition-featured="atelier"] .ef-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 4rem;
+    align-items: start;
+    margin-top: 3.5rem;
+  }
+}
+:root[data-motion-active] [data-edition-featured="atelier"] .ef-light {
+  transition: opacity 1200ms var(--pm-ease-enter, ease-out);
+}
+
+/* Pâques: an opening on a real product, on the ivory surface. */
+[data-edition-featured="aube"] {
+  padding-bottom: 0;
+  /* The dark site rises as an arch below: an elliptical cut at the bottom. */
+  --ef-arch: clamp(3rem, 9cqi, 7.5rem);
+}
+[data-edition-featured="aube"] .ef-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+[data-edition-featured="aube"] .ef-mat {
+  padding: 0.75rem;
+  border-radius: 1.25rem;
+  background: #fffdf8;
+  box-shadow: 0 30px 60px -40px rgb(20 32 44 / 0.45), 0 0 0 1px rgb(20 32 44 / 0.06);
+}
+[data-edition-featured="aube"] .ef-eyebrow {
+  color: var(--color-accent);
+}
+[data-edition-featured="aube"] .ef-headline {
+  color: var(--ed-text);
+  font-weight: 500;
+}
+[data-edition-featured="aube"] .ef-usage {
+  margin-top: 1.75rem;
+}
+[data-edition-featured="aube"] .ef-points {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.975rem;
+  color: var(--ed-text);
+}
+[data-edition-featured="aube"] .ef-points li {
+  display: flex;
+  gap: 0.6rem;
+}
+[data-edition-featured="aube"] .ef-points svg {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+[data-edition-featured="aube"] .ef-badges span {
+  border-color: rgb(20 32 44 / 0.2);
+  background: transparent;
+  color: var(--ed-muted);
+}
+[data-edition-featured="aube"] .ef-badges > div > span:first-child {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  color: var(--color-accent);
+}
+[data-edition-featured="aube"] :is(a, button):focus-visible {
+  outline-color: var(--color-accent);
+}
+[data-edition-featured="aube"] .ef-threshold {
+  display: block;
+  height: var(--ef-arch);
+  margin-top: 4rem;
+  background: #09131e;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+@container edition-featured (min-width: 48rem) {
+  [data-edition-featured="aube"] .ef-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 4.5rem;
+    align-items: center;
+  }
+  [data-edition-featured="aube"] .ef-mat {
+    padding: 1.25rem;
+  }
+  [data-edition-featured="aube"] .ef-threshold {
+    margin-top: 6rem;
+  }
+}
+:root[data-motion-active] [data-edition-featured="aube"] .ef-mat[data-reveal] {
+  --reveal-duration: 900ms;
+}
+
+/* Nouvel An: a selection — one main project, the next ones easy to browse. */
+[data-edition-featured="chapitre"] {
+  border-top: 1px solid var(--ed-line);
+}
+[data-edition-featured="chapitre"] .ef-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+[data-edition-featured="chapitre"] .ef-eyebrow {
+  color: var(--ed-silver);
+}
+[data-edition-featured="chapitre"] .ef-grid {
+  display: grid;
+  gap: 3rem;
+  margin-top: 2rem;
+}
+[data-edition-featured="chapitre"] .ef-main .ef-copy {
+  margin-top: 1.5rem;
+}
+[data-edition-featured="chapitre"] .ef-aside-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-silver);
+}
+[data-edition-featured="chapitre"] .ef-list {
+  margin-top: 1rem;
+  border-top: 1px solid var(--ed-line);
+}
+[data-edition-featured="chapitre"] .ef-item {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--ed-line);
+  border-radius: 0.25rem;
+  color: var(--ed-text);
+}
+[data-edition-featured="chapitre"] .ef-item-visual {
+  display: block;
+  min-width: 0;
+}
+[data-edition-featured="chapitre"] .ef-item-text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+[data-edition-featured="chapitre"] .ef-item-meta {
+  font-size: 0.75rem;
+  color: var(--ed-muted);
+}
+[data-edition-featured="chapitre"] .ef-item-title {
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-edition-featured="chapitre"] .ef-item-headline {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ed-muted);
+}
+[data-edition-featured="chapitre"] .ef-item-arrow {
+  color: var(--ed-light);
+  transition: translate 300ms var(--ease-enter, ease-out);
+}
+[data-edition-featured="chapitre"] .ef-item:hover .ef-item-title {
+  color: var(--ed-light);
+}
+@media (hover: hover) {
+  [data-edition-featured="chapitre"] .ef-item:hover .ef-item-arrow {
+    translate: 3px 0;
+  }
+}
+@container edition-featured (min-width: 48rem) {
+  [data-edition-featured="chapitre"] .ef-grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    margin-top: 2.5rem;
+  }
+  [data-edition-featured="chapitre"] .ef-item {
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  }
+}
+
+/* ── Rest of the site: quieter treatments for reading ──────────────────── */
+/* Page headers of /work and case studies get the edition's light, not its staging. */
+[data-edition] .edition-page-head {
+  position: relative;
+  isolation: isolate;
+}
+[data-edition] .edition-page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-edition="atelier"] .edition-page-head::before {
+  background: radial-gradient(40rem 22rem at 85% 0%, color-mix(in srgb, var(--color-accent-light) 14%, transparent), transparent 70%);
+}
+/* A single outline arch on the right of the header (no ivory: reading stays dark). */
+[data-edition="aube"] .edition-page-head::before {
+  inset: 1.5rem max(1rem, calc((100% - 72rem) / 2)) 0 auto;
+  width: min(22rem, 34%);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent-light) 40%, transparent);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+/* The year, very faint, behind the header. */
+[data-edition="chapitre"] .edition-page-head::before {
+  content: var(--edition-year, "");
+  inset: auto max(1rem, calc((100% - 72rem) / 2)) -0.18em auto;
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(6rem, 22vw, 18rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgb(197 203 212 / 0.16);
+}
+@media (max-width: 639px) {
+  [data-edition="aube"] .edition-page-head::before {
+    display: none;
+  }
+}
+
+/* Footer: the closing takes the edition's tone. */
+[data-edition="atelier"] .site-footer {
+  background: radial-gradient(40rem 24rem at 88% 20%, color-mix(in srgb, var(--color-accent-light) 10%, transparent), transparent 70%), var(--color-ink);
+}
+[data-edition="aube"] .site-footer {
+  border-top: 0;
+  border-radius: clamp(2rem, 8vw, 6rem) clamp(2rem, 8vw, 6rem) 0 0;
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-accent-light) 35%, transparent);
+}
+[data-edition="chapitre"] .site-footer::before {
+  content: var(--edition-year, "");
+  position: absolute;
+  right: -0.04em;
+  top: 1rem;
+  font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(5rem, 15vw, 13rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgb(197 203 212 / 0.12);
+  pointer-events: none;
+}
+
+/* ── Visitor controls (banner and footer, never floating) ──────────────── */
+.edition-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.edition-controls__btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding-inline: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.85);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 3px;
+}
+.edition-controls__btn:hover {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+.edition-controls__btn:disabled {
+  opacity: 0.6;
+}
+.edition-controls--banner .edition-controls__btn {
+  min-height: 2.25rem;
+  font-size: 0.75rem;
+}
+/* Phones: the banner stays one short line; the controls live in the footer. */
+@media (max-width: 639px) {
+  .edition-controls--banner {
+    display: none;
+  }
+}
+.edition-footer-prefs {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* ── Narrow screens and small columns ─────────────────────────────────── */
+/* Labels of the two CTAs never break; the buttons wrap as whole items.
+   Container-driven (not the viewport `xs:` of HeroActions) so the admin
+   preview matches: stacked full-width buttons on phones, a row above. */
+.edition-hero .ed-actions {
+  flex-direction: column;
+  flex-wrap: wrap;
+}
+.edition-hero .ed-actions a {
+  width: 100%;
+  white-space: nowrap;
+}
+@container edition (min-width: 25rem) {
+  .edition-hero .ed-actions {
+    flex-direction: row;
+  }
+  .edition-hero .ed-actions a {
+    width: auto;
+  }
+}
+/* Very narrow phones (320 px): the calls to action come right after the
+   name and role, the promise follows (it holds no link, so the focus order
+   is unchanged). */
+@container edition (max-width: 24.99rem) {
+  .edition-hero .ed-grid,
+  [data-edition-hero] .ed-grid {
+    grid-template-areas:
+      "meta meta"
+      "title stage"
+      "actions actions"
+      "promise promise"
+      "links links";
+  }
+  [data-edition-hero="aube"] .ed-grid {
+    grid-template-areas:
+      "meta meta"
+      "stage title"
+      "actions actions"
+      "promise promise"
+      "links links";
+  }
+  [data-edition-hero="chapitre"] .ed-grid {
+    grid-template-areas:
+      "meta"
+      "title"
+      "actions"
+      "promise"
+      "links";
+  }
+  .ed-promise {
+    font-size: 0.9375rem;
+  }
+}
+/* Noël on phones: the light is a soft wash over the piece, not a cone. */
+@container edition-featured (max-width: 47.99rem) {
+  [data-edition-featured="atelier"] .ef-light {
+    clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+    opacity: 0.7;
+  }
+}

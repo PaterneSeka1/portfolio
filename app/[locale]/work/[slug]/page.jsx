@@ -184,7 +184,7 @@ export default async function CaseStudyPage({ params, searchParams }) {
 
       <ScrollProgress />
       <article>
-        <header className="relative overflow-hidden border-b border-line">
+        <header className="edition-page-head relative overflow-hidden border-b border-line">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-grid mask-[radial-gradient(60%_70%_at_80%_30%,black,transparent)]"

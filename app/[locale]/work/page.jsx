@@ -24,9 +24,12 @@ export default async function WorkPage({ params }) {
 
   return (
     <>
-      <Container className="pt-14 pb-6 sm:pt-20">
-        <SectionHeader as="h1" size="display" trigger="load" title={work.title} intro={work.intro} />
-      </Container>
+      {/* edition-page-head: a quiet echo of the seasonal edition (light, arch or year), never over the text. */}
+      <div className="edition-page-head">
+        <Container className="pt-14 pb-6 sm:pt-20">
+          <SectionHeader as="h1" size="display" trigger="load" title={work.title} intro={work.intro} />
+        </Container>
+      </div>
 
       {projects.length === 0 && (
         <Container className="py-12">

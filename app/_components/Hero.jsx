@@ -1,29 +1,18 @@
 import Image from "next/image"
-import { Download, Github, Linkedin, MapPin } from "lucide-react"
+import { MapPin } from "lucide-react"
 import HeroShowcase from "./HeroShowcase"
 import { Monogram } from "./Logo"
-import { ButtonLink, Container } from "@/shared/ui/primitives"
+import { HeroActions, HeroAvailability, HeroLinks, nameLines } from "./HeroParts"
+import { Container } from "@/shared/ui/primitives"
 import IntroSequence from "@/shared/motion/transitions/IntroSequence"
 import SplitText from "@/shared/motion/text/SplitText"
 import RotatingText from "@/shared/motion/text/RotatingText"
-import RollingText from "@/shared/motion/text/RollingText"
-import MagneticButton from "@/shared/motion/interactions/MagneticButton"
 import SpotlightCard from "@/shared/motion/interactions/SpotlightCard"
 import ScrollScene from "@/shared/motion/scroll/ScrollScene"
 import ScrollSequence from "@/shared/motion/scenes/ScrollSequence"
 import ShaderBackground from "@/shared/motion/backgrounds/ShaderBackground"
 import { seq } from "@/shared/motion/scenes/sequence"
-import { localePath } from "@/shared/i18n/config"
 import { remoteImageProps } from "@/features/media/domain/media-url"
-
-const secondaryLink =
-  "group inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-sm font-medium text-white/70 transition-surface hover:bg-white/6 hover:text-white"
-
-/** "Paterne SEKA" → ["Paterne", "SEKA"]; longer names keep the first word on line 1. */
-function nameLines(name = "") {
-  const [first, ...rest] = name.trim().split(/\s+/)
-  return rest.length ? [first, rest.join(" ")] : [first]
-}
 
 /**
  * Hero choreography (docs/motion/V2_SCENE_CATALOG.md, scene "Hero").
@@ -72,22 +61,7 @@ export default function Hero({ locale, profile, dict, showcase }) {
           <Container className="relative flex min-h-[calc(100svh-4rem)] flex-col pt-6 pb-10 sm:pt-8 lg:pb-12">
             {/* Meta row: availability + location. */}
             <div className="flex flex-wrap items-center justify-between gap-3" {...seq({ at: 0, dur: 0.18, to: { y: -40, opacity: 0 }, label: "meta" })}>
-              {profile.available && profile.availabilityLabel ? (
-                <p className="hero-in inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/4 py-1 pr-3.5 pl-1 text-xs font-medium text-white/80 sm:text-sm" style={{ "--d": "700ms" }}>
-                  {profile.heroPhoto ? (
-                    <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-white/15">
-                      <Image src={profile.heroPhoto} {...remoteImageProps(profile.heroPhoto)} alt="" fill sizes="28px" className="object-cover object-top" />
-                    </span>
-                  ) : null}
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-50 motion-safe:animate-ping motion-safe:[animation-iteration-count:3]" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-                  </span>
-                  {profile.availabilityLabel}
-                </p>
-              ) : (
-                <span />
-              )}
+              {profile.available && profile.availabilityLabel ? <HeroAvailability profile={profile} /> : <span />}
               {profile.location && (
                 <p className="hero-in hidden items-center gap-2 text-xs font-medium tracking-[0.16em] text-white/50 uppercase sm:inline-flex" style={{ "--d": "760ms" }}>
                   <MapPin size={14} aria-hidden="true" />
@@ -169,57 +143,8 @@ export default function Hero({ locale, profile, dict, showcase }) {
               </div>
 
               <div className="lg:col-span-6 lg:justify-self-end">
-                <div className="hero-in flex flex-col gap-3 xs:flex-row" style={{ "--d": "820ms" }}>
-                  <MagneticButton>
-                    <ButtonLink href={localePath(locale, "/work")} arrow className="w-full xs:w-auto">
-                      <span data-magnetic-inner="">{hero.ctaWork}</span>
-                    </ButtonLink>
-                  </MagneticButton>
-                  <MagneticButton strength={0.22}>
-                    <ButtonLink
-                      href={localePath(locale, "/contact")}
-                      variant="secondary"
-                      className="w-full xs:w-auto"
-                      data-track="contact_click"
-                      data-track-from="hero"
-                    >
-                      <span data-magnetic-inner="">{hero.ctaContact}</span>
-                    </ButtonLink>
-                  </MagneticButton>
-                </div>
-
-                <div className="mt-5 border-t border-line pt-3">
-                  <p className="sr-only">{hero.linksLabel}</p>
-                  {/* Negative margin: link hit areas extend beyond the text column edge. */}
-                  <div className="-mx-2.5 flex flex-wrap items-center gap-x-1 lg:justify-end">
-                    {profile.github && (
-                      <a href={profile.github} target="_blank" rel="noopener noreferrer" data-track="github_click" data-track-from="hero" className={`hero-in ${secondaryLink}`} style={{ "--d": "900ms" }}>
-                        <Github size={17} aria-hidden="true" />
-                        <RollingText>GitHub</RollingText>
-                        <span className="sr-only">{dict.a11y.newTab}</span>
-                      </a>
-                    )}
-                    {profile.linkedin && (
-                      <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin_click" data-track-from="hero" className={`hero-in ${secondaryLink}`} style={{ "--d": "960ms" }}>
-                        <Linkedin size={17} aria-hidden="true" />
-                        <RollingText>LinkedIn</RollingText>
-                        <span className="sr-only">{dict.a11y.newTab}</span>
-                      </a>
-                    )}
-                    {profile.cvUrl && (
-                      <a href={profile.cvUrl} download data-track="cv_download" data-track-from="hero" className={`hero-in ${secondaryLink}`} style={{ "--d": "1020ms" }}>
-                        <Download size={17} aria-hidden="true" className="transition-surface group-hover:translate-y-px" />
-                        <RollingText>{hero.resume}</RollingText>
-                      </a>
-                    )}
-                    {profile.location && (
-                      <span className="hero-in inline-flex min-h-11 items-center gap-2 px-2.5 text-sm text-white/50 sm:hidden" style={{ "--d": "1080ms" }}>
-                        <MapPin size={16} aria-hidden="true" />
-                        {profile.location}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                <HeroActions locale={locale} hero={hero} />
+                <HeroLinks profile={profile} hero={hero} dict={dict} className="mt-5 border-t border-line pt-3" listClassName="lg:justify-end" />
               </div>
             </div>
 
